@@ -1216,15 +1216,15 @@ window.__dkmSharedUniforms = {
 
 window.DkmRealism = (function () {
   const PRESETS = {
-    paint:       { texKind: 3.0, microAmp: 0.055, aoStrength: 0.74, rimBoost: 1.05 },
-    solid_paint: { texKind: 0.0, microAmp: 0.000, aoStrength: 0.72, rimBoost: 1.12 },
-    cnc:         { texKind: 1.0, microAmp: 0.058, aoStrength: 0.62, rimBoost: 1.24 },
-    cast:        { texKind: 2.0, microAmp: 0.068, aoStrength: 0.84, rimBoost: 0.78 },
-    chrome:      { texKind: 1.0, microAmp: 0.022, aoStrength: 0.42, rimBoost: 1.38 },
-    carbon:      { texKind: 2.0, microAmp: 0.032, aoStrength: 0.66, rimBoost: 1.08 },
-    rubber:      { texKind: 2.0, microAmp: 0.038, aoStrength: 0.92, rimBoost: 0.56 },
-    tile:        { texKind: 2.0, microAmp: 0.044, aoStrength: 0.52, rimBoost: 0.96 },
-    trim:        { texKind: 2.0, microAmp: 0.048, aoStrength: 0.80, rimBoost: 0.65 },
+    paint:       { texKind: 3.0, microAmp: 0.024, aoStrength: 0.58, rimBoost: 0.28 },
+    solid_paint: { texKind: 0.0, microAmp: 0.000, aoStrength: 0.58, rimBoost: 0.26 },
+    cnc:         { texKind: 1.0, microAmp: 0.058, aoStrength: 0.62, rimBoost: 1.15 },
+    cast:        { texKind: 2.0, microAmp: 0.068, aoStrength: 0.84, rimBoost: 0.72 },
+    chrome:      { texKind: 1.0, microAmp: 0.020, aoStrength: 0.42, rimBoost: 1.25 },
+    carbon:      { texKind: 2.0, microAmp: 0.030, aoStrength: 0.66, rimBoost: 0.75 },
+    rubber:      { texKind: 2.0, microAmp: 0.038, aoStrength: 0.92, rimBoost: 0.45 },
+    tile:        { texKind: 2.0, microAmp: 0.044, aoStrength: 0.52, rimBoost: 0.88 },
+    trim:        { texKind: 2.0, microAmp: 0.048, aoStrength: 0.80, rimBoost: 0.55 },
   };
 
   function enhanceMaterial(material, kind = 'cast', overrides = {}) {
@@ -1813,29 +1813,29 @@ function buildAutomotiveSoftboxEnv(renderer) {
   const pmremGenerator = new THREE.PMREMGenerator(renderer);
   const envScene = new RoomEnvironment();
 
-  // Augment RoomEnvironment with crisp longitudinal automotive studio softboxes
-  const stripWhite = new THREE.MeshBasicMaterial({ color: new THREE.Color(4.5, 4.7, 5.2) });
-  const stripCool = new THREE.MeshBasicMaterial({ color: new THREE.Color(1.8, 2.6, 3.8) });
-  const stripWarm = new THREE.MeshBasicMaterial({ color: new THREE.Color(2.2, 1.45, 0.9) });
+  // Gentle diffused automotive studio softbox fill (broad gradients prevent harsh tinfoil highlights)
+  const stripWhite = new THREE.MeshBasicMaterial({ color: new THREE.Color(1.65, 1.72, 1.85) });
+  const stripCool = new THREE.MeshBasicMaterial({ color: new THREE.Color(0.85, 1.05, 1.32) });
+  const stripWarm = new THREE.MeshBasicMaterial({ color: new THREE.Color(1.05, 0.85, 0.68) });
 
-  const overheadMain = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 14.0), stripWhite);
+  const overheadMain = new THREE.Mesh(new THREE.PlaneGeometry(5.6, 15.0), stripWhite);
   overheadMain.rotation.x = Math.PI / 2;
   overheadMain.position.set(0, 7.6, 0);
   envScene.add(overheadMain);
 
   for (const sx of [-1, 1]) {
-    const shoulder = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 13.0), stripCool);
+    const shoulder = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 14.0), stripCool);
     shoulder.position.set(sx * 6.8, 3.2, 0);
     shoulder.rotation.y = -sx * Math.PI / 2;
     shoulder.rotation.x = sx * 0.25;
     envScene.add(shoulder);
   }
 
-  const rearRimStrip = new THREE.Mesh(new THREE.PlaneGeometry(8.0, 0.7), stripWarm);
+  const rearRimStrip = new THREE.Mesh(new THREE.PlaneGeometry(9.5, 1.8), stripWarm);
   rearRimStrip.position.set(0, 2.8, -7.2);
   envScene.add(rearRimStrip);
 
-  const envTarget = pmremGenerator.fromScene(envScene, 0.032);
+  const envTarget = pmremGenerator.fromScene(envScene, 0.055);
   envScene.dispose();
   pmremGenerator.dispose();
   return envTarget;
@@ -1844,7 +1844,7 @@ function buildAutomotiveSoftboxEnv(renderer) {
 window.__perfMode = (function () {
   let enabled = false;
   try {
-    enabled = localStorage.getItem('dkm_perf_mode') === '1';
+    enabled = localStorage.getItem('auto3d_perf_v2') === '1';
   } catch (_) {}
 
   let onChangeCb = null;
@@ -1863,7 +1863,7 @@ window.__perfMode = (function () {
   function setEnabled(next) {
     enabled = Boolean(next);
     try {
-      localStorage.setItem('dkm_perf_mode', enabled ? '1' : '0');
+      localStorage.setItem('auto3d_perf_v2', enabled ? '1' : '0');
     } catch (_) {}
     DkmRealism.setLowPerf(enabled);
     syncUI();
@@ -1889,7 +1889,7 @@ window.__perfMode = (function () {
 window.__studioBg = (function () {
   let enabled = true;
   try {
-    const saved = localStorage.getItem('dkm_studio_bg');
+    const saved = localStorage.getItem('auto3d_oficina_v2');
     if (saved !== null) enabled = saved === '1';
   } catch (_) {}
 
@@ -1909,7 +1909,7 @@ window.__studioBg = (function () {
   function setEnabled(next) {
     enabled = Boolean(next);
     try {
-      localStorage.setItem('dkm_studio_bg', enabled ? '1' : '0');
+      localStorage.setItem('auto3d_oficina_v2', enabled ? '1' : '0');
     } catch (_) {}
     syncUI();
     if (typeof onChangeCb === 'function') onChangeCb(enabled);

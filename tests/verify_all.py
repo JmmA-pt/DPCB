@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import re
 import sqlite3
+import struct
 import sys
 import threading
 import urllib.error
@@ -15,7 +16,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from app import ShowroomHandler, ensure_database, guardar_index_html
+from app import MODELS_DIR, ShowroomHandler, ensure_database, get_cars_catalog, guardar_index_html
 
 
 def test_standalone_html_build() -> None:
@@ -44,7 +45,10 @@ def test_standalone_html_build() -> None:
         "const THREE = (function ()",
         "const OrbitControls = (function (THREE)",
         "const RoomEnvironment = (function (THREE)",
+        "const BufferGeometryUtils = (function (THREE)",
+        "const GLTFLoader = (function (THREE)",
         "window.__EMBEDDED_CARS__",
+        "window.__CAR_MODELS__",
         "window.DkmRealism",
         "window.__studioBg",
         "window.__perfMode",
@@ -159,8 +163,78 @@ def test_api_and_static() -> None:
         srv.server_close()
 
 
+def test_real_models_discovery_and_serving() -> None:
+    MODELS_DIR.mkdir(parents=True, exist_ok=True)
+    cars = get_cars_catalog()
+    target_id = next(
+        (
+            c["id"]
+            for c in cars
+            if not (MODELS_DIR / f"{c['id']}.glb").exists()
+            and not (MODELS_DIR / f"{c['id']}.gltf").exists()
+            and not (MODELS_DIR / c["id"]).exists()
+        ),
+        None,
+    )
+    assert target_id is not None, "Could not find an unused car id for temporary GLB test"
+
+    test_glb = MODELS_DIR / f"{target_id}.glb"
+    json_bytes = b'{"asset":{"version":"2.0"},"scenes":[{"nodes":[]}],"scene":0}'
+    pad_len = (-len(json_bytes)) % 4
+    json_padded = json_bytes + (b" " * pad_len)
+    total_len = 12 + 8 + len(json_padded)
+    glb_payload = (
+        struct.pack("<4sII", b"glTF", 2, total_len)
+        + struct.pack("<II", len(json_padded), 0x4E4F534A)
+        + json_padded
+    )
+
+    srv: ThreadingHTTPServer | None = None
+    try:
+        test_glb.write_bytes(glb_payload)
+        index_path = guardar_index_html()
+        html = index_path.read_text(encoding="utf-8")
+
+        m = re.search(r"window\.__CAR_MODELS__\s*=\s*(\{[\s\S]*?\});", html)
+        assert m, "window.__CAR_MODELS__ missing from index.html"
+        car_models = json.loads(m.group(1).replace("<\\/", "</"))
+        assert target_id in car_models, f"{target_id} missing from __CAR_MODELS__"
+        expected_url = f"models/{target_id}.glb"
+        assert car_models[target_id]["url"] == expected_url, car_models[target_id]
+
+        srv = ThreadingHTTPServer(("127.0.0.1", 0), ShowroomHandler)
+        port = srv.server_address[1]
+        thread = threading.Thread(target=srv.serve_forever, daemon=True)
+        thread.start()
+        base = f"http://127.0.0.1:{port}"
+
+        with urllib.request.urlopen(f"{base}/{expected_url}") as resp:
+            assert resp.status == 200
+            ctype = resp.headers.get("Content-Type", "")
+            assert "model/gltf-binary" in ctype, f"Unexpected Content-Type: {ctype}"
+            body = resp.read()
+            assert body == glb_payload
+
+        for forbidden_path in ("/models/../app.py", "/models/..%2Fapp.py", "/models/foo.py"):
+            try:
+                urllib.request.urlopen(f"{base}{forbidden_path}")
+                raise AssertionError(f"Expected 404 on forbidden path: {forbidden_path}")
+            except urllib.error.HTTPError as err:
+                assert err.code == 404, f"Expected 404 on {forbidden_path}, got {err.code}"
+
+        print(f"[PASS] Real glTF/GLB discovery & static serving verified cleanly ({expected_url}).")
+    finally:
+        if srv is not None:
+            srv.shutdown()
+            srv.server_close()
+        if test_glb.exists():
+            test_glb.unlink()
+        guardar_index_html()
+
+
 if __name__ == "__main__":
     test_standalone_html_build()
     test_database_geometry()
     test_api_and_static()
+    test_real_models_discovery_and_serving()
     print("ALL VERIFICATION CHECKS PASSED.")

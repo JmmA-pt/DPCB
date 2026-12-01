@@ -11,7 +11,7 @@ from pathlib import Path
 import re
 import sqlite3
 import sys
-from urllib.parse import parse_qs, unquote, urlparse
+from urllib.parse import parse_qs, quote, unquote, urlparse
 import webbrowser
 
 from database.seed_db import DB_PATH, get_cars_catalog, init_db
@@ -27,6 +27,8 @@ from showroom_realism import REALISM_AND_TEXTURES_JS, SHOWROOM_CSS, STUDIO_AND_G
 
 BASE_DIR = Path(__file__).resolve().parent
 VENDOR_THREE_DIR = BASE_DIR / "vendor" / "three"
+MODELS_DIR = BASE_DIR / "models"
+MODEL_ALLOWED_EXTS = {".glb", ".gltf", ".bin", ".png", ".jpg", ".jpeg", ".webp", ".ktx2"}
 
 STYLE_TEMPLATES: dict[str, dict] = {
     "hypercar_aero": {
@@ -356,11 +358,117 @@ SORT_CLAUSES = {
 }
 
 
+def _wrap_three_module(
+    src: str,
+    name: str,
+    extra_import_map: dict[str, str] | None = None,
+    single_export: str | None = None,
+) -> str:
+    """Converte um módulo ESM do Three.js (addons/utils) numa IIFE síncrona offline."""
+    body = re.sub(
+        r"import\s*\{([\s\S]*?)\}\s*from\s*['\"]three['\"];?",
+        lambda m: f"const {{{m.group(1)}}} = THREE;",
+        src,
+    )
+    for rel_path, target_var in (extra_import_map or {}).items():
+        pattern = rf"import\s*\{{([\s\S]*?)\}}\s*from\s*['\"]{re.escape(rel_path)}['\"];?"
+        body = re.sub(pattern, lambda m, tv=target_var: f"const {{{m.group(1)}}} = {tv};", body)
+
+    export_entries: list[tuple[str, str]] = []
+
+    def _strip_inline_export(match: re.Match[str]) -> str:
+        export_entries.append((match.group(2), match.group(2)))
+        return match.group(1)
+
+    body = re.sub(
+        r"(?m)^export\s+((?:async\s+)?function\s+|(?:const|let|var|class)\s+)([A-Za-z_$][\w$]*)",
+        _strip_inline_export,
+        body,
+    )
+
+    block_match = re.search(r"export\s*\{([\s\S]*?)\};?\s*$", body)
+    if block_match:
+        for item in block_match.group(1).split(","):
+            item = item.strip()
+            if not item:
+                continue
+            if " as " in item:
+                local_name, public_name = [x.strip() for x in item.split(" as ", 1)]
+                export_entries.append((public_name, local_name))
+            else:
+                export_entries.append((item, item))
+        body = body[: block_match.start()].rstrip()
+
+    if not export_entries:
+        raise RuntimeError(f"No exports found in {name}")
+
+    if single_export:
+        ret_stmt = f"return {single_export};"
+    else:
+        pairs = [k if k == v else f"{k}: {v}" for k, v in export_entries]
+        ret_stmt = "return { " + ", ".join(pairs) + " };"
+
+    return f"const {name} = (function (THREE) {{\n{body}\n{ret_stmt}\n}})(THREE);\n"
+
+
+def _scan_car_models(cars: list[dict]) -> dict[str, dict]:
+    """Deteta ficheiros glTF/GLB reais em models/ e sidecars JSON por ID do carro."""
+    if not MODELS_DIR.is_dir():
+        return {}
+
+    catalog: dict[str, dict] = {}
+    for car in cars:
+        car_id = str(car.get("id", "")).strip()
+        if not car_id:
+            continue
+
+        car_dir = MODELS_DIR / car_id
+        candidates = [
+            MODELS_DIR / f"{car_id}.glb",
+            MODELS_DIR / f"{car_id}.gltf",
+            car_dir / "scene.gltf",
+            car_dir / "scene.glb",
+        ]
+        chosen = next((p for p in candidates if p.is_file()), None)
+        if chosen is None and car_dir.is_dir():
+            sub_models = sorted(
+                p for p in car_dir.iterdir() if p.is_file() and p.suffix.lower() in {".glb", ".gltf"}
+            )
+            if len(sub_models) == 1:
+                chosen = sub_models[0]
+
+        if chosen is None:
+            continue
+
+        rel_posix = chosen.relative_to(BASE_DIR).as_posix()
+        encoded_url = "/".join(quote(part, safe="") for part in rel_posix.split("/"))
+        entry: dict[str, object] = {"url": encoded_url}
+
+        for sidecar_path in (MODELS_DIR / f"{car_id}.json", car_dir / "model.json"):
+            if sidecar_path.is_file():
+                try:
+                    raw = json.loads(sidecar_path.read_text(encoding="utf-8"))
+                    if isinstance(raw, dict):
+                        entry.update(raw)
+                        entry["url"] = encoded_url
+                    else:
+                        print(f"[WARN] Sidecar JSON ignorado em {sidecar_path}: objeto esperado.", file=sys.stderr)
+                except Exception as exc:
+                    print(f"[WARN] Sidecar JSON inválido em {sidecar_path}: {exc}", file=sys.stderr)
+                break
+
+        catalog[car_id] = entry
+
+    return catalog
+
+
 def build_three_inline_bundle() -> str:
-    """Empacota Three.js r170, OrbitControls e RoomEnvironment numa única bundle offline síncrona."""
+    """Empacota Three.js r170, OrbitControls, RoomEnvironment e GLTFLoader offline."""
     core_src = (VENDOR_THREE_DIR / "three.module.min.js").read_text(encoding="utf-8")
     orbit_src = (VENDOR_THREE_DIR / "OrbitControls.js").read_text(encoding="utf-8")
     room_src = (VENDOR_THREE_DIR / "RoomEnvironment.js").read_text(encoding="utf-8")
+    bgu_src = (VENDOR_THREE_DIR / "BufferGeometryUtils.js").read_text(encoding="utf-8")
+    gltf_src = (VENDOR_THREE_DIR / "GLTFLoader.js").read_text(encoding="utf-8")
 
     export_idx = core_src.rfind("export{")
     if export_idx == -1:
@@ -389,22 +497,27 @@ def build_three_inline_bundle() -> str:
         + "};\n})();\n"
     )
 
-    def wrap_addon(src: str, export_symbol: str) -> str:
-        imp_match = re.search(r"import\s*\{([\s\S]*?)\}\s*from\s*['\"]three['\"];?", src)
-        if not imp_match:
-            raise RuntimeError(f"Three import not found in {export_symbol}")
-        destruct = f"const {{{imp_match.group(1)}}} = THREE;"
-        body = re.sub(r"import\s*\{[\s\S]*?\}\s*from\s*['\"]three['\"];?", destruct, src, count=1)
-        body = re.sub(
-            rf"export\s*\{{\s*{re.escape(export_symbol)}\s*\}};?\s*$",
-            f"return {export_symbol};",
-            body,
-        )
-        return f"const {export_symbol} = (function (THREE) {{\n{body}\n}})(THREE);\n"
-
-    orbit_iife = wrap_addon(orbit_src, "OrbitControls")
-    room_iife = wrap_addon(room_src, "RoomEnvironment")
-    return core_iife + "\n" + orbit_iife + "\n" + room_iife
+    orbit_iife = _wrap_three_module(orbit_src, "OrbitControls", single_export="OrbitControls")
+    room_iife = _wrap_three_module(room_src, "RoomEnvironment", single_export="RoomEnvironment")
+    bgu_iife = _wrap_three_module(bgu_src, "BufferGeometryUtils")
+    gltf_iife = _wrap_three_module(
+        gltf_src,
+        "GLTFLoader",
+        extra_import_map={"../utils/BufferGeometryUtils.js": "BufferGeometryUtils"},
+        single_export="GLTFLoader",
+    )
+    return (
+        core_iife
+        + "\n"
+        + orbit_iife
+        + "\n"
+        + room_iife
+        + "\n"
+        + bgu_iife
+        + "\n"
+        + gltf_iife
+        + "\nwindow.GLTFLoader = GLTFLoader;\n"
+    )
 
 
 def _load_embedded_dataset() -> tuple[list[dict], dict]:
@@ -423,8 +536,10 @@ def _load_embedded_dataset() -> tuple[list[dict], dict]:
 def gerar_showroom_html() -> str:
     """Gera todo o index.html autónomo e offline do Auto3D Showroom."""
     cars, stats = _load_embedded_dataset()
+    car_models = _scan_car_models(cars)
     cars_json = json.dumps(cars, ensure_ascii=False).replace("</", "<\\/")
     stats_json = json.dumps(stats, ensure_ascii=False).replace("</", "<\\/")
+    models_json = json.dumps(car_models, ensure_ascii=False).replace("</", "<\\/")
     three_bundle = build_three_inline_bundle()
 
     html_doc = r"""<!DOCTYPE html>
@@ -725,6 +840,7 @@ __SHOWROOM_CSS__
   <script>
 window.__EMBEDDED_CARS__ = __EMBEDDED_CARS_JSON__;
 window.__EMBEDDED_STATS__ = __EMBEDDED_STATS_JSON__;
+window.__CAR_MODELS__ = __CAR_MODELS_JSON__;
   </script>
   <script>
 __THREE_INLINE_BUNDLE__
@@ -747,6 +863,7 @@ __SHOWROOM_APP_JS__
         html_doc.replace("__SHOWROOM_CSS__", SHOWROOM_CSS)
         .replace("__EMBEDDED_CARS_JSON__", cars_json)
         .replace("__EMBEDDED_STATS_JSON__", stats_json)
+        .replace("__CAR_MODELS_JSON__", models_json)
         .replace("__THREE_INLINE_BUNDLE__", three_bundle)
         .replace("__REALISM_AND_TEXTURES_JS__", REALISM_AND_TEXTURES_JS)
         .replace("__MESH_KIT_JS__", MESH_KIT_JS)
@@ -1170,12 +1287,20 @@ class ShowroomHandler(BaseHTTPRequestHandler):
         if not clean:
             clean = "index.html"
 
+        base_resolved = BASE_DIR.resolve()
+        models_resolved = MODELS_DIR.resolve()
         target = (BASE_DIR / clean).resolve()
-        if (
-            not str(target).startswith(str(BASE_DIR.resolve()))
-            or target.name not in ("index.html", "404.html")
-            or not target.is_file()
-        ):
+        is_root_static = (
+            target.parent == base_resolved
+            and target.name in ("index.html", "404.html")
+            and target.is_file()
+        )
+        is_model_asset = (
+            target.is_relative_to(models_resolved)
+            and target.suffix.lower() in MODEL_ALLOWED_EXTS
+            and target.is_file()
+        )
+        if not target.is_relative_to(base_resolved) or not (is_root_static or is_model_asset):
             not_found_file = BASE_DIR / "404.html"
             if not_found_file.is_file():
                 data = not_found_file.read_bytes()
@@ -1188,14 +1313,24 @@ class ShowroomHandler(BaseHTTPRequestHandler):
                 self.send_error(HTTPStatus.NOT_FOUND, "Ficheiro não encontrado")
             return
 
-        mime, _ = mimetypes.guess_type(str(target))
-        if target.suffix == ".html":
+        ext = target.suffix.lower()
+        if ext == ".html":
             mime = "text/html; charset=utf-8"
+        elif ext == ".glb":
+            mime = "model/gltf-binary"
+        elif ext == ".gltf":
+            mime = "model/gltf+json"
+        elif ext == ".bin":
+            mime = "application/octet-stream"
+        else:
+            mime, _ = mimetypes.guess_type(str(target))
 
         data = target.read_bytes()
         self.send_response(HTTPStatus.OK)
         self.send_header("Content-Type", mime or "application/octet-stream")
         self.send_header("Content-Length", str(len(data)))
+        if is_model_asset:
+            self.send_header("Cache-Control", "max-age=3600")
         self.end_headers()
         self.wfile.write(data)
 

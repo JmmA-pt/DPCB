@@ -8,6 +8,7 @@ Showroom automóvel interativo em **Python + HTML único autossuficiente** com *
 - **`showroom_realism.py`**: Motor de realismo GLSL (`DkmRealism` com microtexturas procedimentais CNC e fundido, oclusão espacial/cavidade, reflexos softbox e Fresnel), texturas automóveis procedimentais e a **Oficina 3D** completa (`__studioBg`) + **Modo Leve** (`__perfMode`).
 - **`showroom_modules.py`**: Geometria esculpida dos carros (`CarBuilder`), DNA por modelo (`CarDesignDNA`), mecânica interna animada (`Autopsy3D`) e diagramas técnicos (`AutopsySvg`).
 - **`index.html` / `404.html`**: Funcionam diretamente ao abrir em HTML (`file://` ou alojamento estático) ou servidos por `app.py`.
+- **`models/`**: Pasta opcional para modelos 3D reais em `.glb` / `.gltf` por ID do carro (ver [models/README.md](models/README.md)), carregados automaticamente quando servido via `python3.14 app.py`.
 
 ## Como Executar
 
