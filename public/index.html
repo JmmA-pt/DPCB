@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Auto3D Showroom — Base de Dados Automóvel 3D</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <button id="toggleCatalogBtn" class="icon-btn" title="Alternar Catálogo">
+          <span class="hamburger">☰</span>
+        </button>
+        <div class="brand-logo">
+          <span class="logo-mark">◆</span>
+          <div>
+            <span class="logo-title">AUTO3D</span>
+            <span class="logo-sub">SHOWROOM INTERATIVO</span>
+          </div>
+        </div>
+        <span id="dbCountBadge" class="db-badge">A carregar BD...</span>
+      </div>
+
+      <div class="topbar-actions">
+        <button id="prevCarBtn" class="nav-pill" title="Carro anterior (←)">‹ Anterior</button>
+        <button id="nextCarBtn" class="nav-pill" title="Próximo carro (→)">Próximo ›</button>
+        <button id="toggleSpecsBtn" class="icon-btn" title="Alternar Ficha Técnica">ℹ</button>
+      </div>
+    </header>
+
+    <!-- Main Split Workspace -->
+    <div class="workspace">
+      <!-- Left Sidebar: Database Catalog -->
+      <aside id="catalogSidebar" class="sidebar left-sidebar">
+        <div class="sidebar-header">
+          <div class="search-wrap">
+            <span class="search-icon">⌕</span>
+            <input
+              id="searchInput"
+              type="search"
+              placeholder="Pesquisar marca, modelo, motor, ano..."
+              autocomplete="off"
+            />
+          </div>
+
+          <div id="categoryChips" class="chips-row" aria-label="Categorias"></div>
+
+          <div class="filter-grid">
+            <select id="brandFilter" aria-label="Filtrar por marca">
+              <option value="Todas">Todas as Marcas</option>
+            </select>
+            <select id="drivetrainFilter" aria-label="Filtrar por tração">
+              <option value="Todas">Tração: Todas</option>
+            </select>
+            <select id="sortSelect" aria-label="Ordenar por">
+              <option value="hp_desc">Mais Potentes (cv)</option>
+              <option value="accel_asc">Mais Rápidos (0-100)</option>
+              <option value="speed_desc">Vel. Máxima</option>
+              <option value="year_desc">Mais Recentes</option>
+              <option value="year_asc">Mais Clássicos</option>
+              <option value="price_desc">Maior Valor (€)</option>
+              <option value="name_asc">Nome (A-Z)</option>
+            </select>
+          </div>
+
+          <div class="catalog-meta">
+            <span id="visibleCountLabel">0 modelos</span>
+            <button id="resetFiltersBtn" class="link-btn" hidden>Limpar filtros</button>
+          </div>
+        </div>
+
+        <div id="carList" class="car-list" role="listbox" aria-label="Lista de carros"></div>
+      </aside>
+
+      <!-- Center: 3D Viewport -->
+      <main class="viewport-area">
+        <div id="canvasHost" class="canvas-host"></div>
+
+        <!-- Loading / WebGL Fallback Banner -->
+        <div id="viewportStatus" class="viewport-status" hidden></div>
+
+        <!-- Hero Info Overlay -->
+        <section class="hero-overlay" aria-live="polite">
+          <div class="hero-badges">
+            <span id="heroCategory" class="badge accent">—</span>
+            <span id="heroYear" class="badge">—</span>
+            <span id="heroCountry" class="badge">—</span>
+            <span id="heroDrivetrain" class="badge outline">—</span>
+          </div>
+          <h1 id="heroTitle" class="hero-title">A carregar...</h1>
+          <p id="heroEngine" class="hero-engine">—</p>
+          <p id="heroDesc" class="hero-desc"></p>
+        </section>
+
+        <!-- Camera Presets -->
+        <div class="camera-bar" role="toolbar" aria-label="Ângulos de Câmara">
+          <button class="cam-btn active" data-cam="threeQuarter">3/4 Frente</button>
+          <button class="cam-btn" data-cam="side">Perfil</button>
+          <button class="cam-btn" data-cam="rear">Traseira</button>
+          <button class="cam-btn" data-cam="top">Topo</button>
+          <button class="cam-btn" data-cam="wheel">Roda & Travões</button>
+          <button class="cam-btn" data-cam="interior">Interior</button>
+          <button class="cam-btn" data-cam="engine">Motor</button>
+          <button class="cam-btn" id="resetCamBtn" title="Resetar Câmara (R)">↺</button>
+        </div>
+
+        <!-- Autopsy Mechanical Inspector Panel -->
+        <aside id="autopsyPanel" class="autopsy-panel" hidden aria-label="Inspetor de Autópsia">
+          <div class="autopsy-head">
+            <div class="autopsy-title-wrap">
+              <span class="autopsy-badge">AUTÓPSIA</span>
+              <strong id="autopsySubtitle">Anatomia Interna</strong>
+            </div>
+            <div class="autopsy-head-actions">
+              <button id="expandAutopsySvgBtn" class="autopsy-mini-btn" title="Expandir Diagrama SVG Realista">⤢ SVG</button>
+              <button id="closeAutopsyBtn" class="autopsy-mini-btn" title="Fechar Autópsia">✕</button>
+            </div>
+          </div>
+
+          <div class="autopsy-sliders single">
+            <label>
+              <span>Vista Explodida <strong id="autopsyExplodeVal">75%</strong></span>
+              <input id="autopsyExplodeSlider" type="range" min="0" max="100" value="75" />
+            </label>
+          </div>
+
+          <div id="autopsySubsystemChips" class="autopsy-chips">
+            <button class="autopsy-chip active" data-subsys="all">Tudo</button>
+            <button class="autopsy-chip" data-subsys="engine">Motor</button>
+            <button class="autopsy-chip" data-subsys="drivetrain">Transmissão</button>
+            <button class="autopsy-chip" data-subsys="suspension">Suspensão</button>
+            <button class="autopsy-chip" data-subsys="cooling">Arrefecimento</button>
+            <button class="autopsy-chip" data-subsys="exhaust">Escape</button>
+            <button class="autopsy-chip" data-subsys="chassis">Chassis & Energia</button>
+          </div>
+
+          <div id="autopsySvgHost" class="autopsy-svg-host" title="Clique num componente para inspecionar em 3D"></div>
+
+          <div id="autopsyDetailsHost" class="autopsy-details"></div>
+        </aside>
+
+        <!-- Bottom Interactive Controls Dock -->
+        <div class="controls-dock">
+          <div class="dock-section paint-section">
+            <span class="dock-label">Pintura</span>
+            <div id="paintSwatches" class="swatch-row"></div>
+            <label class="custom-color-wrap" title="Cor personalizada">
+              <input id="customColorPicker" type="color" value="#d90416" />
+              <span>+</span>
+            </label>
+            <select id="finishSelect" class="compact-select" title="Acabamento da Pintura">
+              <option value="metallic">Metálico</option>
+              <option value="solid">Sólido</option>
+              <option value="pearl">Pérola</option>
+              <option value="matte">Fosco</option>
+              <option value="stainless">Inox</option>
+            </select>
+          </div>
+
+          <div class="dock-divider"></div>
+
+          <div class="dock-section toggles-section">
+            <button id="toggleAutopsyBtn" class="ctrl-pill autopsy-pill" title="Modo Autópsia — Vista Explodida (X)">
+              <span class="dot"></span> Autópsia
+            </button>
+            <button id="toggleTurntableBtn" class="ctrl-pill active" title="Rotação Automática">
+              <span class="dot"></span> Plataforma
+            </button>
+            <button id="toggleDoorsBtn" class="ctrl-pill" title="Abrir/Fechar Portas (P)">
+              Portas
+            </button>
+            <button id="toggleHoodBtn" class="ctrl-pill" title="Abrir/Fechar Capot (H)">
+              Capot
+            </button>
+            <button id="toggleLightsBtn" class="ctrl-pill" title="Ligar/Desligar Faróis (L)">
+              Faróis
+            </button>
+            <button id="togglePopupsBtn" class="ctrl-pill" hidden title="Faróis Escamoteáveis">
+              Escamoteáveis
+            </button>
+            <button id="toggleDriveBtn" class="ctrl-pill" title="Rodar Rodas & Direção">
+              Rodar Rodas
+            </button>
+            <button id="toggleWireframeBtn" class="ctrl-pill" title="Malha 3D CAD">
+              Wireframe 3D
+            </button>
+          </div>
+
+          <div class="dock-divider"></div>
+
+          <div class="dock-section studio-section">
+            <span class="dock-label">Estúdio</span>
+            <select id="studioThemeSelect" class="compact-select" aria-label="Ambiente do Estúdio">
+              <option value="dark_studio">Obsidian</option>
+              <option value="cyber_neon">Garagem Neon</option>
+              <option value="white_cyclo">Ciclorama Branco</option>
+              <option value="sunset_drive">Pôr do Sol</option>
+            </select>
+          </div>
+        </div>
+      </main>
+
+      <!-- Right Sidebar: Telemetry & Specifications -->
+      <aside id="specsSidebar" class="sidebar right-sidebar">
+        <div class="specs-header">
+          <h2>Ficha Técnica</h2>
+        </div>
+
+        <div class="telemetry-grid">
+          <div class="stat-box highlight">
+            <span class="stat-label">Potência</span>
+            <strong id="specHp" class="stat-value">—</strong>
+          </div>
+          <div class="stat-box highlight">
+            <span class="stat-label">0–100 km/h</span>
+            <strong id="specAccel" class="stat-value">—</strong>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">Vel. Máxima</span>
+            <strong id="specSpeed" class="stat-value">—</strong>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">Binário</span>
+            <strong id="specTorque" class="stat-value">—</strong>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">Peso</span>
+            <strong id="specWeight" class="stat-value">—</strong>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">Valor Estimado</span>
+            <strong id="specPrice" class="stat-value">—</strong>
+          </div>
+        </div>
+
+        <div class="perf-bars">
+          <h3>Índices de Performance</h3>
+          <div class="bar-item">
+            <div class="bar-head"><span>Potência</span><span id="barHpVal">0</span></div>
+            <div class="bar-track"><div id="barHpFill" class="bar-fill"></div></div>
+          </div>
+          <div class="bar-item">
+            <div class="bar-head"><span>Aceleração</span><span id="barAccelVal">0</span></div>
+            <div class="bar-track"><div id="barAccelFill" class="bar-fill cyan"></div></div>
+          </div>
+          <div class="bar-item">
+            <div class="bar-head"><span>Velocidade Ponta</span><span id="barSpeedVal">0</span></div>
+            <div class="bar-track"><div id="barSpeedFill" class="bar-fill amber"></div></div>
+          </div>
+          <div class="bar-item">
+            <div class="bar-head"><span>Relação Peso/Potência</span><span id="barPwrVal">0</span></div>
+            <div class="bar-track"><div id="barPwrFill" class="bar-fill emerald"></div></div>
+          </div>
+        </div>
+
+        <div class="detail-rows">
+          <h3>Arquitetura & Dimensões 3D</h3>
+          <div class="detail-row"><span>Motorização</span><strong id="specEngineFull">—</strong></div>
+          <div class="detail-row"><span>Transmissão</span><strong id="specTrans">—</strong></div>
+          <div class="detail-row"><span>Tração</span><strong id="specDriveFull">—</strong></div>
+          <div class="detail-row"><span>Comprimento</span><strong id="specLength">—</strong></div>
+          <div class="detail-row"><span>Largura</span><strong id="specWidth">—</strong></div>
+          <div class="detail-row"><span>Altura</span><strong id="specHeight">—</strong></div>
+          <div class="detail-row"><span>Portas / Carroçaria</span><strong id="specBodyType">—</strong></div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- Full-Screen Realistic SVG Cutaway Modal -->
+  <div id="autopsySvgModal" class="modal-backdrop" hidden>
+    <div class="modal-card svg-modal-card">
+      <div class="modal-head">
+        <div>
+          <h2 id="autopsyModalTitle">Diagrama Técnico de Autópsia (SVG)</h2>
+          <p id="autopsyModalSub" class="svg-modal-sub">Clique em qualquer componente interno para inspecionar e focar</p>
+        </div>
+        <button class="close-modal-btn" data-close="autopsySvgModal">✕</button>
+      </div>
+      <div id="autopsySvgModalHost" class="autopsy-svg-modal-host"></div>
+      <div id="autopsyModalDetailsHost" class="autopsy-modal-details"></div>
+    </div>
+  </div>
+
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>
