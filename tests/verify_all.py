@@ -1,4 +1,4 @@
-"""End-to-end verification tests for Auto3D Showroom database, API, and frontend bindings."""
+"""End-to-end verification tests for Auto3D Showroom Python builder, HTML output, DB, and API."""
 
 from __future__ import annotations
 
@@ -7,6 +7,7 @@ import re
 import sqlite3
 import sys
 import threading
+import urllib.error
 import urllib.request
 from http.server import ThreadingHTTPServer
 from pathlib import Path
@@ -14,41 +15,52 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from server import ShowroomHandler, ensure_database
+from app import ShowroomHandler, ensure_database, guardar_index_html
 
 
-def test_frontend_bindings() -> None:
-    html = (ROOT / "public" / "index.html").read_text(encoding="utf-8")
-    app_js = (ROOT / "public" / "js" / "app.js").read_text(encoding="utf-8")
-    car_js = (ROOT / "public" / "js" / "carBuilder.js").read_text(encoding="utf-8")
-    dna_js = (ROOT / "public" / "js" / "carDesignDNA.js").read_text(encoding="utf-8")
-    studio_js = (ROOT / "public" / "js" / "studio.js").read_text(encoding="utf-8")
-    tex_js = (ROOT / "public" / "js" / "textures.js").read_text(encoding="utf-8")
-    mesh_js = (ROOT / "public" / "js" / "meshKit.js").read_text(encoding="utf-8")
-    autopsy3d_js = (ROOT / "public" / "js" / "autopsy3d.js").read_text(encoding="utf-8")
-    autopsy_svg_js = (ROOT / "public" / "js" / "autopsySvg.js").read_text(encoding="utf-8")
+def test_standalone_html_build() -> None:
+    index_path = guardar_index_html()
+    html = index_path.read_text(encoding="utf-8")
+    page_404 = (ROOT / "404.html").read_text(encoding="utf-8")
 
+    # Verify zero external CDN / public folder runtime dependencies
+    assert "cdn.jsdelivr.net" not in html, "Unexpected external CDN URL in standalone index.html"
+    assert '<script type="importmap">' not in html, "importmap should not exist in self-contained HTML"
+    assert 'src="/js/' not in html and 'href="/css/' not in html
+
+    # Verify all DOM element IDs referenced in app controller exist in HTML
     html_ids = set(re.findall(r'id=["\']([^"\']+)["\']', html))
-    js_ids = set(re.findall(r'getElementById\(["\']([^"\']+)["\']\)', app_js))
-    missing = js_ids - html_ids
-    assert not missing, f"Missing DOM IDs referenced in app.js: {missing}"
+    js_ids = set(re.findall(r'getElementById\(["\']([^"\']+)["\']\)', html))
+    # Exclude dynamic lookups or non-static IDs created conditionally if any
+    dynamic_safe = {"autopsySvgModal"}
+    missing = (js_ids - html_ids) - dynamic_safe
+    assert not missing, f"Missing DOM IDs referenced in generated HTML JS: {missing}"
 
     assert "openAddModalBtn" not in html and "openCompareBtn" not in html
     assert "autopsyOpacitySlider" not in html and "toggleEngineRunBtn" not in html
-    assert "export function getCarDesignDNA" in dna_js
-    assert "export function buildCarModel" in car_js
-    assert "export function applyPaintFinish" in car_js
-    assert "export function createStudioEnvironment" in studio_js
-    assert "export function getAutomotiveTextures" in tex_js
-    assert "export function createBevelBoxGeo" in mesh_js
-    assert "export function createGearGeo" in mesh_js
-    assert "export function createImpellerGroup" in mesh_js
-    assert "export function buildAutopsyInternals" in autopsy3d_js
-    assert "updateKinematics" in autopsy3d_js
-    assert "updateKinematics" in app_js
-    assert "export function renderAutopsySvg" in autopsy_svg_js
-    assert "bp-hatch" in autopsy_svg_js
-    print(f"[PASS] Frontend bindings verified ({len(js_ids)} DOM IDs + ES module exports).")
+
+    # Verify bundled offline Three.js + realism shaders + garage studio + models + autopsy
+    for token in [
+        "const THREE = (function ()",
+        "const OrbitControls = (function (THREE)",
+        "const RoomEnvironment = (function (THREE)",
+        "window.__EMBEDDED_CARS__",
+        "window.DkmRealism",
+        "window.__studioBg",
+        "window.__perfMode",
+        "dkm-garage-bay",
+        "buildAutomotiveSoftboxEnv",
+        "buildCarModel",
+        "applyPaintFinish",
+        "buildAutopsyInternals",
+        "updateKinematics",
+        "renderAutopsySvg",
+        "bp-hatch",
+    ]:
+        assert token in html, f"Expected symbol/marker missing from index.html: {token}"
+
+    assert "Voltar ao Showroom" in page_404
+    print(f"[PASS] Standalone HTML + 404 build verified ({len(html)} bytes, {len(js_ids)} DOM IDs).")
 
 
 def test_database_geometry() -> None:
@@ -73,9 +85,12 @@ def test_database_geometry() -> None:
             f"Vertical profile error on {r['id']}"
         )
 
-    fallback = json.loads((ROOT / "public" / "data" / "cars_fallback.json").read_text(encoding="utf-8"))
-    assert len(fallback) == 58
-    print("[PASS] All 58 cars passed SQLite schema, palette, and 3D geometry proportion checks.")
+    html = (ROOT / "index.html").read_text(encoding="utf-8")
+    m = re.search(r"window\.__EMBEDDED_CARS__ = (\[[\s\S]*?\]);", html)
+    assert m, "Embedded cars JSON array missing from index.html"
+    embedded = json.loads(m.group(1).replace("<\\/", "</"))
+    assert len(embedded) == 58, f"Expected 58 embedded cars, found {len(embedded)}"
+    print("[PASS] All 58 cars passed SQLite + embedded HTML schema and 3D proportion checks.")
 
 
 def test_api_and_static() -> None:
@@ -86,21 +101,15 @@ def test_api_and_static() -> None:
     base = f"http://127.0.0.1:{port}"
 
     try:
-        for path in [
-            "/",
-            "/css/styles.css",
-            "/js/app.js",
-            "/js/carDesignDNA.js",
-            "/js/carBuilder.js",
-            "/js/studio.js",
-            "/js/textures.js",
-            "/js/meshKit.js",
-            "/js/autopsy3d.js",
-            "/js/autopsySvg.js",
-            "/data/cars_fallback.json",
-        ]:
+        for path in ["/", "/index.html", "/404.html"]:
             with urllib.request.urlopen(base + path) as resp:
                 assert resp.status == 200, f"Static route failed: {path}"
+
+        try:
+            urllib.request.urlopen(base + "/non-existent-route")
+            raise AssertionError("Expected 404 on unknown route")
+        except urllib.error.HTTPError as err:
+            assert err.code == 404
 
         with urllib.request.urlopen(base + "/api/health") as resp:
             health = json.loads(resp.read().decode())
@@ -115,7 +124,6 @@ def test_api_and_static() -> None:
             classics = json.loads(resp.read().decode())
             assert classics["count"] == 7
 
-        # Test creating and deleting a custom car
         create_req = urllib.request.Request(
             base + "/api/cars",
             data=json.dumps(
@@ -145,14 +153,14 @@ def test_api_and_static() -> None:
         with urllib.request.urlopen(del_req) as resp:
             assert resp.status == 200
 
-        print("[PASS] HTTP static routes + REST API CRUD verified cleanly.")
+        print("[PASS] HTTP static routes (/ , /index.html, /404.html) + REST API CRUD verified cleanly.")
     finally:
         srv.shutdown()
         srv.server_close()
 
 
 if __name__ == "__main__":
-    test_frontend_bindings()
+    test_standalone_html_build()
     test_database_geometry()
     test_api_and_static()
     print("ALL VERIFICATION CHECKS PASSED.")

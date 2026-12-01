@@ -3524,24 +3524,25 @@ def init_db() -> int:
     finally:
         conn.close()
 
-    # Also write static fallback JSON so client works seamlessly even if inspected statically
-    FALLBACK_JSON_PATH.write_text(
-        json.dumps(
-            [
-                {
-                    **{k: v for k, v in c.items() if k not in ("palette_json", "geometry_json")},
-                    "palette": json.loads(c["palette_json"]),
-                    "geometry": json.loads(c["geometry_json"]),
-                    "is_custom": 0,
-                }
-                for c in CARS_DATA
-            ],
-            ensure_ascii=False,
-            indent=2,
-        ),
-        encoding="utf-8",
-    )
+    if FALLBACK_JSON_PATH.parent.exists():
+        FALLBACK_JSON_PATH.write_text(
+            json.dumps(get_cars_catalog(), ensure_ascii=False, indent=2),
+            encoding="utf-8",
+        )
     return len(CARS_DATA)
+
+
+def get_cars_catalog() -> list[dict]:
+    """Return the 58 catalog cars formatted for direct HTML/JSON embedding."""
+    return [
+        {
+            **{k: v for k, v in c.items() if k not in ("palette_json", "geometry_json")},
+            "palette": json.loads(c["palette_json"]),
+            "geometry": json.loads(c["geometry_json"]),
+            "is_custom": 0,
+        }
+        for c in CARS_DATA
+    ]
 
 
 if __name__ == "__main__":

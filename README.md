@@ -1,26 +1,27 @@
-# Auto3D Showroom — Base de Dados Automóvel 3D
+# Auto3D Showroom — Python + HTML Autónomo (Realismo 3D)
 
-Showroom interativo em **Three.js + WebGL** ligado a uma base de dados **SQLite** com **58 carros icónicos** distribuídos por 8 categorias (Hipercarros, Superdesportivos, Desportivos, Muscle Cars, Clássicos, Elétricos, SUV & 4x4, Sedan & Rally).
+Showroom automóvel interativo em **Python + HTML único autossuficiente** com **58 carros icónicos** em 8 categorias (Hipercarros, Superdesportivos, Desportivos, Muscle Cars, Clássicos, Elétricos, SUV & 4x4, Sedan & Rally).
 
-## Funcionalidades Principais
+## Arquitetura Python + HTML
 
-- **Base de Dados SQLite (`database/cars.db`)**: 58 modelos reais com especificações técnicas completas, paletas de cores de fábrica e parâmetros geométricos 3D individuais.
-- **Motor 3D Procedural (`public/js/carBuilder.js`)**: Renderiza cada modelo com carroçaria esculpida, habitáculo interior visível, jantes específicas, pinças de travão, difusor, escapes, asas traseiras e detalhes característicos.
-- **Interatividade em Tempo Real**:
-  - Orbitar, zoom e ângulos pré-definidos (`3/4 Frente`, `Perfil`, `Traseira`, `Topo`, `Roda & Travões`, `Interior`).
-  - Abertura animada de portas (Normais, Tesoura/Diédricas e Asa de Gaivota).
-  - Faróis escamoteáveis animados (nos clássicos compatíveis) e luzes funcionais.
-  - Pintura configurável (cores de fábrica, seletor personalizado e acabamentos Metálico, Sólido, Pérola, Fosco e Inox).
-  - 4 ambientes de estúdio (`Estúdio Obsidian`, `Garagem Neon`, `Ciclorama Branco`, `Pôr do Sol`) e modo `Wireframe 3D`.
-- **Comparador & Criação de Modelos**: Compare dois carros lado a lado ou adicione novos carros personalizados diretamente para a base de dados SQLite através da interface.
+- **`app.py`**: Gera `index.html` e `404.html` autónomos na raiz (com CSS, Three.js r170 offline, shaders de realismo, oficina 3D e catálogo completo de 58 modelos embutidos) e inclui servidor HTTP + API SQLite opcional.
+- **`showroom_realism.py`**: Motor de realismo GLSL (`DkmRealism` com microtexturas procedimentais CNC e fundido, oclusão espacial/cavidade, reflexos softbox e Fresnel), texturas automóveis procedimentais e a **Oficina 3D** completa (`__studioBg`) + **Modo Leve** (`__perfMode`).
+- **`showroom_modules.py`**: Geometria esculpida dos carros (`CarBuilder`), DNA por modelo (`CarDesignDNA`), mecânica interna animada (`Autopsy3D`) e diagramas técnicos (`AutopsySvg`).
+- **`index.html` / `404.html`**: Funcionam diretamente ao abrir em HTML (`file://` ou alojamento estático) ou servidos por `app.py`.
 
 ## Como Executar
 
+Gerar HTML e iniciar servidor Python local:
+
 ```powershell
-python3.14 server.py --port 8080
+python3.14 app.py --port 8080
 ```
 
-Depois abra no navegador: `http://127.0.0.1:8080` (ou execute `start_showroom.bat`).
+Gerar apenas `index.html` e `404.html` estáticos (sem servidor):
+
+```powershell
+python3.14 app.py --build-only
+```
 
 ## Testes
 
