@@ -3460,9 +3460,9 @@ function buildWheelMesh(
 
   return { outerGroup: wheelGroup, rotorMesh };
 }
-  return { applyPaintFinish, buildCarModel };
+  return { applyPaintFinish, buildCarModel, RealCarModels, buildRealCarModel };
 })();
-const { applyPaintFinish, buildCarModel } = CarBuilderMod;
+const { applyPaintFinish, buildCarModel, RealCarModels, buildRealCarModel } = CarBuilderMod;
 """
 
 AUTOPSY_3D_JS = r"""
