@@ -1,24 +1,22 @@
-# Auto3D Showroom — Python + HTML Autónomo (Realismo 3D)
+# Auto3D Showroom — Base de Criação 3D & Base de Dados (Python + HTML)
 
-Showroom automóvel interativo em **Python + HTML único autossuficiente** com **58 carros icónicos** em 8 categorias (Hipercarros, Superdesportivos, Desportivos, Muscle Cars, Clássicos, Elétricos, SUV & 4x4, Sedan & Rally).
+Plataforma automóvel interativa em **Python + HTML autónomo** com **base de dados inicialmente vazia** e **Estúdio de Criação 3D em tempo real** para desenhar carros, carrinhas/furgões, familiares, pick-ups, SUVs ou carregar modelos `.glb` reais.
 
-## Arquitetura Python + HTML
+## Arquitetura Base
 
-- **`app.py`**: Gera `index.html` e `404.html` autónomos na raiz (com CSS, Three.js r170 offline, shaders de realismo, oficina 3D e catálogo completo de 58 modelos embutidos) e inclui servidor HTTP + API SQLite opcional.
-- **`showroom_realism.py`**: Motor de realismo GLSL (`DkmRealism` com microtexturas procedimentais CNC e fundido, oclusão espacial/cavidade, reflexos softbox e Fresnel), texturas automóveis procedimentais e a **Oficina 3D** completa (`__studioBg`) + **Modo Leve** (`__perfMode`).
-- **`showroom_modules.py`**: Geometria esculpida dos carros (`CarBuilder`), DNA por modelo (`CarDesignDNA`), mecânica interna animada (`Autopsy3D`) e diagramas técnicos (`AutopsySvg`).
-- **`index.html` / `404.html`**: Funcionam diretamente ao abrir em HTML (`file://` ou alojamento estático) ou servidos por `app.py`.
-- **`models/`**: Pasta opcional para modelos 3D reais em `.glb` / `.gltf` por ID do carro (ver [models/README.md](models/README.md)), carregados automaticamente quando servido via `python3.14 app.py`.
+- **`app.py`**: Gera `index.html` e `404.html` autónomos (CSS, Three.js r170 + GLTFLoader offline, shaders, oficina 3D), inicializa a base SQLite e serve a API REST (`/api/cars`, `/api/filters`, `/api/models`).
+- **`database/seed_db.py`**: Schema SQLite vazio (`cars.db` com 0 registos iniciais).
+- **`showroom_realism.py`**: Shaders PBR/GLSL (`DkmRealism`), softbox HDR, **Oficina 3D** (`__studioBg`), **Modo Leve** (`__perfMode`) e estilos do estúdio.
+- **`showroom_modules.py`**: Motor de carroçarias procedurais (17 estilos incluindo carrinhas furgão/passageiros, carrinhas familiares, pick-ups, SUVs e supercarros), estúdio de design ao vivo, carregador `.glb` e **Autópsia 3D / SVG**.
+- **`models/`**: Pasta para ficheiros `.glb`/`.gltf` reais carregados pela UI ou colocados por ID.
 
 ## Como Executar
-
-Gerar HTML e iniciar servidor Python local:
 
 ```powershell
 python3.14 app.py --port 8080
 ```
 
-Gerar apenas `index.html` e `404.html` estáticos (sem servidor):
+Gerar apenas HTML estático:
 
 ```powershell
 python3.14 app.py --build-only

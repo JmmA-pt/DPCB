@@ -10,6 +10,7 @@ import mimetypes
 from pathlib import Path
 import re
 import sqlite3
+import struct
 import sys
 from urllib.parse import parse_qs, quote, unquote, urlparse
 import webbrowser
@@ -29,6 +30,7 @@ BASE_DIR = Path(__file__).resolve().parent
 VENDOR_THREE_DIR = BASE_DIR / "vendor" / "three"
 MODELS_DIR = BASE_DIR / "models"
 MODEL_ALLOWED_EXTS = {".glb", ".gltf", ".bin", ".png", ".jpg", ".jpeg", ".webp", ".ktx2"}
+MAX_GLB_UPLOAD_BYTES = 120 * 1024 * 1024
 
 STYLE_TEMPLATES: dict[str, dict] = {
     "hypercar_aero": {
@@ -292,6 +294,32 @@ STYLE_TEMPLATES: dict[str, dict] = {
         "roof_type": "coupe",
         "door_type": "standard",
     },
+    "classic_gt": {
+        "length": 4.48,
+        "width": 1.82,
+        "height": 1.29,
+        "front_overhang": 0.94,
+        "rear_overhang": 0.96,
+        "ground_clearance": 0.13,
+        "nose_height": 0.50,
+        "hood_height": 0.76,
+        "beltline_height": 0.87,
+        "cabin_start": 0.48,
+        "cabin_end": 0.19,
+        "cabin_width_ratio": 0.75,
+        "rear_deck_height": 0.88,
+        "wheel_radius": 0.32,
+        "wheel_width": 0.25,
+        "spoke_style": "wire_classic",
+        "spoiler_type": "none",
+        "headlight_style": "round_classic",
+        "taillight_style": "round_classic",
+        "grille_style": "oval_mouth",
+        "exhaust_style": "dual_round",
+        "intake_style": "hood_vents",
+        "roof_type": "coupe",
+        "door_type": "standard",
+    },
     "classic_roadster": {
         "length": 4.05,
         "width": 1.74,
@@ -318,6 +346,84 @@ STYLE_TEMPLATES: dict[str, dict] = {
         "roof_type": "roadster",
         "door_type": "standard",
     },
+    "wagon_estate": {
+        "length": 4.90,
+        "width": 1.92,
+        "height": 1.48,
+        "front_overhang": 0.94,
+        "rear_overhang": 1.04,
+        "ground_clearance": 0.14,
+        "nose_height": 0.55,
+        "hood_height": 0.82,
+        "beltline_height": 0.98,
+        "cabin_start": 0.54,
+        "cabin_end": 0.06,
+        "cabin_width_ratio": 0.81,
+        "rear_deck_height": 1.01,
+        "wheel_radius": 0.34,
+        "wheel_width": 0.27,
+        "spoke_style": "multi_mesh",
+        "spoiler_type": "roof_rack",
+        "headlight_style": "sleek_led",
+        "taillight_style": "bar_futuristic",
+        "grille_style": "hex_aggro",
+        "exhaust_style": "quad_round",
+        "intake_style": "none",
+        "roof_type": "wagon",
+        "door_type": "standard",
+    },
+    "van_passenger": {
+        "length": 5.05,
+        "width": 1.98,
+        "height": 1.92,
+        "front_overhang": 0.88,
+        "rear_overhang": 0.98,
+        "ground_clearance": 0.16,
+        "nose_height": 0.84,
+        "hood_height": 1.14,
+        "beltline_height": 1.20,
+        "cabin_start": 0.70,
+        "cabin_end": 0.04,
+        "cabin_width_ratio": 0.86,
+        "rear_deck_height": 1.22,
+        "wheel_radius": 0.35,
+        "wheel_width": 0.25,
+        "spoke_style": "twin_5",
+        "spoiler_type": "roof_rally",
+        "headlight_style": "sleek_led",
+        "taillight_style": "bar_futuristic",
+        "grille_style": "splitter_wide",
+        "exhaust_style": "none_ev",
+        "intake_style": "none",
+        "roof_type": "van_passenger",
+        "door_type": "standard",
+    },
+    "van_cargo": {
+        "length": 5.35,
+        "width": 2.04,
+        "height": 2.28,
+        "front_overhang": 0.90,
+        "rear_overhang": 1.06,
+        "ground_clearance": 0.19,
+        "nose_height": 0.92,
+        "hood_height": 1.24,
+        "beltline_height": 1.32,
+        "cabin_start": 0.72,
+        "cabin_end": 0.03,
+        "cabin_width_ratio": 0.89,
+        "rear_deck_height": 1.34,
+        "wheel_radius": 0.36,
+        "wheel_width": 0.25,
+        "spoke_style": "multi_mesh",
+        "spoiler_type": "roof_rack",
+        "headlight_style": "quad_rect",
+        "taillight_style": "rect_retro",
+        "grille_style": "intercooler",
+        "exhaust_style": "dual_left",
+        "intake_style": "none",
+        "roof_type": "van_cargo",
+        "door_type": "standard",
+    },
     "pickup": {
         "length": 5.75,
         "width": 2.15,
@@ -342,6 +448,32 @@ STYLE_TEMPLATES: dict[str, dict] = {
         "exhaust_style": "quad_round",
         "intake_style": "hood_vents",
         "roof_type": "pickup_cab",
+        "door_type": "standard",
+    },
+    "cyber_wedge": {
+        "length": 5.65,
+        "width": 2.08,
+        "height": 1.79,
+        "front_overhang": 0.96,
+        "rear_overhang": 1.06,
+        "ground_clearance": 0.28,
+        "nose_height": 0.98,
+        "hood_height": 1.24,
+        "beltline_height": 1.32,
+        "cabin_start": 0.62,
+        "cabin_end": 0.24,
+        "cabin_width_ratio": 0.82,
+        "rear_deck_height": 1.30,
+        "wheel_radius": 0.42,
+        "wheel_width": 0.31,
+        "spoke_style": "aero_disc",
+        "spoiler_type": "none",
+        "headlight_style": "sleek_led",
+        "taillight_style": "bar_futuristic",
+        "grille_style": "ev_clean",
+        "exhaust_style": "none_ev",
+        "intake_style": "none",
+        "roof_type": "cyber_wedge",
         "door_type": "standard",
     },
 }
@@ -378,7 +510,7 @@ def _wrap_three_module(
 
     def _strip_inline_export(match: re.Match[str]) -> str:
         export_entries.append((match.group(2), match.group(2)))
-        return match.group(1)
+        return match.group(1) + match.group(2)
 
     body = re.sub(
         r"(?m)^export\s+((?:async\s+)?function\s+|(?:const|let|var|class)\s+)([A-Za-z_$][\w$]*)",
@@ -524,11 +656,11 @@ def _load_embedded_dataset() -> tuple[list[dict], dict]:
     cars = get_cars_catalog()
     stats = {
         "total": len(cars),
-        "max_hp": max((c["horsepower"] for c in cars), default=1914),
-        "min_year": min((c["year"] for c in cars), default=1954),
+        "max_hp": max((c["horsepower"] for c in cars), default=1000),
+        "min_year": min((c["year"] for c in cars), default=1960),
         "max_year": max((c["year"] for c in cars), default=2025),
-        "max_speed": max((c["top_speed_kmh"] for c in cars), default=500),
-        "best_accel": min((c["zero_to_100"] for c in cars), default=1.81),
+        "max_speed": max((c["top_speed_kmh"] for c in cars), default=350),
+        "best_accel": min((c["zero_to_100"] for c in cars), default=2.0),
     }
     return cars, stats
 
@@ -540,6 +672,7 @@ def gerar_showroom_html() -> str:
     cars_json = json.dumps(cars, ensure_ascii=False).replace("</", "<\\/")
     stats_json = json.dumps(stats, ensure_ascii=False).replace("</", "<\\/")
     models_json = json.dumps(car_models, ensure_ascii=False).replace("</", "<\\/")
+    templates_json = json.dumps(STYLE_TEMPLATES, ensure_ascii=False).replace("</", "<\\/")
     three_bundle = build_three_inline_bundle()
 
     html_doc = r"""<!DOCTYPE html>
@@ -571,6 +704,7 @@ __SHOWROOM_CSS__
       </div>
 
       <div class="topbar-actions">
+        <button id="openCreateCarBtn" class="action-btn primary" title="Criar novo veículo e guardar na base de dados">+ Criar Veículo</button>
         <button id="prevCarBtn" class="nav-pill" title="Carro anterior (←)">‹ Anterior</button>
         <button id="nextCarBtn" class="nav-pill" title="Próximo carro (→)">Próximo ›</button>
         <button id="toggleSpecsBtn" class="icon-btn" title="Alternar Ficha Técnica">ℹ</button>
@@ -818,7 +952,339 @@ __SHOWROOM_CSS__
           <div class="detail-row"><span>Altura</span><strong id="specHeight">—</strong></div>
           <div class="detail-row"><span>Portas / Carroçaria</span><strong id="specBodyType">—</strong></div>
         </div>
+
+        <div id="specActionsBox" class="spec-actions" hidden>
+          <h3>Base de Dados &amp; Modelo 3D</h3>
+          <div class="spec-actions-row">
+            <button id="editDesignBtn" class="action-btn" title="Reabrir este veículo no Estúdio de Design 3D">✏ Editar Design</button>
+            <label class="action-btn file-action-btn" for="attachGlbInput" title="Carregar qualquer ficheiro .glb para este veículo">⬆ Carregar .GLB Real</label>
+            <input id="attachGlbInput" type="file" accept=".glb" hidden />
+            <button id="rotateRealModelBtn" class="action-btn" hidden title="Rodar modelo .GLB 90°">↻ Rodar 90°</button>
+            <button id="deleteCustomCarBtn" class="action-btn danger" hidden title="Remover veículo da base de dados">🗑 Eliminar Veículo</button>
+          </div>
+          <p id="carActionStatus" class="action-status" hidden></p>
+        </div>
       </aside>
+    </div>
+  </div>
+
+  <!-- Live 3D Vehicle Design & Database Creator Studio -->
+  <div id="createCarModal" class="modal-backdrop designer-backdrop" hidden>
+    <div class="modal-card designer-card">
+      <div class="modal-head">
+        <div>
+          <h2 id="designerModalTitle">Estúdio de Criação 3D</h2>
+          <p class="svg-modal-sub">Desenha carros, carrinhas, pick-ups e SUVs ao vivo ou importa um .glb</p>
+        </div>
+        <button class="close-modal-btn" data-close="createCarModal">✕</button>
+      </div>
+
+      <form id="createCarForm" class="create-car-form">
+        <div class="designer-section">
+          <h3>1. Tipo &amp; Base da Carroçaria</h3>
+          <div class="form-grid">
+            <label class="form-field full-span">
+              <span>Tipo / Base do Veículo</span>
+              <select id="newCarBodyStyle">
+                <optgroup label="Carrinhas, Furgões &amp; Utilitários">
+                  <option value="van_cargo">Carrinha Furgão (Comercial)</option>
+                  <option value="van_passenger">Carrinha de Passageiros / Monovolume</option>
+                  <option value="wagon_estate">Carrinha Familiar (Station Wagon)</option>
+                  <option value="pickup">Pick-up 4x4</option>
+                  <option value="suv_boxy">Todo-o-Terreno / SUV Clássico</option>
+                  <option value="suv_sport">SUV Desportivo</option>
+                </optgroup>
+                <optgroup label="Carros &amp; Desportivos">
+                  <option value="hot_hatch">Citadino / Hatchback</option>
+                  <option value="sedan_sport">Berlina / Sedan Desportiva</option>
+                  <option value="jdm_coupe">Coupé Desportivo JDM</option>
+                  <option value="front_gt">GT Capot Longo</option>
+                  <option value="muscle_coupe">Muscle Coupé</option>
+                  <option value="wedge_supercar" selected>Supercarro Cunha</option>
+                  <option value="porsche_gt">GT Motor Traseiro</option>
+                  <option value="hypercar_aero">Hipercarro Aerodinâmico</option>
+                  <option value="classic_gt">GT Clássico</option>
+                  <option value="classic_roadster">Roadster Aberto</option>
+                  <option value="cyber_wedge">Exoesqueleto Poligonal</option>
+                </optgroup>
+              </select>
+            </label>
+
+            <label class="form-field">
+              <span>Cor Principal</span>
+              <input id="newCarColor" type="color" value="#0e579b" />
+            </label>
+
+            <label class="form-field">
+              <span>Acabamento</span>
+              <select id="newCarFinish">
+                <option value="metallic" selected>Metálico</option>
+                <option value="pearl">Pérola</option>
+                <option value="solid">Sólido</option>
+                <option value="matte">Fosco</option>
+                <option value="stainless">Inox</option>
+              </select>
+            </label>
+          </div>
+        </div>
+
+        <div class="designer-section">
+          <h3>2. Dimensões &amp; Proporções 3D (Ao Vivo)</h3>
+          <div class="range-grid">
+            <label class="range-field">
+              <span>Comprimento <strong id="valLength">4.50 m</strong></span>
+              <input id="designLength" type="range" min="3.2" max="6.6" step="0.05" value="4.50" />
+            </label>
+            <label class="range-field">
+              <span>Largura <strong id="valWidth">1.96 m</strong></span>
+              <input id="designWidth" type="range" min="1.55" max="2.35" step="0.02" value="1.96" />
+            </label>
+            <label class="range-field">
+              <span>Altura Total <strong id="valHeight">1.22 m</strong></span>
+              <input id="designHeight" type="range" min="1.05" max="2.65" step="0.02" value="1.22" />
+            </label>
+            <label class="range-field">
+              <span>Altura ao Solo <strong id="valClearance">0.11 m</strong></span>
+              <input id="designClearance" type="range" min="0.07" max="0.40" step="0.01" value="0.11" />
+            </label>
+            <label class="range-field">
+              <span>Frente / Para-choques <strong id="valNoseHeight">0.46 m</strong></span>
+              <input id="designNoseHeight" type="range" min="0.34" max="1.45" step="0.02" value="0.46" />
+            </label>
+            <label class="range-field">
+              <span>Altura Capot <strong id="valHoodHeight">0.70 m</strong></span>
+              <input id="designHoodHeight" type="range" min="0.48" max="1.75" step="0.02" value="0.70" />
+            </label>
+            <label class="range-field">
+              <span>Início Cabina <strong id="valCabStart">58%</strong></span>
+              <input id="designCabStart" type="range" min="0.38" max="0.78" step="0.01" value="0.58" />
+            </label>
+            <label class="range-field">
+              <span>Fim Cabina / Carga <strong id="valCabEnd">22%</strong></span>
+              <input id="designCabEnd" type="range" min="0.02" max="0.40" step="0.01" value="0.22" />
+            </label>
+            <label class="range-field full-span">
+              <span>Tamanho das Rodas <strong id="valWheelR">0.34 m</strong></span>
+              <input id="designWheelR" type="range" min="0.26" max="0.48" step="0.01" value="0.34" />
+            </label>
+          </div>
+        </div>
+
+        <div class="designer-section">
+          <h3>3. Elementos Exteriores &amp; Peças</h3>
+          <div class="form-grid">
+            <label class="form-field">
+              <span>Faróis Dianteiros</span>
+              <select id="designHeadlights">
+                <option value="sleek_led">LED Afilado Moderno</option>
+                <option value="quad_led">LED Quádruplo</option>
+                <option value="quad_rect">Retangular Utilitário / Van</option>
+                <option value="round_classic">Redondo Clássico</option>
+                <option value="quad_halo">Halo Quádruplo Muscle</option>
+                <option value="hex_aggro">Agressivo Angular</option>
+                <option value="quad_round_rally">Rali Quádruplo</option>
+              </select>
+            </label>
+
+            <label class="form-field">
+              <span>Farolins Traseiros</span>
+              <select id="designTaillights">
+                <option value="bar_futuristic">Barra LED Contínua</option>
+                <option value="sleek_led">LED Duplo Afilado</option>
+                <option value="rect_retro">Vertical / Retangular (Carrinha)</option>
+                <option value="quad_round">Redondos Quádruplos</option>
+                <option value="triple_bars">Barras Triplas</option>
+                <option value="round_classic">Redondos Clássicos</option>
+                <option value="hex_aggro">Angulares Hex</option>
+              </select>
+            </label>
+
+            <label class="form-field">
+              <span>Grelha / Para-Choques</span>
+              <select id="designGrille">
+                <option value="splitter_wide">Splitter Desportivo</option>
+                <option value="ev_clean">Frente Limpa Elétrica</option>
+                <option value="intercooler">Abertura Intercooler / Carrinha</option>
+                <option value="raptor_bold">Frente Robusta 4x4</option>
+                <option value="panamericana">Vertical Clássica / Van</option>
+                <option value="hex_aggro">Colmeia Hexagonal</option>
+                <option value="split_kidney">Duplo Rim Desportivo</option>
+                <option value="oval_mouth">Boca Oval Clássica</option>
+                <option value="muscle_inset">Grelha Embutida Muscle</option>
+              </select>
+            </label>
+
+            <label class="form-field">
+              <span>Jantes</span>
+              <select id="designSpokeStyle">
+                <option value="twin_5">5 Raios Duplos</option>
+                <option value="5_spoke_star">Estrela 5 Raios</option>
+                <option value="multi_mesh">Multi-Raios / Utilitário</option>
+                <option value="offroad_beadlock">Off-Road Beadlock</option>
+                <option value="wire_classic">Raios Clássicos</option>
+                <option value="deep_dish">Deep Dish</option>
+                <option value="aero_disc">Disco Aerodinâmico</option>
+              </select>
+            </label>
+
+            <label class="form-field">
+              <span>Aileron / Tejadilho</span>
+              <select id="designSpoiler">
+                <option value="none">Nenhum / Limpo</option>
+                <option value="roof_rack">Barras de Tejadilho (Carrinha/SUV)</option>
+                <option value="roof_rally">Aileron de Tejadilho</option>
+                <option value="lip">Lip Traseiro Discreto</option>
+                <option value="ducktail">Ducktail Clássico</option>
+                <option value="gt_wing">Asa GT Desportiva</option>
+                <option value="swan_neck">Asa Pescoço de Cisne</option>
+                <option value="active_wing">Asa Ativa</option>
+                <option value="whale_tail">Whale Tail</option>
+              </select>
+            </label>
+
+            <label class="form-field">
+              <span>Entradas de Ar</span>
+              <select id="designIntake">
+                <option value="none">Limpo (Sem Entradas)</option>
+                <option value="side_channel">Canais Laterais</option>
+                <option value="c_blade">Lâmina Lateral em C</option>
+                <option value="hood_vents">Grelhas no Capot</option>
+                <option value="hood_scoop">Scoop no Capot</option>
+                <option value="roof_scoop">Scoop no Tejadilho</option>
+                <option value="side_gills">Guelras Clássicas</option>
+              </select>
+            </label>
+
+            <label class="form-field">
+              <span>Escapes</span>
+              <select id="designExhaust">
+                <option value="quad_round">Quádruplo Redondo</option>
+                <option value="none_ev">Sem Escape (Elétrico)</option>
+                <option value="dual_left">Duplo Esquerdo (Carrinha/Hatch)</option>
+                <option value="side_pipes">Laterais</option>
+                <option value="center_dual">Duplo Central</option>
+                <option value="single_cannon">Canhão Único</option>
+              </select>
+            </label>
+
+            <label class="form-field">
+              <span>Portas</span>
+              <select id="newCarDoorType">
+                <option value="standard">Normais</option>
+                <option value="scissor">Tesoura / Diédricas</option>
+                <option value="gullwing">Asa de Gaivota</option>
+              </select>
+            </label>
+
+            <label class="form-field">
+              <span>Pinças Travão</span>
+              <input id="designCaliperColor" type="color" value="#ef4444" />
+            </label>
+
+            <label class="form-field">
+              <span>Cor das Faixas</span>
+              <input id="designStripeColor" type="color" value="#ffffff" />
+            </label>
+          </div>
+
+          <div class="check-row">
+            <label class="check-pill"><input id="designHasStripes" type="checkbox" /> Faixas Desportivas</label>
+            <label class="check-pill"><input id="designHasSpareTire" type="checkbox" /> Pneu Suplente Traseiro</label>
+            <label class="check-pill"><input id="designHasPopups" type="checkbox" /> Faróis Escamoteáveis</label>
+            <label class="check-pill"><input id="designHasRollcage" type="checkbox" /> Rollcage</label>
+          </div>
+        </div>
+
+        <div class="designer-section">
+          <h3>4. Ficha Técnica, Base de Dados &amp; .GLB</h3>
+          <div class="form-grid">
+            <label class="form-field full-span">
+              <span>Modelo 3D Real (.glb) — Opcional</span>
+              <input id="newCarGlbInput" type="file" accept=".glb" />
+              <small class="field-hint">Opcional: sobrepõe o modelo procedural por um .glb externo.</small>
+            </label>
+
+            <label class="form-field">
+              <span>Marca (opcional)</span>
+              <input id="newCarBrand" type="text" maxlength="60" placeholder="Vazio = Protótipo" />
+            </label>
+
+            <label class="form-field">
+              <span>Modelo / Nome (opcional)</span>
+              <input id="newCarModel" type="text" maxlength="80" placeholder="Vazio = Veículo Sem Nome" />
+            </label>
+
+            <label class="form-field">
+              <span>Ano</span>
+              <input id="newCarYear" type="number" min="1900" max="2035" value="2025" />
+            </label>
+
+            <label class="form-field">
+              <span>Categoria</span>
+              <select id="newCarCategory">
+                <option value="Superdesportivo" selected>Superdesportivo</option>
+                <option value="Hipercarro">Hipercarro</option>
+                <option value="Desportivo">Desportivo</option>
+                <option value="Carrinha / Van">Carrinha / Van</option>
+                <option value="Carrinha Familiar">Carrinha Familiar</option>
+                <option value="SUV &amp; 4x4">SUV &amp; 4x4</option>
+                <option value="Pick-up">Pick-up</option>
+                <option value="Citadino">Citadino</option>
+                <option value="Muscle Car">Muscle Car</option>
+                <option value="Clássico">Clássico</option>
+                <option value="Elétrico">Elétrico</option>
+                <option value="Sedan &amp; Rally">Sedan &amp; Rally</option>
+              </select>
+            </label>
+
+            <label class="form-field">
+              <span>Motorização</span>
+              <input id="newCarEngine" type="text" maxlength="80" placeholder="Ex: 2.0 TDI / V8 / Elétrico" value="Motor Personalizado" />
+            </label>
+
+            <label class="form-field">
+              <span>Potência (cv)</span>
+              <input id="newCarHp" type="number" min="20" max="10000" value="420" />
+            </label>
+
+            <label class="form-field">
+              <span>Vel. Máxima (km/h)</span>
+              <input id="newCarSpeed" type="number" min="40" max="700" value="260" />
+            </label>
+
+            <label class="form-field">
+              <span>0–100 km/h (s)</span>
+              <input id="newCarAccel" type="number" min="0.8" max="30" step="0.1" value="4.8" />
+            </label>
+
+            <label class="form-field">
+              <span>Peso (kg)</span>
+              <input id="newCarWeight" type="number" min="300" max="8000" value="1650" />
+            </label>
+
+            <label class="form-field">
+              <span>Tração</span>
+              <select id="newCarDrivetrain">
+                <option value="RWD">RWD</option>
+                <option value="AWD" selected>AWD</option>
+                <option value="FWD">FWD</option>
+              </select>
+            </label>
+
+            <label class="form-field full-span">
+              <span>Descrição (opcional)</span>
+              <textarea id="newCarDesc" rows="2" placeholder="Notas sobre o projeto, carrinha ou carro..."></textarea>
+            </label>
+          </div>
+        </div>
+
+        <p id="createCarStatus" class="action-status" hidden></p>
+
+        <div class="modal-actions">
+          <button type="button" class="action-btn" data-close="createCarModal">Cancelar</button>
+          <button id="submitCreateCarBtn" type="submit" class="action-btn primary">Guardar na Base de Dados</button>
+        </div>
+      </form>
     </div>
   </div>
 
@@ -841,6 +1307,7 @@ __SHOWROOM_CSS__
 window.__EMBEDDED_CARS__ = __EMBEDDED_CARS_JSON__;
 window.__EMBEDDED_STATS__ = __EMBEDDED_STATS_JSON__;
 window.__CAR_MODELS__ = __CAR_MODELS_JSON__;
+window.__STYLE_TEMPLATES__ = __STYLE_TEMPLATES_JSON__;
   </script>
   <script>
 __THREE_INLINE_BUNDLE__
@@ -864,6 +1331,7 @@ __SHOWROOM_APP_JS__
         .replace("__EMBEDDED_CARS_JSON__", cars_json)
         .replace("__EMBEDDED_STATS_JSON__", stats_json)
         .replace("__CAR_MODELS_JSON__", models_json)
+        .replace("__STYLE_TEMPLATES_JSON__", templates_json)
         .replace("__THREE_INLINE_BUNDLE__", three_bundle)
         .replace("__REALISM_AND_TEXTURES_JS__", REALISM_AND_TEXTURES_JS)
         .replace("__MESH_KIT_JS__", MESH_KIT_JS)
@@ -1030,6 +1498,10 @@ class ShowroomHandler(BaseHTTPRequestHandler):
             self._send_json({"status": "ok", "count": total})
             return
 
+        if path == "/api/models":
+            self._handle_list_models()
+            return
+
         if path == "/api/filters":
             self._handle_filters()
             return
@@ -1047,6 +1519,11 @@ class ShowroomHandler(BaseHTTPRequestHandler):
 
     def do_POST(self) -> None:
         parsed = urlparse(self.path)
+        if parsed.path.startswith("/api/models/"):
+            car_id = unquote(parsed.path.removeprefix("/api/models/")).strip("/")
+            self._handle_post_model(car_id, parsed.query)
+            return
+
         if parsed.path != "/api/cars":
             self._send_error_json("Endpoint não encontrado.", HTTPStatus.NOT_FOUND)
             return
@@ -1069,6 +1546,28 @@ class ShowroomHandler(BaseHTTPRequestHandler):
 
         self._handle_create_car(body)
 
+    def do_PUT(self) -> None:
+        parsed = urlparse(self.path)
+        if not parsed.path.startswith("/api/cars/"):
+            self._send_error_json("Endpoint não encontrado.", HTTPStatus.NOT_FOUND)
+            return
+        car_id = unquote(parsed.path.removeprefix("/api/cars/")).strip("/")
+
+        try:
+            length = int(self.headers.get("Content-Length", "0"))
+        except ValueError:
+            self._send_error_json("Content-Length inválido.", HTTPStatus.BAD_REQUEST)
+            return
+        if length <= 0 or length > 100_000:
+            self._send_error_json("Tamanho de pedido inválido.", HTTPStatus.BAD_REQUEST)
+            return
+        try:
+            body = json.loads(self.rfile.read(length).decode("utf-8"))
+        except json.JSONDecodeError:
+            self._send_error_json("JSON inválido.", HTTPStatus.BAD_REQUEST)
+            return
+        self._handle_update_car(car_id, body)
+
     def do_DELETE(self) -> None:
         parsed = urlparse(self.path)
         if not parsed.path.startswith("/api/cars/"):
@@ -1088,7 +1587,93 @@ class ShowroomHandler(BaseHTTPRequestHandler):
                 return
             conn.execute("DELETE FROM cars WHERE id = ?", (car_id,))
             conn.commit()
+        if re.fullmatch(r"[a-z0-9-]+", car_id) and MODELS_DIR.is_dir():
+            for ext in (".glb", ".gltf", ".json"):
+                candidate = MODELS_DIR / f"{car_id}{ext}"
+                if candidate.is_file():
+                    candidate.unlink()
         self._send_json({"deleted": car_id})
+
+    def _handle_list_models(self) -> None:
+        with get_conn() as conn:
+            rows = conn.execute("SELECT id FROM cars").fetchall()
+        models = _scan_car_models([{"id": r["id"]} for r in rows])
+        self._send_json({"models": models})
+
+    def _handle_post_model(self, car_id: str, query_str: str) -> None:
+        if not re.fullmatch(r"[a-z0-9-]+", car_id):
+            self._send_error_json("ID de veículo inválido.", HTTPStatus.BAD_REQUEST)
+            return
+
+        with get_conn() as conn:
+            row = conn.execute("SELECT id FROM cars WHERE id = ?", (car_id,)).fetchone()
+        if row is None:
+            self._send_error_json("Carro não encontrado na base de dados.", HTTPStatus.NOT_FOUND)
+            return
+
+        try:
+            length = int(self.headers.get("Content-Length", "0"))
+        except ValueError:
+            self._send_error_json("Content-Length inválido.", HTTPStatus.BAD_REQUEST)
+            return
+
+        ctype = (self.headers.get("Content-Type") or "").lower()
+        MODELS_DIR.mkdir(parents=True, exist_ok=True)
+        sidecar_path = MODELS_DIR / f"{car_id}.json"
+
+        # Atualização de metadados / rotação JSON sem reenviar o binário .glb
+        if "application/json" in ctype:
+            if length <= 0 or length > 32_768:
+                self._send_error_json("Payload JSON inválido.", HTTPStatus.BAD_REQUEST)
+                return
+            try:
+                patch = json.loads(self.rfile.read(length).decode("utf-8"))
+            except json.JSONDecodeError:
+                self._send_error_json("JSON inválido.", HTTPStatus.BAD_REQUEST)
+                return
+            if not isinstance(patch, dict):
+                self._send_error_json("Objeto JSON esperado.", HTTPStatus.BAD_REQUEST)
+                return
+            existing: dict[str, object] = {}
+            if sidecar_path.is_file():
+                try:
+                    loaded = json.loads(sidecar_path.read_text(encoding="utf-8"))
+                    if isinstance(loaded, dict):
+                        existing = loaded
+                except Exception:
+                    existing = {}
+            for key in ("rotationY", "scale", "offsetY", "author", "license", "source", "paintMaterials"):
+                if key in patch:
+                    existing[key] = patch[key]
+            sidecar_path.write_text(json.dumps(existing, ensure_ascii=False, indent=2), encoding="utf-8")
+            models = _scan_car_models([{"id": car_id}])
+            self._send_json({"id": car_id, "model": models.get(car_id)})
+            return
+
+        if length < 12 or length > MAX_GLB_UPLOAD_BYTES:
+            self._send_error_json("Tamanho de ficheiro .glb inválido (máx. 120 MB).", HTTPStatus.BAD_REQUEST)
+            return
+
+        raw = self.rfile.read(length)
+        if len(raw) < 12 or raw[:4] != b"glTF":
+            self._send_error_json("O ficheiro enviado não é um binário GLB (glTF 2.0) válido.", HTTPStatus.BAD_REQUEST)
+            return
+        version = struct.unpack("<I", raw[4:8])[0]
+        if version != 2:
+            self._send_error_json("Apenas ficheiros GLB versão 2 são suportados.", HTTPStatus.BAD_REQUEST)
+            return
+
+        target_glb = MODELS_DIR / f"{car_id}.glb"
+        target_glb.write_bytes(raw)
+        params = parse_qs(query_str)
+        if "rotationY" in params:
+            try:
+                rot = float(params["rotationY"][0])
+                sidecar_path.write_text(json.dumps({"rotationY": rot}, ensure_ascii=False, indent=2), encoding="utf-8")
+            except (TypeError, ValueError):
+                pass
+        models = _scan_car_models([{"id": car_id}])
+        self._send_json({"id": car_id, "model": models.get(car_id)}, status=HTTPStatus.CREATED)
 
     def _handle_filters(self) -> None:
         with get_conn() as conn:
@@ -1111,11 +1696,11 @@ class ShowroomHandler(BaseHTTPRequestHandler):
                 """
                 SELECT
                     COUNT(*) AS total,
-                    MAX(horsepower) AS max_hp,
-                    MIN(year) AS min_year,
-                    MAX(year) AS max_year,
-                    MAX(top_speed_kmh) AS max_speed,
-                    MIN(zero_to_100) AS best_accel
+                    COALESCE(MAX(horsepower), 1000) AS max_hp,
+                    COALESCE(MIN(year), 1960) AS min_year,
+                    COALESCE(MAX(year), 2025) AS max_year,
+                    COALESCE(MAX(top_speed_kmh), 350) AS max_speed,
+                    COALESCE(MIN(zero_to_100), 2.0) AS best_accel
                 FROM cars
                 """
             ).fetchone()
@@ -1177,42 +1762,93 @@ class ShowroomHandler(BaseHTTPRequestHandler):
             return
         self._send_json(row_to_dict(row))
 
-    def _handle_create_car(self, data: dict) -> None:
-        required = ("brand", "model", "year", "category", "engine", "horsepower")
-        missing = [field for field in required if not str(data.get(field, "")).strip()]
-        if missing:
-            self._send_error_json(f"Campos obrigatórios em falta: {', '.join(missing)}", HTTPStatus.BAD_REQUEST)
-            return
+    def _build_geometry_from_payload(self, data: dict) -> dict:
+        geo_in = data.get("geometry") if isinstance(data.get("geometry"), dict) else {}
 
-        brand = str(data["brand"]).strip()
-        model = str(data["model"]).strip()
-        try:
-            year = int(data["year"])
-            horsepower = int(data["horsepower"])
-            torque_nm = int(data.get("torque_nm") or round(horsepower * 1.1))
-            zero_to_100 = float(data.get("zero_to_100") or 3.8)
-            top_speed_kmh = int(data.get("top_speed_kmh") or 290)
-            weight_kg = int(data.get("weight_kg") or 1550)
-            price_eur = int(data.get("price_eur") or 140000)
-        except (TypeError, ValueError):
-            self._send_error_json("Valores numéricos inválidos.", HTTPStatus.BAD_REQUEST)
-            return
+        def _get(key: str, fallback: object = None) -> object:
+            return geo_in.get(key) if key in geo_in and geo_in.get(key) is not None else data.get(key, fallback)
 
-        body_style = str(data.get("body_style") or "wedge_supercar")
-        template = dict(STYLE_TEMPLATES.get(body_style, STYLE_TEMPLATES["wedge_supercar"]))
-        template["body_style"] = body_style
-        if data.get("spoiler_type"):
-            template["spoiler_type"] = str(data["spoiler_type"])
-        if data.get("door_type"):
-            template["door_type"] = str(data["door_type"])
-        if data.get("spoke_style"):
-            template["spoke_style"] = str(data["spoke_style"])
-        template["has_popups"] = bool(data.get("has_popups", False))
-        template["has_stripes"] = bool(data.get("has_stripes", False))
-        template["stripe_color"] = str(data.get("stripe_color") or "#f3f5f8")
-        template["has_rollcage"] = bool(data.get("has_rollcage", False))
+        body_style = str(_get("body_style", "wedge_supercar") or "wedge_supercar")
+        if body_style not in STYLE_TEMPLATES:
+            body_style = "wedge_supercar"
+        g = dict(STYLE_TEMPLATES[body_style])
+        g["body_style"] = body_style
 
-        default_color = str(data.get("default_color") or "#e11d48")
+        def _clamp_float(key: str, lo: float, hi: float) -> float:
+            raw = _get(key, g.get(key, lo))
+            return max(lo, min(hi, float(raw)))
+
+        g["length"] = round(_clamp_float("length", 2.9, 7.2), 2)
+        g["width"] = round(_clamp_float("width", 1.40, 2.50), 2)
+        g["height"] = round(_clamp_float("height", 1.00, 3.00), 2)
+        g["ground_clearance"] = round(_clamp_float("ground_clearance", 0.06, 0.45), 2)
+        g["front_overhang"] = round(_clamp_float("front_overhang", 0.55, g["length"] * 0.28), 2)
+        g["rear_overhang"] = round(_clamp_float("rear_overhang", 0.55, g["length"] * 0.30), 2)
+        if g["length"] - g["front_overhang"] - g["rear_overhang"] < 1.85:
+            ratio = (g["length"] - 1.90) / max(0.01, g["front_overhang"] + g["rear_overhang"])
+            g["front_overhang"] = round(max(0.45, g["front_overhang"] * ratio), 2)
+            g["rear_overhang"] = round(max(0.45, g["rear_overhang"] * ratio), 2)
+
+        g["nose_height"] = round(min(g["height"] - 0.16, _clamp_float("nose_height", 0.30, 1.80)), 2)
+        g["hood_height"] = round(max(g["nose_height"], min(g["height"] - 0.12, _clamp_float("hood_height", 0.36, 2.00))), 2)
+        g["beltline_height"] = round(max(g["hood_height"], min(g["height"] - 0.08, _clamp_float("beltline_height", 0.50, 2.20))), 2)
+        g["rear_deck_height"] = round(max(g["hood_height"], min(g["height"] - 0.06, _clamp_float("rear_deck_height", 0.50, 2.30))), 2)
+        g["cabin_end"] = round(_clamp_float("cabin_end", 0.02, 0.45), 2)
+        g["cabin_start"] = round(max(g["cabin_end"] + 0.10, _clamp_float("cabin_start", 0.36, 0.82)), 2)
+        g["cabin_width_ratio"] = round(_clamp_float("cabin_width_ratio", 0.62, 0.94), 2)
+        g["wheel_radius"] = round(min(g["height"] * 0.38, _clamp_float("wheel_radius", 0.25, 0.52)), 2)
+        g["wheel_width"] = round(_clamp_float("wheel_width", 0.18, 0.42), 2)
+
+        for str_key in (
+            "spoke_style",
+            "spoiler_type",
+            "headlight_style",
+            "taillight_style",
+            "grille_style",
+            "exhaust_style",
+            "intake_style",
+            "roof_type",
+            "door_type",
+        ):
+            val = _get(str_key)
+            if val is not None and str(val).strip():
+                g[str_key] = str(val).strip()
+
+        for bool_key in ("has_popups", "has_stripes", "has_rollcage", "has_spare_tire"):
+            val = _get(bool_key)
+            if val is not None:
+                g[bool_key] = bool(val)
+            else:
+                g[bool_key] = bool(g.get(bool_key, False))
+
+        g["stripe_color"] = str(_get("stripe_color", g.get("stripe_color", "#ffffff")) or "#ffffff")
+        return g
+
+    def _build_vehicle_record(self, data: dict, car_id: str, idx: int = 1) -> dict:
+        raw_brand = str(data.get("brand") or "").strip()
+        raw_model = str(data.get("model") or "").strip()
+        brand = raw_brand or "Protótipo"
+        base_model = raw_model or "Veículo Sem Nome"
+        display_model = f"{base_model} #{idx - 1}" if (not raw_model and idx > 2) else base_model
+        category = str(data.get("category") or "Superdesportivo").strip() or "Superdesportivo"
+        engine = str(data.get("engine") or "Motor Personalizado").strip() or "Motor Personalizado"
+
+        def _num_val(key: str, default: float | int):
+            val = data.get(key)
+            if val is None or (isinstance(val, str) and not val.strip()):
+                return default
+            return val
+
+        year = max(1900, min(2035, int(_num_val("year", 2025))))
+        horsepower = max(20, min(10000, int(_num_val("horsepower", 420))))
+        torque_nm = max(20, int(_num_val("torque_nm", round(horsepower * 1.1))))
+        zero_to_100 = max(0.5, float(_num_val("zero_to_100", 4.5)))
+        top_speed_kmh = max(40, int(_num_val("top_speed_kmh", 260)))
+        weight_kg = max(200, int(_num_val("weight_kg", 1600)))
+        price_eur = max(1000, int(_num_val("price_eur", 85000)))
+
+        template = self._build_geometry_from_payload(data)
+        default_color = str(data.get("default_color") or "#0e579b")
         paint_finish = str(data.get("paint_finish") or "metallic")
         caliper_color = str(data.get("caliper_color") or "#ef4444")
         interior_color = str(data.get("interior_color") or "#1e2026")
@@ -1222,7 +1858,49 @@ class ShowroomHandler(BaseHTTPRequestHandler):
             {"name": "Branco Pérola", "hex": "#f1f4f8", "finish": "pearl"},
         ]
 
-        base_id = slugify(f"{brand}-{model}-{year}")
+        return {
+            "id": car_id,
+            "brand": brand,
+            "model": display_model,
+            "year": year,
+            "category": category,
+            "country": str(data.get("country") or "Personalizado").strip(),
+            "engine": engine,
+            "horsepower": horsepower,
+            "torque_nm": torque_nm,
+            "zero_to_100": zero_to_100,
+            "top_speed_kmh": top_speed_kmh,
+            "drivetrain": str(data.get("drivetrain") or "RWD").strip(),
+            "transmission": str(data.get("transmission") or "7-vel. Dupla Embraiagem").strip(),
+            "weight_kg": weight_kg,
+            "price_eur": price_eur,
+            "description": str(
+                data.get("description")
+                or f"Projeto personalizado {brand} {display_model} ({year}) na base de dados Auto3D."
+            ).strip(),
+            "default_color": default_color,
+            "paint_finish": paint_finish,
+            "palette_json": json.dumps(palette, ensure_ascii=False),
+            "interior_color": interior_color,
+            "caliper_color": caliper_color,
+            "geometry_json": json.dumps(template, ensure_ascii=False),
+            "is_custom": 1,
+        }
+
+    def _handle_create_car(self, data: dict) -> None:
+        if not isinstance(data, dict):
+            self._send_error_json("Objeto JSON inválido.", HTTPStatus.BAD_REQUEST)
+            return
+
+        brand_hint = str(data.get("brand") or "").strip() or "Protótipo"
+        model_hint = str(data.get("model") or "").strip() or "Veículo Sem Nome"
+        try:
+            year_hint = int(data.get("year") or 2025)
+        except (TypeError, ValueError):
+            self._send_error_json("Valores numéricos inválidos.", HTTPStatus.BAD_REQUEST)
+            return
+
+        base_id = slugify(f"{brand_hint}-{model_hint}-{year_hint}")
         car_id = base_id
         with get_conn() as conn:
             idx = 2
@@ -1230,34 +1908,11 @@ class ShowroomHandler(BaseHTTPRequestHandler):
                 car_id = f"{base_id}-{idx}"
                 idx += 1
 
-            record = {
-                "id": car_id,
-                "brand": brand,
-                "model": model,
-                "year": year,
-                "category": str(data["category"]).strip(),
-                "country": str(data.get("country") or "Personalizado").strip(),
-                "engine": str(data["engine"]).strip(),
-                "horsepower": horsepower,
-                "torque_nm": torque_nm,
-                "zero_to_100": zero_to_100,
-                "top_speed_kmh": top_speed_kmh,
-                "drivetrain": str(data.get("drivetrain") or "RWD").strip(),
-                "transmission": str(data.get("transmission") or "7-vel. Dupla Embraiagem").strip(),
-                "weight_kg": weight_kg,
-                "price_eur": price_eur,
-                "description": str(
-                    data.get("description")
-                    or f"Modelo personalizado {brand} {model} ({year}) adicionado à base de dados Auto3D."
-                ).strip(),
-                "default_color": default_color,
-                "paint_finish": paint_finish,
-                "palette_json": json.dumps(palette, ensure_ascii=False),
-                "interior_color": interior_color,
-                "caliper_color": caliper_color,
-                "geometry_json": json.dumps(template, ensure_ascii=False),
-                "is_custom": 1,
-            }
+            try:
+                record = self._build_vehicle_record(data, car_id, idx=idx)
+            except (TypeError, ValueError):
+                self._send_error_json("Valores numéricos inválidos.", HTTPStatus.BAD_REQUEST)
+                return
 
             conn.execute(
                 """
@@ -1281,6 +1936,56 @@ class ShowroomHandler(BaseHTTPRequestHandler):
             row = conn.execute("SELECT * FROM cars WHERE id = ?", (car_id,)).fetchone()
 
         self._send_json(row_to_dict(row), status=HTTPStatus.CREATED)
+
+    def _handle_update_car(self, car_id: str, data: dict) -> None:
+        if not isinstance(data, dict):
+            self._send_error_json("Objeto JSON inválido.", HTTPStatus.BAD_REQUEST)
+            return
+
+        with get_conn() as conn:
+            existing = conn.execute("SELECT * FROM cars WHERE id = ?", (car_id,)).fetchone()
+            if existing is None:
+                self._send_error_json("Veículo não encontrado.", HTTPStatus.NOT_FOUND)
+                return
+
+            try:
+                record = self._build_vehicle_record(data, car_id, idx=1)
+            except (TypeError, ValueError):
+                self._send_error_json("Valores numéricos inválidos.", HTTPStatus.BAD_REQUEST)
+                return
+
+            conn.execute(
+                """
+                UPDATE cars SET
+                    brand = :brand,
+                    model = :model,
+                    year = :year,
+                    category = :category,
+                    country = :country,
+                    engine = :engine,
+                    horsepower = :horsepower,
+                    torque_nm = :torque_nm,
+                    zero_to_100 = :zero_to_100,
+                    top_speed_kmh = :top_speed_kmh,
+                    drivetrain = :drivetrain,
+                    transmission = :transmission,
+                    weight_kg = :weight_kg,
+                    price_eur = :price_eur,
+                    description = :description,
+                    default_color = :default_color,
+                    paint_finish = :paint_finish,
+                    palette_json = :palette_json,
+                    interior_color = :interior_color,
+                    caliper_color = :caliper_color,
+                    geometry_json = :geometry_json
+                WHERE id = :id
+                """,
+                record,
+            )
+            conn.commit()
+            row = conn.execute("SELECT * FROM cars WHERE id = ?", (car_id,)).fetchone()
+
+        self._send_json(row_to_dict(row), status=HTTPStatus.OK)
 
     def _serve_static(self, req_path: str) -> None:
         clean = unquote(req_path.split("?")[0]).lstrip("/")
@@ -1337,8 +2042,8 @@ class ShowroomHandler(BaseHTTPRequestHandler):
 
 def iniciar_servidor(host: str = "127.0.0.1", port: int = 8080, open_browser: bool = True) -> None:
     """Gera index.html + 404.html, prepara a BD e arranca o servidor web Python."""
-    guardar_index_html()
     ensure_database()
+    guardar_index_html()
     httpd = ThreadingHTTPServer((host, port), ShowroomHandler)
     url = f"http://{host}:{port}"
     print(f"Auto3D Showroom ativo em {url} (Pressiona Ctrl+C para sair)", flush=True)

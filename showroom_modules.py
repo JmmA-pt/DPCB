@@ -596,623 +596,63 @@ const ARCHETYPE_DEFAULTS = {
     chromeBumpers: false,
     signatures: [],
   },
-};
-
-const CAR_DNA_OVERRIDES = {
-  // === HIPERCARROS ===
-  'bugatti-chiron-ss-2022': {
-    archetype: 'hyper_teardrop',
-    noseTaper: 0.78,
-    tailTaper: 0.76,
-    noseDrop: 0.44,
-    fenderCrown: 0.046,
-    hoodCenterDip: 0.015,
-    waistPinch: 0.062,
-    rearHaunch: 0.068,
-    beltSharpness: 0.18,
-    engineDeckStyle: 'glass_v12',
-    signatures: ['bugatti_c_line', 'chiron_longtail', 'chiron_center_ridge'],
-  },
-  'koenigsegg-jesko-absolut-2023': {
-    noseTaper: 0.72,
-    tailTaper: 0.74,
-    noseDrop: 0.36,
-    fenderCrown: 0.050,
-    hoodCenterDip: -0.040,
-    windshieldCurve: 0.98,
-    engineDeckStyle: 'glass_v12',
-    signatures: ['jesko_twin_fins', 'jesko_wrap_visor'],
-  },
-  'mclaren-p1-2013': {
-    noseTaper: 0.70,
-    tailTaper: 0.74,
-    noseDrop: 0.38,
-    fenderCrown: 0.056,
-    hoodCenterDip: -0.045,
-    waistPinch: 0.082,
-    rearHaunch: 0.070,
-    beltSharpness: 0.15,
-    engineDeckStyle: 'louvered_slats',
-    signatures: ['p1_roof_snorkel', 'mclaren_door_channels'],
-  },
-  'ferrari-laferrari-2013': {
-    noseTaper: 0.68,
-    tailTaper: 0.78,
-    noseDrop: 0.34,
-    fenderCrown: 0.058,
-    hoodCenterDip: -0.048,
-    waistPinch: 0.075,
-    rearHaunch: 0.066,
-    beltSharpness: 0.25,
-    windshieldCurve: 0.95,
-    engineDeckStyle: 'glass_v12',
-    signatures: ['laferrari_f1_pylon', 'ferrari_side_ducts'],
-  },
-  'pagani-huayra-r-2021': {
-    noseTaper: 0.72,
-    tailTaper: 0.75,
-    noseDrop: 0.38,
-    fenderCrown: 0.054,
-    hoodCenterDip: -0.032,
-    waistPinch: 0.072,
-    rearHaunch: 0.064,
-    beltSharpness: 0.12,
-    engineDeckStyle: 'louvered_slats',
-    signatures: ['huayra_quad_exhaust_ring', 'huayra_leaf_mirrors', 'splitter_diveplanes'],
-  },
-  'aston-martin-valkyrie-2022': {
-    noseTaper: 0.66,
-    tailTaper: 0.74,
-    noseDrop: 0.32,
-    fenderCrown: 0.070,
-    hoodCenterDip: -0.085,
-    waistPinch: 0.095,
-    rearHaunch: 0.078,
-    beltSharpness: 0.32,
-    engineDeckStyle: 'glass_v12',
-    signatures: ['valkyrie_venturi_tunnels', 'p1_roof_snorkel'],
-  },
-  'porsche-918-spyder-2014': {
-    archetype: 'porsche_911',
-    noseTaper: 0.76,
-    tailTaper: 0.80,
-    noseDrop: 0.44,
-    fenderCrown: 0.056,
-    hoodCenterDip: -0.034,
-    waistPinch: 0.065,
-    rearHaunch: 0.072,
-    beltSharpness: 0.14,
-    engineDeckStyle: 'closed',
-    signatures: ['porsche_torpedo_fenders', 'porsche_918_nacelles'],
-  },
-  'rimac-nevera-2023': {
-    noseTaper: 0.75,
-    tailTaper: 0.80,
-    noseDrop: 0.42,
-    fenderCrown: 0.042,
-    hoodCenterDip: -0.025,
-    waistPinch: 0.062,
-    engineDeckStyle: 'closed',
-    signatures: ['nevera_cravat_blade'],
-  },
-
-  // === SUPERDESPORTIVOS ===
-  'ferrari-f40-1987': {
-    archetype: 'wedge_sharp',
-    noseTaper: 0.80,
+  wagon_estate: {
+    archetype: 'wagon_estate',
+    noseTaper: 0.85,
     tailTaper: 0.90,
-    noseDrop: 0.32,
-    fenderCrown: 0.022,
-    hoodCenterDip: -0.015,
-    waistPinch: 0.035,
-    rearHaunch: 0.042,
-    beltSharpness: 0.86,
-    archStyle: 'round',
-    engineDeckStyle: 'louvered_slats',
-    signatures: ['f40_rubstrip', 'f40_naca_ducts', 'f40_box_wing'],
-  },
-  'lamborghini-countach-1985': {
-    archetype: 'wedge_sharp',
-    noseTaper: 0.79,
-    tailTaper: 0.90,
-    noseDrop: 0.28,
-    fenderCrown: 0.008,
-    hoodCenterDip: 0.0,
-    waistPinch: 0.015,
-    rearHaunch: 0.028,
-    beltSharpness: 0.96,
-    flareStrength: 0.072,
-    archStyle: 'trapezoid',
-    windshieldCurve: 0.22,
-    engineDeckStyle: 'louvered_slats',
-    signatures: ['countach_qv_hump', 'countach_ear_boxes', 'countach_arch_flares'],
-  },
-  'lamborghini-aventador-svj-2019': {
-    archetype: 'wedge_sharp',
-    noseTaper: 0.72,
-    tailTaper: 0.86,
-    noseDrop: 0.33,
-    fenderCrown: 0.036,
-    hoodCenterDip: -0.028,
-    waistPinch: 0.058,
-    rearHaunch: 0.056,
-    beltSharpness: 0.94,
-    archStyle: 'trapezoid',
-    engineDeckStyle: 'louvered_slats',
-    signatures: ['lambo_hex_intakes', 'splitter_diveplanes'],
-  },
-  'lamborghini-huracan-sto-2021': {
-    archetype: 'wedge_sharp',
-    noseTaper: 0.73,
-    tailTaper: 0.85,
-    noseDrop: 0.34,
-    fenderCrown: 0.032,
-    hoodCenterDip: -0.024,
-    waistPinch: 0.054,
-    rearHaunch: 0.048,
-    beltSharpness: 0.92,
-    archStyle: 'trapezoid',
-    engineDeckStyle: 'louvered_slats',
-    signatures: ['lambo_hex_intakes', 'p1_roof_snorkel', 'sto_shark_fin'],
-  },
-  'porsche-911-gt3-rs-2023': {
-    fenderCrown: 0.070,
-    hoodCenterDip: -0.038,
-    rearHaunch: 0.088,
-    flareStrength: 0.056,
-    signatures: ['porsche_torpedo_fenders', 'porsche_fender_louvers', 'gt3rs_roof_strakes'],
-  },
-  'ferrari-458-italia-2010': {
-    archetype: 'hyper_teardrop',
-    noseTaper: 0.74,
-    tailTaper: 0.82,
-    noseDrop: 0.42,
-    fenderCrown: 0.048,
-    hoodCenterDip: -0.036,
-    waistPinch: 0.060,
-    rearHaunch: 0.058,
-    beltSharpness: 0.20,
-    engineDeckStyle: 'glass_v12',
-    signatures: ['laferrari_f1_pylon'],
-  },
-  'mclaren-720s-2018': {
-    noseTaper: 0.71,
-    tailTaper: 0.75,
-    noseDrop: 0.36,
-    fenderCrown: 0.050,
-    hoodCenterDip: -0.038,
-    waistPinch: 0.078,
-    rearHaunch: 0.066,
-    beltSharpness: 0.16,
-    windshieldCurve: 0.96,
-    engineDeckStyle: 'glass_v12',
-    signatures: ['mclaren_eye_sockets', 'mclaren_door_channels'],
-  },
-  'audi-r8-v10-2022': {
-    archetype: 'wedge_sharp',
-    noseTaper: 0.79,
-    tailTaper: 0.85,
-    noseDrop: 0.42,
-    fenderCrown: 0.024,
-    hoodCenterDip: -0.015,
-    waistPinch: 0.040,
-    rearHaunch: 0.044,
-    beltSharpness: 0.76,
-    archStyle: 'round',
-    engineDeckStyle: 'glass_v12',
-    signatures: ['r8_sideblade'],
-  },
-  'ford-gt-2017': {
-    archetype: 'hyper_teardrop',
-    noseTaper: 0.75,
-    tailTaper: 0.76,
-    noseDrop: 0.38,
-    fenderCrown: 0.056,
-    hoodCenterDip: -0.040,
-    waistPinch: 0.115,
-    rearHaunch: 0.095,
-    beltSharpness: 0.32,
-    engineDeckStyle: 'glass_v12',
-    signatures: ['ford_gt_flying_buttresses', 'hood_vent_tunnels'],
-  },
-  'honda-nsx-na1-1991': {
-    archetype: 'wedge_sharp',
-    noseTaper: 0.78,
-    tailTaper: 0.86,
-    noseDrop: 0.36,
-    fenderCrown: 0.022,
-    hoodCenterDip: -0.012,
-    waistPinch: 0.038,
+    noseDrop: 0.64,
+    fenderCrown: 0.014,
+    hoodCenterDip: 0.018,
+    waistPinch: 0.020,
     rearHaunch: 0.036,
-    beltSharpness: 0.62,
-    archStyle: 'round',
-    windshieldCurve: 0.85,
-    engineDeckStyle: 'glass_v12',
-    signatures: ['nsx_flush_wing', 'nsx_side_intakes'],
-  },
-
-  // === DESPORTIVOS ===
-  'nissan-skyline-gtr-r34-1999': {
-    archetype: 'sedan_threebox',
-    noseTaper: 0.88,
-    tailTaper: 0.90,
-    noseDrop: 0.66,
-    beltSharpness: 0.78,
-    flareStrength: 0.058,
-    archStyle: 'round',
-    signatures: ['fmic_core', 'r34_box_arches'],
-  },
-  'nissan-gtr-r35-nismo-2024': {
-    archetype: 'sedan_threebox',
-    noseTaper: 0.85,
-    tailTaper: 0.88,
-    noseDrop: 0.60,
-    beltSharpness: 0.74,
-    flareStrength: 0.054,
-    signatures: ['fmic_core', 'r35_c_pillar_blade'],
-  },
-  'toyota-supra-mk4-1994': {
-    archetype: 'gt_longnose',
-    noseTaper: 0.78,
-    tailTaper: 0.82,
-    noseDrop: 0.50,
-    fenderCrown: 0.038,
-    hoodCenterDip: 0.026,
-    waistPinch: 0.055,
-    rearHaunch: 0.072,
-    beltSharpness: 0.16,
-    signatures: ['fmic_core', 'supra_side_scoops'],
-  },
-  'mazda-rx7-fd3s-1993': {
-    archetype: 'gt_longnose',
-    noseTaper: 0.74,
-    tailTaper: 0.78,
-    noseDrop: 0.42,
-    fenderCrown: 0.044,
-    hoodCenterDip: -0.018,
-    waistPinch: 0.068,
-    rearHaunch: 0.074,
-    beltSharpness: 0.10,
-    signatures: ['double_bubble_roof'],
-  },
-  'toyota-ae86-trueno-1985': {
-    archetype: 'hatch_box',
-    noseTaper: 0.88,
-    tailTaper: 0.90,
-    noseDrop: 0.56,
-    beltSharpness: 0.92,
-    flareStrength: 0.032,
-    archStyle: 'round',
-    signatures: ['panda_bumper_trim'],
-  },
-  'chevrolet-corvette-c8-z06-2023': {
-    archetype: 'wedge_sharp',
-    noseTaper: 0.74,
-    tailTaper: 0.86,
-    noseDrop: 0.40,
-    fenderCrown: 0.042,
-    hoodCenterDip: -0.026,
-    waistPinch: 0.060,
-    rearHaunch: 0.064,
-    beltSharpness: 0.80,
-    archStyle: 'round',
-    engineDeckStyle: 'glass_v12',
-    signatures: ['c8_boomerang_intakes'],
-  },
-  'dodge-viper-acr-2017': {
-    archetype: 'gt_longnose',
-    noseTaper: 0.76,
-    tailTaper: 0.84,
-    noseDrop: 0.44,
-    fenderCrown: 0.048,
-    hoodCenterDip: 0.036,
-    waistPinch: 0.066,
-    rearHaunch: 0.082,
-    beltSharpness: 0.24,
-    signatures: ['double_bubble_roof', 'viper_hood_gills', 'splitter_diveplanes'],
-  },
-  'lexus-lfa-2012': {
-    archetype: 'gt_longnose',
-    noseTaper: 0.77,
-    tailTaper: 0.82,
-    noseDrop: 0.46,
-    fenderCrown: 0.034,
-    hoodCenterDip: 0.014,
-    waistPinch: 0.056,
-    rearHaunch: 0.058,
-    beltSharpness: 0.56,
-    signatures: ['lfa_hood_slot', 'lfa_rear_vents'],
-  },
-  'alpine-a110-r-2023': {
-    archetype: 'porsche_911',
-    noseTaper: 0.77,
-    tailTaper: 0.79,
-    noseDrop: 0.48,
-    fenderCrown: 0.052,
-    hoodCenterDip: -0.014,
-    waistPinch: 0.048,
-    rearHaunch: 0.064,
-    beltSharpness: 0.22,
-    signatures: ['porsche_torpedo_fenders', 'double_bubble_roof'],
-  },
-
-  // === MUSCLE CARS ===
-  'ford-mustang-boss-429-1969': {
-    noseTaper: 0.86,
-    tailTaper: 0.86,
-    noseDrop: 0.74,
-    hoodCenterDip: 0.025,
-    rearHaunch: 0.062,
-    beltSharpness: 0.72,
-    chromeBumpers: true,
-    signatures: ['mustang_shotgun_scoop', 'chrome_bumpers'],
-  },
-  'dodge-charger-rt-1969': {
-    noseTaper: 0.90,
-    tailTaper: 0.89,
-    noseDrop: 0.82,
-    waistPinch: 0.046,
-    rearHaunch: 0.060,
-    beltSharpness: 0.82,
-    chromeBumpers: true,
-    signatures: ['charger_split_grille', 'charger_buttress_c_pillar', 'chrome_bumpers'],
-  },
-  'dodge-challenger-hellcat-2022': {
-    noseTaper: 0.92,
-    tailTaper: 0.92,
-    noseDrop: 0.86,
-    hoodCenterDip: 0.042,
-    flareStrength: 0.066,
-    beltSharpness: 0.78,
-    signatures: ['hellcat_widebody_flares'],
-  },
-  'chevrolet-camaro-zl1-1le-2022': {
-    noseTaper: 0.84,
-    tailTaper: 0.88,
-    noseDrop: 0.66,
-    hoodCenterDip: 0.036,
-    beltSharpness: 0.80,
-    signatures: ['splitter_diveplanes', 'black_track_hood'],
-  },
-  'ford-mustang-gt500-2022': {
-    noseTaper: 0.85,
-    tailTaper: 0.88,
-    noseDrop: 0.68,
-    hoodCenterDip: 0.040,
     beltSharpness: 0.68,
-    signatures: ['fmic_core'],
-  },
-  'pontiac-firebird-trans-am-1977': {
-    noseTaper: 0.84,
-    tailTaper: 0.86,
-    noseDrop: 0.64,
-    hoodCenterDip: 0.028,
-    rearHaunch: 0.060,
-    beltSharpness: 0.56,
-    signatures: ['transam_shaker_scoop', 'gold_pinstripe_trim'],
-  },
-
-  // === CLÁSSICOS ===
-  'mercedes-300sl-gullwing-1954': {
-    noseTaper: 0.76,
-    tailTaper: 0.72,
-    noseDrop: 0.62,
-    fenderCrown: 0.056,
-    hoodCenterDip: 0.038,
-    waistPinch: 0.048,
-    rearHaunch: 0.062,
-    beltSharpness: 0.08,
-    flareStrength: 0.052,
-    signatures: ['mercedes_300sl_star_bar', 'mercedes_300sl_eyebrows', 'chrome_bumpers'],
-  },
-  'ferrari-250-gto-1962': {
-    noseTaper: 0.70,
-    tailTaper: 0.74,
-    noseDrop: 0.54,
-    fenderCrown: 0.066,
-    hoodCenterDip: 0.034,
-    waistPinch: 0.058,
-    rearHaunch: 0.078,
-    beltSharpness: 0.06,
+    flareStrength: 0.044,
+    archStyle: 'round',
+    windshieldCurve: 0.56,
+    engineDeckStyle: 'closed',
+    mirrorStyle: 'stalk_aero',
     chromeBumpers: false,
-    signatures: ['ferrari_250_nostrils', 'plexi_headlight_covers'],
-  },
-  'shelby-cobra-427-1965': {
-    flareStrength: 0.084,
-    rearHaunch: 0.092,
-    signatures: ['cobra_rollhoops', 'cobra_sidepipes', 'chrome_bumperettes'],
-  },
-  'jaguar-e-type-1961': {
-    noseTaper: 0.69,
-    tailTaper: 0.68,
-    noseDrop: 0.54,
-    fenderCrown: 0.060,
-    hoodCenterDip: 0.044,
-    waistPinch: 0.050,
-    rearHaunch: 0.064,
-    beltSharpness: 0.05,
-    signatures: ['etype_clamshell_bulge', 'plexi_headlight_covers', 'chrome_bumpers'],
-  },
-  'aston-martin-db5-1964': {
-    noseTaper: 0.77,
-    tailTaper: 0.76,
-    noseDrop: 0.64,
-    fenderCrown: 0.052,
-    hoodCenterDip: 0.028,
-    waistPinch: 0.044,
-    rearHaunch: 0.056,
-    beltSharpness: 0.14,
-    signatures: ['aston_arch_grille', 'chrome_bumpers'],
-  },
-  'porsche-911-turbo-930-1975': {
-    fenderCrown: 0.068,
-    hoodCenterDip: -0.032,
-    rearHaunch: 0.092,
-    flareStrength: 0.066,
-    chromeBumpers: false,
-    signatures: ['porsche_torpedo_fenders', 'bellow_impact_bumpers'],
-  },
-  'delorean-dmc12-1981': {
-    archetype: 'wedge_sharp',
-    noseTaper: 0.84,
-    tailTaper: 0.88,
-    noseDrop: 0.44,
-    fenderCrown: 0.0,
-    hoodCenterDip: 0.0,
-    waistPinch: 0.0,
-    rearHaunch: 0.0,
-    beltSharpness: 0.96,
-    archStyle: 'trapezoid',
-    windshieldCurve: 0.18,
-    engineDeckStyle: 'louvered_slats',
-    signatures: ['black_rub_bumpers'],
-  },
-
-  // === ELÉTRICOS ===
-  'tesla-cybertruck-2024': {
-    signatures: ['cyber_triangular_bed', 'cyber_lightbars'],
-  },
-  'porsche-taycan-turbo-gt-2024': {
-    archetype: 'sedan_threebox',
-    noseTaper: 0.78,
-    tailTaper: 0.80,
-    noseDrop: 0.48,
-    fenderCrown: 0.048,
-    hoodCenterDip: -0.032,
-    waistPinch: 0.044,
-    rearHaunch: 0.064,
-    beltSharpness: 0.18,
-    signatures: ['porsche_torpedo_fenders'],
-  },
-  'tesla-model-s-plaid-2023': {
-    noseTaper: 0.80,
-    tailTaper: 0.82,
-    noseDrop: 0.56,
-    beltSharpness: 0.22,
-    windshieldCurve: 0.78,
     signatures: [],
   },
-  'hyundai-ioniq-5-n-2024': {
-    noseTaper: 0.88,
-    tailTaper: 0.90,
-    noseDrop: 0.72,
-    beltSharpness: 0.86,
-    flareStrength: 0.056,
-    archStyle: 'trapezoid',
-    signatures: ['ioniq_orange_trim'],
-  },
-  'lucid-air-sapphire-2024': {
-    noseTaper: 0.80,
-    tailTaper: 0.82,
-    noseDrop: 0.54,
-    beltSharpness: 0.24,
-    windshieldCurve: 0.80,
-    signatures: ['lucid_clamshell_chrome'],
-  },
-
-  // === SUV & 4x4 ===
-  'mercedes-amg-g63-2024': {
-    signatures: ['g63_fender_blinkers', 'g63_side_exhausts', 'g63_spare_cover', 'suv_running_boards'],
-  },
-  'lamborghini-urus-performante-2023': {
-    signatures: ['lambo_hex_intakes'],
-  },
-  'land-rover-defender-110-v8-2024': {
-    signatures: ['defender_alpine_windows', 'g63_spare_cover', 'suv_running_boards'],
-  },
-  'ford-f150-raptor-r-2024': {
-    signatures: ['raptor_marker_trio', 'raptor_wide_flares', 'suv_running_boards'],
-  },
-
-  // === SEDAN & RALLY ===
-  'bmw-m3-e30-1990': {
-    noseTaper: 0.90,
-    tailTaper: 0.91,
-    noseDrop: 0.78,
-    beltSharpness: 0.90,
-    flareStrength: 0.068,
-    archStyle: 'box_flare',
-    windshieldCurve: 0.26,
-    signatures: ['bmw_kidney_recessed', 'e30_box_flares'],
-  },
-  'lancia-delta-integrale-1993': {
-    noseTaper: 0.90,
-    tailTaper: 0.91,
-    noseDrop: 0.76,
-    beltSharpness: 0.90,
-    flareStrength: 0.078,
-    archStyle: 'box_flare',
-    windshieldCurve: 0.24,
-    signatures: ['e30_box_flares', 'martini_rally_flares'],
-  },
-  'audi-rs6-avant-gt-2024': {
-    noseTaper: 0.83,
-    tailTaper: 0.88,
-    noseDrop: 0.58,
-    beltSharpness: 0.72,
-    flareStrength: 0.056,
-    archStyle: 'round',
-    signatures: ['splitter_diveplanes'],
-  },
-  'subaru-impreza-22b-sti-1998': {
-    noseTaper: 0.86,
-    tailTaper: 0.88,
-    noseDrop: 0.66,
-    beltSharpness: 0.68,
-    flareStrength: 0.072,
-    archStyle: 'box_flare',
-    signatures: ['fmic_core', 'e30_box_flares'],
-  },
-  'mitsubishi-lancer-evo-ix-2006': {
-    noseTaper: 0.86,
-    tailTaper: 0.88,
-    noseDrop: 0.68,
-    beltSharpness: 0.74,
-    flareStrength: 0.060,
-    archStyle: 'round',
-    signatures: ['fmic_core', 'evo_vortex_roof'],
-  },
-  'alfa-romeo-giulia-gtam-2021': {
-    noseTaper: 0.83,
-    tailTaper: 0.86,
-    noseDrop: 0.58,
-    beltSharpness: 0.36,
-    flareStrength: 0.054,
-    archStyle: 'round',
-    signatures: ['splitter_diveplanes'],
-  },
-  'volkswagen-golf-gti-mk1-1983': {
+  van_passenger: {
+    archetype: 'van_passenger',
     noseTaper: 0.92,
-    tailTaper: 0.92,
-    noseDrop: 0.84,
-    beltSharpness: 0.92,
-    flareStrength: 0.038,
+    tailTaper: 0.95,
+    noseDrop: 0.82,
+    fenderCrown: 0.008,
+    hoodCenterDip: 0.010,
+    waistPinch: 0.0,
+    rearHaunch: 0.0,
+    beltSharpness: 0.78,
+    flareStrength: 0.034,
     archStyle: 'round',
-    windshieldCurve: 0.20,
-    signatures: ['black_rub_bumpers'],
+    windshieldCurve: 0.28,
+    engineDeckStyle: 'closed',
+    mirrorStyle: 'suv_square',
+    chromeBumpers: false,
+    signatures: [],
   },
-  'bmw-m5-cs-2022': {
-    noseTaper: 0.84,
-    tailTaper: 0.87,
-    noseDrop: 0.62,
-    beltSharpness: 0.64,
-    flareStrength: 0.040,
-    signatures: ['bmw_kidney_recessed', 'm5_gold_halos'],
-  },
-  'aston-martin-valour-2024': {
-    noseTaper: 0.84,
-    tailTaper: 0.86,
-    noseDrop: 0.74,
-    fenderCrown: 0.044,
-    hoodCenterDip: 0.022,
-    waistPinch: 0.044,
-    rearHaunch: 0.072,
-    beltSharpness: 0.64,
-    flareStrength: 0.050,
-    engineDeckStyle: 'louvered_slats',
-    signatures: ['aston_arch_grille', 'valour_horseshoe_hood', 'kamm_tail_blade'],
+  van_cargo: {
+    archetype: 'van_cargo',
+    noseTaper: 0.93,
+    tailTaper: 0.97,
+    noseDrop: 0.88,
+    fenderCrown: 0.006,
+    hoodCenterDip: 0.006,
+    waistPinch: 0.0,
+    rearHaunch: 0.0,
+    beltSharpness: 0.88,
+    flareStrength: 0.030,
+    archStyle: 'trapezoid',
+    windshieldCurve: 0.16,
+    engineDeckStyle: 'closed',
+    mirrorStyle: 'suv_square',
+    chromeBumpers: false,
+    signatures: [],
   },
 };
+
+const CAR_DNA_OVERRIDES = {};
 
 function getCarDesignDNA(car) {
   const style = car?.geometry?.body_style || 'wedge_supercar';
@@ -1413,7 +853,12 @@ function evaluateCarProfile(u, g, dna) {
   const zRear = zMin + g.rear_overhang;
   const wheelR = g.wheel_radius;
 
-  const isBoxy = dna.archetype === 'suv_utility' || dna.archetype === 'pickup_truck';
+  const isVan =
+    dna.archetype === 'van_cargo' ||
+    dna.archetype === 'van_passenger' ||
+    g.roof_type === 'van_cargo' ||
+    g.roof_type === 'van_passenger';
+  const isBoxy = dna.archetype === 'suv_utility' || dna.archetype === 'pickup_truck' || isVan;
   const isCyber = dna.archetype === 'cyber_origami';
   const isPickup = dna.archetype === 'pickup_truck';
   const isMidArch = dna.archetype === 'hyper_teardrop' || dna.archetype === 'wedge_sharp';
@@ -1528,17 +973,21 @@ function evaluateCarProfile(u, g, dna) {
       roofHalfW = halfW * 0.85;
     }
   } else if (g.roof_type !== 'roadster') {
-    const windSlope = isBoxy ? 0.065 : isMidArch ? 0.16 : 0.13;
+    const windSlope = isVan ? 0.085 : isBoxy ? 0.065 : isMidArch ? 0.16 : 0.13;
     const windEnd = cabStart - windSlope;
-    const isHatchLike = g.roof_type === 'hatch' || g.roof_type === 'suv_box' || g.roof_type === 'wagon';
+    const isHatchLike =
+      g.roof_type === 'hatch' ||
+      g.roof_type === 'suv_box' ||
+      g.roof_type === 'wagon' ||
+      isVan;
     const isContinuousFastback =
       g.roof_type === 'fastback' || dna.archetype === 'porsche_911' || g.body_style === 'porsche_gt';
 
     const glassStartU = cabStart + 0.015;
     const glassEndU = isContinuousFastback
       ? Math.max(0.05, cabEnd - 0.07)
-      : Math.max(0.04, cabEnd - (isHatchLike ? 0.03 : 0.02));
-    const rearGlassStart = cabEnd + (isHatchLike ? 0.04 : isContinuousFastback ? 0.15 : 0.10);
+      : Math.max(0.03, cabEnd - (isHatchLike ? 0.025 : 0.02));
+    const rearGlassStart = cabEnd + (isVan ? 0.045 : isHatchLike ? 0.04 : isContinuousFastback ? 0.15 : 0.10);
 
     if (u <= glassStartU && u >= glassEndU) {
       hasCabin = true;
@@ -1553,7 +1002,7 @@ function evaluateCarProfile(u, g, dna) {
         roofHalfW = halfW * g.cabin_width_ratio;
       } else {
         const t = (rearGlassStart - u) / Math.max(0.04, rearGlassStart - glassEndU);
-        const dropTarget = isHatchLike ? lerp(H, upperY, 0.42) : upperY;
+        const dropTarget = isVan ? lerp(H, upperY, 0.22) : isHatchLike ? lerp(H, upperY, 0.42) : upperY;
         roofY = lerp(H, dropTarget, isBoxy ? t : smoothstep(t));
         roofHalfW = lerp(halfW * g.cabin_width_ratio, halfW * 0.83 * widthScale, smoothstep(t));
       }
@@ -1730,7 +1179,13 @@ function buildCarModel(car, overrides = {}) {
   const finish = overrides.finish || car.paint_finish || 'metallic';
   const isCyber = dna.archetype === 'cyber_origami';
   const isClassic = dna.chromeBumpers || g.body_style === 'classic_gt' || g.body_style === 'classic_roadster';
-  const isBoxy = dna.archetype === 'suv_utility' || dna.archetype === 'pickup_truck';
+  const isVan =
+    dna.archetype === 'van_cargo' ||
+    dna.archetype === 'van_passenger' ||
+    g.roof_type === 'van_cargo' ||
+    g.roof_type === 'van_passenger';
+  const isCargoVan = g.roof_type === 'van_cargo' || dna.archetype === 'van_cargo';
+  const isBoxy = dna.archetype === 'suv_utility' || dna.archetype === 'pickup_truck' || isVan;
   const isPickup = dna.archetype === 'pickup_truck';
 
   const paintMat = new THREE.MeshPhysicalMaterial({
@@ -2717,17 +2172,22 @@ function buildCarModel(car, overrides = {}) {
     const windRows = [];
     const sideWinL = [];
     const sideWinR = [];
+    const sideCargoL = [];
+    const sideCargoR = [];
     const rearRows = [];
     const roofRows = [];
 
-    const windEndU = isCyber ? 0.50 : g.cabin_start - (isBoxy ? 0.065 : dna.archetype === 'hyper_teardrop' || dna.archetype === 'wedge_sharp' ? 0.16 : 0.13);
-    const isHatchLike = g.roof_type === 'hatch' || g.roof_type === 'suv_box' || g.roof_type === 'wagon';
+    const windEndU = isCyber
+      ? 0.50
+      : g.cabin_start - (isVan ? 0.085 : isBoxy ? 0.065 : dna.archetype === 'hyper_teardrop' || dna.archetype === 'wedge_sharp' ? 0.16 : 0.13);
+    const isHatchLike = g.roof_type === 'hatch' || g.roof_type === 'suv_box' || g.roof_type === 'wagon' || isVan;
     const isContFast = g.roof_type === 'fastback' || dna.archetype === 'porsche_911' || g.body_style === 'porsche_gt';
-    const rearGlassStartU = isCyber ? 0.48 : g.cabin_end + (isHatchLike ? 0.04 : isContFast ? 0.15 : 0.10);
+    const rearGlassStartU = isCyber ? 0.48 : g.cabin_end + (isVan ? 0.045 : isHatchLike ? 0.04 : isContFast ? 0.15 : 0.10);
+    const cargoSplitU = windEndU - 0.16;
 
     for (let i = 0; i <= cabStations; i++) {
       const uStart = isCyber ? 0.91 : g.cabin_start + 0.015;
-      const uEnd = isCyber ? 0.04 : (isContFast ? Math.max(0.05, g.cabin_end - 0.07) : Math.max(0.04, g.cabin_end - (isHatchLike ? 0.03 : 0.02)));
+      const uEnd = isCyber ? 0.04 : (isContFast ? Math.max(0.05, g.cabin_end - 0.07) : Math.max(0.03, g.cabin_end - (isHatchLike ? 0.025 : 0.02)));
       const u = lerp(uEnd, uStart, i / cabStations);
       const p = evaluateCarProfile(u, g, dna);
       if (!p.hasCabin) continue;
@@ -2758,17 +2218,24 @@ function buildCarModel(car, overrides = {}) {
         ]);
       }
 
-      // Swept Side Window Strips (Tumblehome curves smoothly upward)
-      sideWinL.push([
+      // Swept Side Window Strips (or solid cargo panels aft of front cab for Cargo Vans)
+      const rowL = [
         [-baseW, yb + 0.01, p.z],
         [-lerp(baseW, topW, 0.55), lerp(yb, yt, 0.56), p.z],
         [-topW * 0.97, yt - 0.016, p.z],
-      ]);
-      sideWinR.push([
+      ];
+      const rowR = [
         [topW * 0.97, yt - 0.016, p.z],
         [lerp(baseW, topW, 0.55), lerp(yb, yt, 0.56), p.z],
         [baseW, yb + 0.01, p.z],
-      ]);
+      ];
+      if (isCargoVan && u < cargoSplitU) {
+        sideCargoL.push(rowL);
+        sideCargoR.push(rowR);
+      } else {
+        sideWinL.push(rowL);
+        sideWinR.push(rowR);
+      }
 
       // Solid Painted Roof Panel
       if (u <= windEndU + 0.025 && u >= rearGlassStartU - 0.025) {
@@ -2789,11 +2256,15 @@ function buildCarModel(car, overrides = {}) {
       greenhouseGroup.add(new THREE.Mesh(createSurfacePatchGeometry(windRows, true), glassMat));
     }
     if (rearRows.length >= 2) {
-      greenhouseGroup.add(new THREE.Mesh(createSurfacePatchGeometry(rearRows, true), glassMat));
+      greenhouseGroup.add(new THREE.Mesh(createSurfacePatchGeometry(rearRows, true), isCargoVan ? paintMat : glassMat));
     }
     if (sideWinL.length >= 2) {
       greenhouseGroup.add(new THREE.Mesh(createSurfacePatchGeometry(sideWinL, true), glassMat));
       greenhouseGroup.add(new THREE.Mesh(createSurfacePatchGeometry(sideWinR, true), glassMat));
+    }
+    if (sideCargoL.length >= 2) {
+      greenhouseGroup.add(registerMesh(new THREE.Mesh(createSurfacePatchGeometry(sideCargoL, true), paintMat)));
+      greenhouseGroup.add(registerMesh(new THREE.Mesh(createSurfacePatchGeometry(sideCargoR, true), paintRightMat)));
     }
 
     const roofMat = g.roof_type === 'black_canopy' || dna.signatures.includes('koenigsegg_carbon')
@@ -3469,6 +2940,26 @@ function buildCarModel(car, overrides = {}) {
       fin.rotation.x = -0.35;
       spoilerGroup.add(fin);
     }
+  } else if (spType === 'roof_rack') {
+    const rackSpanZ = Math.max(0.95, (zCabFront - zCabRear) * 0.72);
+    const rackZ = lerp(zCabRear, zCabFront, 0.45);
+    const rackHalfX = W * (g.cabin_width_ratio || 0.78) * 0.42;
+    for (const s of [-1, 1]) {
+      const rail = registerMesh(
+        new THREE.Mesh(createBevelBoxGeo(0.036, 0.038, rackSpanZ, 0.010), trimMat),
+        false
+      );
+      rail.position.set(s * rackHalfX, H + 0.034, rackZ);
+      spoilerGroup.add(rail);
+    }
+    for (const zf of [-0.36, 0.0, 0.36]) {
+      const bar = registerMesh(
+        new THREE.Mesh(createBevelBoxGeo(rackHalfX * 2.04, 0.024, 0.044, 0.006), chromeMat),
+        false
+      );
+      bar.position.set(0, H + 0.044, rackZ + zf * rackSpanZ);
+      spoilerGroup.add(bar);
+    }
   } else if (spType === 'roof_rally') {
     const rWing = registerMesh(new THREE.Mesh(createAirfoilWingGeo(W * 0.72, 0.21, 0.030), paintMat), false);
     rWing.position.set(0, H + 0.04, zCabRear - 0.05);
@@ -3617,6 +3108,9 @@ async function buildRealCarModel(car, cfg) {
 
   holder.updateMatrixWorld(true);
   const rotBox = new THREE.Box3().setFromObject(holder);
+  if (rotBox.isEmpty()) {
+    throw new Error('O ficheiro glTF/GLB não contém malhas 3D visíveis.');
+  }
   const rotSize = new THREE.Vector3();
   rotBox.getSize(rotSize);
 
@@ -3625,7 +3119,9 @@ async function buildRealCarModel(car, cfg) {
   const targetW = Number(g.width) || 1.9;
   const targetH = Number(g.height) || 1.3;
   const scaleMult = cfg.scale != null && Number(cfg.scale) > 0 ? Number(cfg.scale) : 1;
-  const uniformScale = (targetL / Math.max(0.01, rotSize.z)) * scaleMult;
+  const spanRef = Math.max(0.05, rotSize.z, rotSize.x * 0.5);
+  const rawScale = (targetL / spanRef) * scaleMult;
+  const uniformScale = Number.isFinite(rawScale) ? Math.max(0.0005, Math.min(500, rawScale)) : 1;
   holder.scale.setScalar(uniformScale);
 
   holder.updateMatrixWorld(true);
@@ -5551,7 +5047,7 @@ function renderAutopsySvg(car, paintHex = null, activeSubsystem = 'all') {
   const windTopX = isCyber ? lerp(xRearEnd, xFrontEnd, 0.50) : lerp(xCabFront, xCabRear, 0.30);
   const rearRoofX = isCyber
     ? windTopX
-    : g.roof_type === 'hatch' || g.roof_type === 'suv_box' || g.roof_type === 'wagon'
+    : g.roof_type === 'hatch' || g.roof_type === 'suv_box' || g.roof_type === 'wagon' || g.roof_type === 'van_cargo' || g.roof_type === 'van_passenger'
       ? xCabRear + 10
       : lerp(xCabRear, xCabFront, 0.25);
 
@@ -6474,13 +5970,16 @@ const BODY_STYLE_LABELS = {
   muscle_coupe: 'Muscle Coupé',
   jdm_coupe: 'Coupé Desportivo JDM',
   sedan_sport: 'Berlina Desportiva',
-  hot_hatch: 'Hot-Hatch / Rally',
+  hot_hatch: 'Citadino / Hot-Hatch',
   suv_boxy: 'Todo-o-Terreno 4x4',
   suv_sport: 'Super-SUV',
   classic_gt: 'GT Clássico',
   classic_roadster: 'Roadster Aberto',
+  wagon_estate: 'Carrinha Familiar',
+  van_passenger: 'Carrinha Passageiros / Van',
+  van_cargo: 'Carrinha Furgão (Comercial)',
   cyber_wedge: 'Exoesqueleto Poligonal',
-  pickup: 'Pick-up Off-Road',
+  pickup: 'Pick-up 4x4',
 };
 
 const DOOR_TYPE_LABELS = {
@@ -6607,6 +6106,65 @@ const dom = {
   specWidth: document.getElementById('specWidth'),
   specHeight: document.getElementById('specHeight'),
   specBodyType: document.getElementById('specBodyType'),
+  openCreateCarBtn: document.getElementById('openCreateCarBtn'),
+  specActionsBox: document.getElementById('specActionsBox'),
+  editDesignBtn: document.getElementById('editDesignBtn'),
+  attachGlbInput: document.getElementById('attachGlbInput'),
+  rotateRealModelBtn: document.getElementById('rotateRealModelBtn'),
+  deleteCustomCarBtn: document.getElementById('deleteCustomCarBtn'),
+  carActionStatus: document.getElementById('carActionStatus'),
+  createCarModal: document.getElementById('createCarModal'),
+  designerModalTitle: document.getElementById('designerModalTitle'),
+  createCarForm: document.getElementById('createCarForm'),
+  newCarGlbInput: document.getElementById('newCarGlbInput'),
+  newCarBrand: document.getElementById('newCarBrand'),
+  newCarModel: document.getElementById('newCarModel'),
+  newCarYear: document.getElementById('newCarYear'),
+  newCarCategory: document.getElementById('newCarCategory'),
+  newCarEngine: document.getElementById('newCarEngine'),
+  newCarHp: document.getElementById('newCarHp'),
+  newCarSpeed: document.getElementById('newCarSpeed'),
+  newCarAccel: document.getElementById('newCarAccel'),
+  newCarWeight: document.getElementById('newCarWeight'),
+  newCarDrivetrain: document.getElementById('newCarDrivetrain'),
+  newCarBodyStyle: document.getElementById('newCarBodyStyle'),
+  newCarDoorType: document.getElementById('newCarDoorType'),
+  newCarColor: document.getElementById('newCarColor'),
+  newCarFinish: document.getElementById('newCarFinish'),
+  newCarDesc: document.getElementById('newCarDesc'),
+  designLength: document.getElementById('designLength'),
+  designWidth: document.getElementById('designWidth'),
+  designHeight: document.getElementById('designHeight'),
+  designClearance: document.getElementById('designClearance'),
+  designNoseHeight: document.getElementById('designNoseHeight'),
+  designHoodHeight: document.getElementById('designHoodHeight'),
+  designCabStart: document.getElementById('designCabStart'),
+  designCabEnd: document.getElementById('designCabEnd'),
+  designWheelR: document.getElementById('designWheelR'),
+  valLength: document.getElementById('valLength'),
+  valWidth: document.getElementById('valWidth'),
+  valHeight: document.getElementById('valHeight'),
+  valClearance: document.getElementById('valClearance'),
+  valNoseHeight: document.getElementById('valNoseHeight'),
+  valHoodHeight: document.getElementById('valHoodHeight'),
+  valCabStart: document.getElementById('valCabStart'),
+  valCabEnd: document.getElementById('valCabEnd'),
+  valWheelR: document.getElementById('valWheelR'),
+  designHeadlights: document.getElementById('designHeadlights'),
+  designTaillights: document.getElementById('designTaillights'),
+  designGrille: document.getElementById('designGrille'),
+  designSpokeStyle: document.getElementById('designSpokeStyle'),
+  designSpoiler: document.getElementById('designSpoiler'),
+  designIntake: document.getElementById('designIntake'),
+  designExhaust: document.getElementById('designExhaust'),
+  designCaliperColor: document.getElementById('designCaliperColor'),
+  designStripeColor: document.getElementById('designStripeColor'),
+  designHasStripes: document.getElementById('designHasStripes'),
+  designHasSpareTire: document.getElementById('designHasSpareTire'),
+  designHasPopups: document.getElementById('designHasPopups'),
+  designHasRollcage: document.getElementById('designHasRollcage'),
+  createCarStatus: document.getElementById('createCarStatus'),
+  submitCreateCarBtn: document.getElementById('submitCreateCarBtn'),
 };
 
 // Three.js Globals
@@ -6903,18 +6461,55 @@ function startAnimationLoop() {
 // =========================================================================
 // DATA LOADING & FILTERING
 // =========================================================================
-async function loadDatabase() {
+const CUSTOM_CARS_LS_KEY = 'auto3d_custom_cars_v1';
+
+function readLocalCustomCars() {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(CUSTOM_CARS_LS_KEY) || '[]');
+    return Array.isArray(parsed) ? parsed : [];
+  } catch (_) {
+    return [];
+  }
+}
+
+function writeLocalCustomCars(list) {
+  try {
+    localStorage.setItem(CUSTOM_CARS_LS_KEY, JSON.stringify(list));
+  } catch (_) {}
+}
+
+function setActionStatus(el, message, isError = false) {
+  if (!el) return;
+  if (!message) {
+    el.hidden = true;
+    el.textContent = '';
+    el.classList.remove('error');
+    return;
+  }
+  el.hidden = false;
+  el.textContent = message;
+  el.classList.toggle('error', isError);
+}
+
+async function loadDatabase(selectCarId = null) {
   const embedded = Array.isArray(window.__EMBEDDED_CARS__) ? window.__EMBEDDED_CARS__ : [];
   let loadedFromApi = false;
   if (window.location.protocol !== 'file:') {
     try {
-      const [filtersRes, carsRes] = await Promise.all([
+      const [filtersRes, carsRes, modelsRes] = await Promise.all([
         fetch('/api/filters'),
         fetch('/api/cars'),
+        fetch('/api/models').catch(() => null),
       ]);
       if (filtersRes.ok && carsRes.ok) {
         const filtersData = await filtersRes.json();
         const carsData = await carsRes.json();
+        if (modelsRes && modelsRes.ok) {
+          const modelsData = await modelsRes.json();
+          if (modelsData && typeof modelsData.models === 'object') {
+            window.__CAR_MODELS__ = modelsData.models;
+          }
+        }
         state.apiConnected = true;
         state.allCars = carsData.cars;
         state.stats = filtersData.stats;
@@ -6926,15 +6521,20 @@ async function loadDatabase() {
   }
   if (!loadedFromApi) {
     state.apiConnected = false;
-    state.allCars = embedded;
+    const localCustom = readLocalCustomCars();
+    const seen = new Set(embedded.map((c) => c.id));
+    state.allCars = [...embedded, ...localCustom.filter((c) => c && c.id && !seen.has(c.id))];
     if (window.__EMBEDDED_STATS__) state.stats = window.__EMBEDDED_STATS__;
-    populateFilterControlsFromLocal(embedded);
-    dom.dbCountBadge.textContent = `${embedded.length} Modelos • HTML`;
+    populateFilterControlsFromLocal(state.allCars);
+    dom.dbCountBadge.textContent = `${state.allCars.length} Modelos • HTML`;
   }
 
   applyFilters();
-  if (state.filteredCars.length > 0) {
-    selectCar(state.filteredCars[0]);
+  const target = (selectCarId && state.allCars.find((c) => c.id === selectCarId)) || state.filteredCars[0];
+  if (target) {
+    selectCar(target);
+  } else {
+    clearActiveCarView();
   }
 }
 
@@ -7029,12 +6629,27 @@ function applyFilters() {
 
 function renderCarList() {
   dom.carList.innerHTML = '';
+  if (state.allCars.length === 0) {
+    const emptyBox = document.createElement('div');
+    emptyBox.className = 'empty-catalog-card';
+    emptyBox.innerHTML = `
+      <h3>Base de Dados Vazia</h3>
+      <p>Ainda não tens veículos guardados. Cria carros, carrinhas, pick-ups ou carrega modelos <code>.glb</code>.</p>
+      <button type="button" class="action-btn primary">+ Criar Primeiro Veículo</button>
+    `;
+    emptyBox.querySelector('button').addEventListener('click', () => {
+      dom.openCreateCarBtn?.click();
+    });
+    dom.carList.appendChild(emptyBox);
+    return;
+  }
+
   if (state.filteredCars.length === 0) {
     const empty = document.createElement('div');
     empty.style.padding = '24px 12px';
     empty.style.textAlign = 'center';
     empty.style.color = 'var(--text-secondary)';
-    empty.textContent = 'Nenhum carro corresponde aos filtros atuais.';
+    empty.textContent = 'Nenhum veículo corresponde aos filtros atuais.';
     dom.carList.appendChild(empty);
     return;
   }
@@ -7073,6 +6688,9 @@ function mountCarObject(obj) {
     disposeObject3D(state.activeCarObj);
   }
   state.activeCarObj = obj;
+  if (dom.rotateRealModelBtn) {
+    dom.rotateRealModelBtn.hidden = !obj.userData?.isRealModel;
+  }
   if (state.toggles.wireframe) {
     applyWireframeMode(true);
   }
@@ -7081,12 +6699,14 @@ function mountCarObject(obj) {
 }
 
 function loadRealModelIfAvailable(car) {
-  if (!car || !scene || state.autopsy.active || window.location.protocol === 'file:') return;
+  if (!car || !scene || state.autopsy.active) return;
   const cfg = window.__CAR_MODELS__?.[car.id];
   if (!cfg || !cfg.url) return;
+  if (window.location.protocol === 'file:' && !cfg.url.startsWith('blob:')) return;
 
+  const loadCfg = cfg._v && !cfg.url.startsWith('blob:') ? { ...cfg, url: `${cfg.url}?v=${cfg._v}` } : cfg;
   const token = ++RealCarModels.token;
-  buildRealCarModel(car, cfg)
+  buildRealCarModel(car, loadCfg)
     .then((root) => {
       if (token !== RealCarModels.token || state.activeCar !== car || state.autopsy.active) {
         disposeObject3D(root);
@@ -7100,28 +6720,110 @@ function loadRealModelIfAvailable(car) {
     })
     .catch((err) => {
       console.warn(`Falha ao carregar modelo glTF de ${car.id}, mantendo procedural:`, err);
+      if (token === RealCarModels.token && state.activeCar === car) {
+        setActionStatus(dom.carActionStatus, 'Não foi possível carregar o .glb (verifica se não usa compressão Draco).', true);
+      }
     });
 }
 
-function selectCar(car) {
-  state.activeCar = car;
-  state.paintOverride = { color: car.default_color, finish: car.paint_finish };
+function buildSafeCarMesh(car) {
+  try {
+    if (dom.viewportStatus && !dom.viewportStatus.hidden) {
+      dom.viewportStatus.hidden = true;
+    }
+    return buildCarModel(car);
+  } catch (err) {
+    console.error('Erro ao construir modelo 3D:', err);
+    if (dom.viewportStatus) {
+      dom.viewportStatus.hidden = false;
+      dom.viewportStatus.textContent = `Erro no gerador 3D: ${err?.message || err}`;
+    }
+    return null;
+  }
+}
 
-  // Reset doors, hood & popups cleanly when switching car
-  state.toggles.doorsOpen = false;
-  state.toggles.hoodOpen = false;
-  state.toggles.popupsUp = Boolean(car.geometry.has_popups && state.toggles.lightsOn);
-  state.anim.doorProgress = 0;
-  state.anim.hoodProgress = 0;
-  state.anim.explodeProgress = state.autopsy.active ? state.autopsy.explode : 0;
-  state.anim.popupProgress = state.toggles.popupsUp ? 1 : 0;
+function getStarterPrototypeCar() {
+  const templates = window.__STYLE_TEMPLATES__ || {};
+  const baseGeo = templates.wedge_supercar || {
+    body_style: 'wedge_supercar',
+    length: 4.50,
+    width: 1.96,
+    height: 1.20,
+    front_overhang: 0.96,
+    rear_overhang: 0.95,
+    ground_clearance: 0.11,
+    nose_height: 0.44,
+    hood_height: 0.68,
+    beltline_height: 0.80,
+    cabin_start: 0.59,
+    cabin_end: 0.25,
+    cabin_width_ratio: 0.72,
+    rear_deck_height: 0.82,
+    wheel_radius: 0.34,
+    wheel_width: 0.30,
+    spoke_style: 'twin_5',
+    spoiler_type: 'active_wing',
+    headlight_style: 'sleek_led',
+    taillight_style: 'bar_futuristic',
+    grille_style: 'splitter_wide',
+    exhaust_style: 'quad_round',
+    intake_style: 'side_channel',
+    roof_type: 'coupe',
+    door_type: 'scissor',
+  };
+  return {
+    id: '__starter_prototype__',
+    brand: 'Protótipo',
+    model: 'Base 3D (Sem Guardar)',
+    year: 2025,
+    category: 'Pré-visualização 3D',
+    country: 'Auto3D',
+    engine: 'Base Procedural 3D',
+    horsepower: 650,
+    torque_nm: 715,
+    zero_to_100: 3.1,
+    top_speed_kmh: 315,
+    drivetrain: 'AWD',
+    transmission: '7-vel. Dupla Embraiagem',
+    weight_kg: 1480,
+    price_eur: 85000,
+    description: 'Base de dados vazia. Roda o modelo 3D livremente ou clica em "+ Criar Veículo" para desenhar carros, carrinhas ou importar um .glb e guardar.',
+    default_color: '#0e579b',
+    paint_finish: 'metallic',
+    palette: [
+      { name: 'Azul Estúdio', hex: '#0e579b', finish: 'metallic' },
+      { name: 'Prata Glaciar', hex: '#d8e0ea', finish: 'metallic' },
+      { name: 'Vermelho Corsa', hex: '#d90429', finish: 'solid' },
+      { name: 'Preto Carbono', hex: '#1b1f27', finish: 'matte' },
+    ],
+    interior_color: '#1e2026',
+    caliper_color: '#38bdf8',
+    geometry: { ...baseGeo, body_style: baseGeo.body_style || 'wedge_supercar' },
+    is_custom: 0,
+  };
+}
 
-  // Highlight active card
-  document.querySelectorAll('.car-card').forEach((el) => {
-    el.classList.toggle('active', el.dataset.id === car.id);
-  });
+function clearActiveCarView() {
+  RealCarModels.token++;
+  state.activeCar = null;
+  const starter = getStarterPrototypeCar();
+  state.paintOverride = { color: starter.default_color, finish: starter.paint_finish };
+  state.autopsy.active = false;
+  if (dom.autopsyPanel) dom.autopsyPanel.hidden = true;
+  if (dom.toggleAutopsyBtn) dom.toggleAutopsyBtn.classList.remove('active');
 
-  // Update Hero & Specs UI
+  renderHeroAndSpecs(starter);
+  renderPaintSwatches(starter);
+  if (dom.specActionsBox) dom.specActionsBox.hidden = true;
+  setActionStatus(dom.carActionStatus, '');
+
+  if (scene) {
+    const obj = buildSafeCarMesh(starter);
+    if (obj) mountCarObject(obj);
+  }
+}
+
+function renderHeroAndSpecs(car) {
   dom.heroCategory.textContent = car.category;
   dom.heroYear.textContent = car.year;
   dom.heroCountry.textContent = car.country;
@@ -7143,10 +6845,9 @@ function selectCar(car) {
   dom.specWeight.textContent = `${car.weight_kg} kg`;
   dom.specPrice.textContent = formatEur.format(car.price_eur);
 
-  // Performance bars
-  const hpPct = Math.min(100, Math.round((car.horsepower / Math.max(1000, state.stats.max_hp)) * 100));
+  const hpPct = Math.min(100, Math.round((car.horsepower / Math.max(1000, state.stats.max_hp || 1000)) * 100));
   const accelPct = Math.min(100, Math.max(12, Math.round((1 - (car.zero_to_100 - 1.7) / 8.5) * 100)));
-  const speedPct = Math.min(100, Math.round((car.top_speed_kmh / Math.max(400, state.stats.max_speed)) * 100));
+  const speedPct = Math.min(100, Math.round((car.top_speed_kmh / Math.max(350, state.stats.max_speed || 350)) * 100));
   const pwrRatio = (car.horsepower / (car.weight_kg / 1000)).toFixed(0);
   const pwrPct = Math.min(100, Math.round((Number(pwrRatio) / 1150) * 100));
 
@@ -7168,6 +6869,27 @@ function selectCar(car) {
   dom.specBodyType.textContent = `${BODY_STYLE_LABELS[car.geometry.body_style] || car.geometry.body_style} • ${
     DOOR_TYPE_LABELS[car.geometry.door_type || 'standard']
   }`;
+}
+
+function selectCar(car) {
+  state.activeCar = car;
+  state.paintOverride = { color: car.default_color, finish: car.paint_finish };
+
+  // Reset doors, hood & popups cleanly when switching car
+  state.toggles.doorsOpen = false;
+  state.toggles.hoodOpen = false;
+  state.toggles.popupsUp = Boolean(car.geometry.has_popups && state.toggles.lightsOn);
+  state.anim.doorProgress = 0;
+  state.anim.hoodProgress = 0;
+  state.anim.explodeProgress = state.autopsy.active ? state.autopsy.explode : 0;
+  state.anim.popupProgress = state.toggles.popupsUp ? 1 : 0;
+
+  // Highlight active card
+  document.querySelectorAll('.car-card').forEach((el) => {
+    el.classList.toggle('active', el.dataset.id === car.id);
+  });
+
+  renderHeroAndSpecs(car);
 
   // Update Door Button text & Pop-up button visibility
   const doorLabelMap = {
@@ -7181,12 +6903,20 @@ function selectCar(car) {
   dom.togglePopupsBtn.hidden = !car.geometry.has_popups;
   dom.togglePopupsBtn.classList.toggle('active', state.toggles.popupsUp);
 
+  if (dom.specActionsBox) dom.specActionsBox.hidden = false;
+  if (dom.deleteCustomCarBtn) dom.deleteCustomCarBtn.hidden = !car.is_custom;
+  if (dom.rotateRealModelBtn) dom.rotateRealModelBtn.hidden = true;
+  if (dom.attachGlbInput) dom.attachGlbInput.value = '';
+  const hasReal = Boolean(window.__CAR_MODELS__?.[car.id]?.url);
+  setActionStatus(dom.carActionStatus, hasReal ? 'Modelo 3D real (.glb/.gltf) associado.' : '');
+
   renderPaintSwatches(car);
 
   // Build 3D Mesh (procedural imediato + modelo glTF/GLB real assíncrono se existir)
   if (scene) {
     RealCarModels.token++;
-    mountCarObject(buildCarModel(car));
+    const meshObj = buildSafeCarMesh(car);
+    if (meshObj) mountCarObject(meshObj);
     loadRealModelIfAvailable(car);
   }
   renderAutopsyPanel();
@@ -7313,7 +7043,7 @@ function bindSvgInteractivity(container) {
 }
 
 function renderAutopsyPanel() {
-  const car = state.activeCar;
+  const car = state.activeCar || (state.activeCarObj ? getStarterPrototypeCar() : null);
   if (!car) return;
   const active = state.autopsy.active;
   dom.autopsyPanel.hidden = !active;
@@ -7531,17 +7261,518 @@ function bindEvents() {
   });
 
   // Modals
+  let previewGlbUrl = null;
+  function revokeDesignerPreviewGlb() {
+    if (previewGlbUrl) {
+      URL.revokeObjectURL(previewGlbUrl);
+      previewGlbUrl = null;
+    }
+  }
+
+  function closeDesignerModal(restoreActive = true) {
+    if (dom.createCarModal) dom.createCarModal.hidden = true;
+    designerState.editingId = null;
+    revokeDesignerPreviewGlb();
+    if (restoreActive) {
+      if (state.activeCar) selectCar(state.activeCar);
+      else clearActiveCarView();
+    }
+  }
+
   document.querySelectorAll('[data-close]').forEach((btn) => {
     btn.addEventListener('click', () => {
-      document.getElementById(btn.dataset.close).hidden = true;
+      if (btn.dataset.close === 'createCarModal') {
+        closeDesignerModal(true);
+      } else {
+        document.getElementById(btn.dataset.close).hidden = true;
+      }
     });
   });
 
   document.querySelectorAll('.modal-backdrop').forEach((bd) => {
     bd.addEventListener('click', (e) => {
-      if (e.target === bd) bd.hidden = true;
+      if (e.target === bd && !bd.classList.contains('designer-backdrop')) {
+        bd.hidden = true;
+      }
     });
   });
+
+  // Live 3D Vehicle Designer Studio & DB Persistence
+  const STYLE_TEMPLATES_MAP = window.__STYLE_TEMPLATES__ || {};
+  const CATEGORY_BY_STYLE = {
+    van_cargo: 'Carrinha / Van',
+    van_passenger: 'Carrinha / Van',
+    wagon_estate: 'Carrinha Familiar',
+    pickup: 'Pick-up',
+    suv_boxy: 'SUV & 4x4',
+    suv_sport: 'SUV & 4x4',
+    hot_hatch: 'Citadino',
+    sedan_sport: 'Sedan & Rally',
+    classic_gt: 'Clássico',
+    classic_roadster: 'Clássico',
+    hypercar_aero: 'Hipercarro',
+    wedge_supercar: 'Superdesportivo',
+    cyber_wedge: 'Elétrico',
+  };
+  const designerState = { editingId: null };
+
+  function syncDesignerLabels() {
+    if (dom.valLength && dom.designLength) dom.valLength.textContent = `${Number(dom.designLength.value).toFixed(2)} m`;
+    if (dom.valWidth && dom.designWidth) dom.valWidth.textContent = `${Number(dom.designWidth.value).toFixed(2)} m`;
+    if (dom.valHeight && dom.designHeight) dom.valHeight.textContent = `${Number(dom.designHeight.value).toFixed(2)} m`;
+    if (dom.valClearance && dom.designClearance) dom.valClearance.textContent = `${Number(dom.designClearance.value).toFixed(2)} m`;
+    if (dom.valNoseHeight && dom.designNoseHeight) dom.valNoseHeight.textContent = `${Number(dom.designNoseHeight.value).toFixed(2)} m`;
+    if (dom.valHoodHeight && dom.designHoodHeight) dom.valHoodHeight.textContent = `${Number(dom.designHoodHeight.value).toFixed(2)} m`;
+    if (dom.valCabStart && dom.designCabStart) dom.valCabStart.textContent = `${Math.round(Number(dom.designCabStart.value) * 100)}%`;
+    if (dom.valCabEnd && dom.designCabEnd) dom.valCabEnd.textContent = `${Math.round(Number(dom.designCabEnd.value) * 100)}%`;
+    if (dom.valWheelR && dom.designWheelR) dom.valWheelR.textContent = `${Number(dom.designWheelR.value).toFixed(2)} m`;
+  }
+
+  function applyDesignTemplateToForm(bodyStyle, existingGeo = null) {
+    const base = existingGeo || STYLE_TEMPLATES_MAP[bodyStyle] || STYLE_TEMPLATES_MAP.wedge_supercar || {};
+    const g = { ...base, body_style: bodyStyle };
+    const setVal = (el, v) => { if (el && v !== undefined && v !== null) el.value = String(v); };
+    setVal(dom.designLength, g.length ?? 4.5);
+    setVal(dom.designWidth, g.width ?? 1.94);
+    setVal(dom.designHeight, g.height ?? 1.24);
+    setVal(dom.designClearance, g.ground_clearance ?? 0.12);
+    setVal(dom.designNoseHeight, g.nose_height ?? 0.48);
+    setVal(dom.designHoodHeight, g.hood_height ?? 0.72);
+    setVal(dom.designCabStart, g.cabin_start ?? 0.56);
+    setVal(dom.designCabEnd, g.cabin_end ?? 0.22);
+    setVal(dom.designWheelR, g.wheel_radius ?? 0.34);
+    setVal(dom.designHeadlights, g.headlight_style || 'sleek_led');
+    setVal(dom.designTaillights, g.taillight_style || 'bar_futuristic');
+    setVal(dom.designGrille, g.grille_style || 'splitter_wide');
+    setVal(dom.designSpokeStyle, g.spoke_style || 'twin_5');
+    setVal(dom.designSpoiler, g.spoiler_type || 'none');
+    setVal(dom.designIntake, g.intake_style || 'none');
+    setVal(dom.designExhaust, g.exhaust_style || 'quad_round');
+    setVal(dom.newCarDoorType, g.door_type || 'standard');
+    setVal(dom.designStripeColor, g.stripe_color || '#ffffff');
+    if (dom.designHasStripes) dom.designHasStripes.checked = Boolean(g.has_stripes);
+    if (dom.designHasSpareTire) dom.designHasSpareTire.checked = Boolean(g.has_spare_tire);
+    if (dom.designHasPopups) dom.designHasPopups.checked = Boolean(g.has_popups);
+    if (dom.designHasRollcage) dom.designHasRollcage.checked = Boolean(g.has_rollcage);
+    if (!existingGeo && dom.newCarCategory && CATEGORY_BY_STYLE[bodyStyle]) {
+      dom.newCarCategory.value = CATEGORY_BY_STYLE[bodyStyle];
+    }
+    syncDesignerLabels();
+  }
+
+  function buildDesignerPayload() {
+    const bodyStyle = dom.newCarBodyStyle?.value || 'wedge_supercar';
+    const base = STYLE_TEMPLATES_MAP[bodyStyle] || STYLE_TEMPLATES_MAP.wedge_supercar || {};
+    const length = Number(dom.designLength?.value || base.length || 4.5);
+    const width = Number(dom.designWidth?.value || base.width || 1.94);
+    const height = Number(dom.designHeight?.value || base.height || 1.24);
+    const clearance = Number(dom.designClearance?.value || base.ground_clearance || 0.12);
+    const noseH = Math.min(height - 0.18, Number(dom.designNoseHeight?.value || base.nose_height || 0.46));
+    const hoodH = Math.max(noseH, Math.min(height - 0.12, Number(dom.designHoodHeight?.value || base.hood_height || 0.72)));
+    const cabEnd = Number(dom.designCabEnd?.value ?? base.cabin_end ?? 0.22);
+    const cabStart = Math.max(cabEnd + 0.12, Number(dom.designCabStart?.value ?? base.cabin_start ?? 0.56));
+    const beltH = Math.max(hoodH, Math.min(height - 0.08, Math.max(Number(base.beltline_height || hoodH + 0.10), hoodH + 0.06)));
+    const deckH = Math.max(hoodH, Math.min(height - 0.06, Math.max(Number(base.rear_deck_height || beltH + 0.02), beltH)));
+    const wheelR = Math.min(height * 0.38, Number(dom.designWheelR?.value || base.wheel_radius || 0.34));
+    const rawFrontOh = Number(base.front_overhang || 0.94);
+    const rawRearOh = Number(base.rear_overhang || 0.98);
+    let frontOh = Math.min(rawFrontOh, length * 0.24);
+    let rearOh = Math.min(rawRearOh, length * 0.26);
+    if (length - frontOh - rearOh < 1.9) {
+      const s = (length - 1.95) / Math.max(0.01, frontOh + rearOh);
+      frontOh *= s;
+      rearOh *= s;
+    }
+
+    const rawBrand = dom.newCarBrand?.value.trim() || '';
+    const rawModel = dom.newCarModel?.value.trim() || '';
+    const hpVal = Number(dom.newCarHp?.value || 420);
+    const speedVal = Number(dom.newCarSpeed?.value || 260);
+    const accelVal = Number(dom.newCarAccel?.value || 4.8);
+    const weightVal = Number(dom.newCarWeight?.value || 1650);
+    const yearVal = Number(dom.newCarYear?.value || 2025);
+    const defaultColor = dom.newCarColor?.value || '#0e579b';
+    const paintFinish = dom.newCarFinish?.value || 'metallic';
+    const caliperColor = dom.designCaliperColor?.value || '#ef4444';
+
+    const geometry = {
+      ...base,
+      body_style: bodyStyle,
+      length: Number(length.toFixed(2)),
+      width: Number(width.toFixed(2)),
+      height: Number(height.toFixed(2)),
+      front_overhang: Number(frontOh.toFixed(2)),
+      rear_overhang: Number(rearOh.toFixed(2)),
+      ground_clearance: Number(clearance.toFixed(2)),
+      nose_height: Number(noseH.toFixed(2)),
+      hood_height: Number(hoodH.toFixed(2)),
+      beltline_height: Number(beltH.toFixed(2)),
+      rear_deck_height: Number(deckH.toFixed(2)),
+      cabin_start: Number(cabStart.toFixed(2)),
+      cabin_end: Number(cabEnd.toFixed(2)),
+      cabin_width_ratio: Number(base.cabin_width_ratio || 0.78),
+      wheel_radius: Number(wheelR.toFixed(2)),
+      wheel_width: Number(base.wheel_width || 0.27),
+      headlight_style: dom.designHeadlights?.value || base.headlight_style || 'sleek_led',
+      taillight_style: dom.designTaillights?.value || base.taillight_style || 'bar_futuristic',
+      grille_style: dom.designGrille?.value || base.grille_style || 'splitter_wide',
+      spoke_style: dom.designSpokeStyle?.value || base.spoke_style || 'twin_5',
+      spoiler_type: dom.designSpoiler?.value || 'none',
+      intake_style: dom.designIntake?.value || 'none',
+      exhaust_style: dom.designExhaust?.value || 'quad_round',
+      roof_type: base.roof_type || 'coupe',
+      door_type: dom.newCarDoorType?.value || 'standard',
+      has_stripes: Boolean(dom.designHasStripes?.checked),
+      stripe_color: dom.designStripeColor?.value || '#ffffff',
+      has_spare_tire: Boolean(dom.designHasSpareTire?.checked),
+      has_popups: Boolean(dom.designHasPopups?.checked),
+      has_rollcage: Boolean(dom.designHasRollcage?.checked),
+    };
+
+    return {
+      brand: rawBrand,
+      model: rawModel,
+      year: yearVal,
+      category: dom.newCarCategory?.value || 'Superdesportivo',
+      engine: dom.newCarEngine?.value.trim() || 'Motor Personalizado',
+      horsepower: hpVal,
+      torque_nm: Math.round(hpVal * 1.1),
+      top_speed_kmh: speedVal,
+      zero_to_100: accelVal,
+      weight_kg: weightVal,
+      price_eur: 85000,
+      drivetrain: dom.newCarDrivetrain?.value || 'AWD',
+      transmission: '7-vel. Dupla Embraiagem',
+      country: 'Personalizado',
+      default_color: defaultColor,
+      paint_finish: paintFinish,
+      caliper_color: caliperColor,
+      interior_color: '#1e2026',
+      description: dom.newCarDesc?.value.trim() || '',
+      body_style: bodyStyle,
+      geometry,
+    };
+  }
+
+  function previewDesignerLive() {
+    syncDesignerLabels();
+    if (!scene || dom.createCarModal?.hidden) return;
+    const payload = buildDesignerPayload();
+    const previewCar = {
+      ...payload,
+      id: designerState.editingId || '__preview__',
+      brand: payload.brand || 'Protótipo',
+      model: payload.model || 'Em Criação',
+      description: payload.description || 'Pré-visualização 3D em tempo real no Estúdio Auto3D.',
+      palette: [{ name: 'Cor Ativa', hex: payload.default_color, finish: payload.paint_finish }],
+    };
+    state.paintOverride = { color: previewCar.default_color, finish: previewCar.paint_finish };
+    renderHeroAndSpecs(previewCar);
+
+    if (dom.newCarGlbInput?.files?.length) {
+      if (state.activeCarObj?.userData?.isRealModel) {
+        for (const mat of state.activeCarObj.userData.bodyMaterials || []) {
+          applyPaintFinish(mat, previewCar.default_color, previewCar.paint_finish);
+        }
+      }
+      return;
+    }
+
+    RealCarModels.token++;
+    const obj = buildSafeCarMesh(previewCar);
+    if (obj) mountCarObject(obj);
+  }
+
+  async function previewDesignerGlbFile(file) {
+    if (!file || !scene) return;
+    setActionStatus(dom.createCarStatus, 'A carregar pré-visualização 3D do ficheiro .glb...');
+    revokeDesignerPreviewGlb();
+    previewGlbUrl = URL.createObjectURL(file);
+    const payload = buildDesignerPayload();
+    const previewCar = {
+      ...payload,
+      id: designerState.editingId || '__preview_glb__',
+      brand: payload.brand || 'Protótipo',
+      model: payload.model || file.name.replace(/\.glb$/i, ''),
+    };
+    state.paintOverride = { color: previewCar.default_color, finish: previewCar.paint_finish };
+    const token = ++RealCarModels.token;
+    try {
+      const root = await buildRealCarModel(previewCar, { url: previewGlbUrl });
+      if (token !== RealCarModels.token || dom.createCarModal?.hidden) {
+        disposeObject3D(root);
+        return;
+      }
+      mountCarObject(root);
+      renderHeroAndSpecs(previewCar);
+      setActionStatus(dom.createCarStatus, `Modelo .glb carregado: ${file.name}`);
+    } catch (err) {
+      setActionStatus(
+        dom.createCarStatus,
+        `Não foi possível ler este .glb (${err?.message || 'verifica se usa compressão Draco'}). A manter modelo procedural.`,
+        true
+      );
+      if (dom.newCarGlbInput) dom.newCarGlbInput.value = '';
+      revokeDesignerPreviewGlb();
+      previewDesignerLive();
+    }
+  }
+
+  function openDesignerStudio(editCar = null) {
+    if (!dom.createCarModal || !dom.createCarForm) return;
+    setActionStatus(dom.createCarStatus, '');
+    if (dom.newCarGlbInput) dom.newCarGlbInput.value = '';
+    if (editCar) {
+      designerState.editingId = editCar.id;
+      if (dom.designerModalTitle) dom.designerModalTitle.textContent = `Editar Design — ${editCar.brand} ${editCar.model}`;
+      if (dom.submitCreateCarBtn) dom.submitCreateCarBtn.textContent = 'Guardar Alterações';
+      if (dom.newCarBrand) dom.newCarBrand.value = editCar.brand || '';
+      if (dom.newCarModel) dom.newCarModel.value = editCar.model || '';
+      if (dom.newCarYear) dom.newCarYear.value = String(editCar.year || 2025);
+      if (dom.newCarCategory) dom.newCarCategory.value = editCar.category || 'Superdesportivo';
+      if (dom.newCarEngine) dom.newCarEngine.value = editCar.engine || 'Motor Personalizado';
+      if (dom.newCarHp) dom.newCarHp.value = String(editCar.horsepower || 420);
+      if (dom.newCarSpeed) dom.newCarSpeed.value = String(editCar.top_speed_kmh || 260);
+      if (dom.newCarAccel) dom.newCarAccel.value = String(editCar.zero_to_100 || 4.8);
+      if (dom.newCarWeight) dom.newCarWeight.value = String(editCar.weight_kg || 1650);
+      if (dom.newCarDrivetrain) dom.newCarDrivetrain.value = editCar.drivetrain || 'AWD';
+      if (dom.newCarColor) dom.newCarColor.value = editCar.default_color || '#0e579b';
+      if (dom.newCarFinish) dom.newCarFinish.value = editCar.paint_finish || 'metallic';
+      if (dom.designCaliperColor) dom.designCaliperColor.value = editCar.caliper_color || '#ef4444';
+      if (dom.newCarDesc) dom.newCarDesc.value = editCar.description || '';
+      const bStyle = editCar.geometry?.body_style || 'wedge_supercar';
+      if (dom.newCarBodyStyle) dom.newCarBodyStyle.value = bStyle;
+      applyDesignTemplateToForm(bStyle, editCar.geometry);
+    } else {
+      designerState.editingId = null;
+      if (dom.designerModalTitle) dom.designerModalTitle.textContent = 'Estúdio de Criação 3D';
+      if (dom.submitCreateCarBtn) dom.submitCreateCarBtn.textContent = 'Guardar na Base de Dados';
+      dom.createCarForm.reset();
+      const defaultStyle = dom.newCarBodyStyle?.value || 'wedge_supercar';
+      applyDesignTemplateToForm(defaultStyle);
+    }
+    dom.createCarModal.hidden = false;
+    previewDesignerLive();
+  }
+
+  if (dom.openCreateCarBtn && dom.createCarModal) {
+    dom.openCreateCarBtn.addEventListener('click', () => openDesignerStudio(null));
+  }
+
+  if (dom.editDesignBtn) {
+    dom.editDesignBtn.addEventListener('click', () => {
+      if (state.activeCar) openDesignerStudio(state.activeCar);
+    });
+  }
+
+  if (dom.newCarBodyStyle) {
+    dom.newCarBodyStyle.addEventListener('change', (e) => {
+      applyDesignTemplateToForm(e.target.value);
+      previewDesignerLive();
+    });
+  }
+
+  if (dom.newCarGlbInput) {
+    dom.newCarGlbInput.addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (file) {
+        previewDesignerGlbFile(file);
+      } else {
+        revokeDesignerPreviewGlb();
+        previewDesignerLive();
+      }
+    });
+  }
+
+  if (dom.createCarForm) {
+    dom.createCarForm.addEventListener('input', (e) => {
+      if (e.target === dom.newCarBodyStyle || e.target === dom.newCarGlbInput) return;
+      previewDesignerLive();
+    });
+    dom.createCarForm.addEventListener('change', (e) => {
+      if (e.target === dom.newCarBodyStyle || e.target === dom.newCarGlbInput) return;
+      previewDesignerLive();
+    });
+  }
+
+  async function attachGlbToCar(carId, file) {
+    if (!file) return null;
+    if (!file.name.toLowerCase().endsWith('.glb')) {
+      throw new Error('Seleciona um ficheiro .glb válido.');
+    }
+    window.__CAR_MODELS__ = window.__CAR_MODELS__ || {};
+    if (state.apiConnected) {
+      const res = await fetch(`/api/models/${encodeURIComponent(carId)}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'model/gltf-binary' },
+        body: file,
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data.error || 'Erro ao guardar ficheiro .glb no servidor.');
+      }
+      window.__CAR_MODELS__[carId] = { ...(data.model || { url: `models/${carId}.glb` }), _v: Date.now() };
+      return window.__CAR_MODELS__[carId];
+    }
+    const blobUrl = URL.createObjectURL(file);
+    window.__CAR_MODELS__[carId] = { url: blobUrl, _v: Date.now() };
+    return window.__CAR_MODELS__[carId];
+  }
+
+  if (dom.createCarForm) {
+    dom.createCarForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      setActionStatus(dom.createCarStatus, '');
+      const glbFile = dom.newCarGlbInput?.files?.[0] || null;
+      const payload = buildDesignerPayload();
+      const isEdit = Boolean(designerState.editingId);
+
+      if (dom.submitCreateCarBtn) dom.submitCreateCarBtn.disabled = true;
+      try {
+        let savedCar;
+        if (state.apiConnected) {
+          const url = isEdit ? `/api/cars/${encodeURIComponent(designerState.editingId)}` : '/api/cars';
+          const res = await fetch(url, {
+            method: isEdit ? 'PUT' : 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) {
+            throw new Error(data.error || 'Erro ao guardar veículo na base de dados.');
+          }
+          savedCar = data;
+          if (glbFile) {
+            await attachGlbToCar(savedCar.id, glbFile);
+          }
+          state.filters = { q: '', category: 'Todos', brand: 'Todas', drivetrain: 'Todas', sort: state.filters.sort };
+          if (dom.searchInput) dom.searchInput.value = '';
+          if (dom.brandFilter) dom.brandFilter.value = 'Todas';
+          if (dom.drivetrainFilter) dom.drivetrainFilter.value = 'Todas';
+          closeDesignerModal(false);
+          await loadDatabase(savedCar.id);
+        } else {
+          const localCustom = readLocalCustomCars();
+          const brandName = payload.brand || 'Protótipo';
+          const baseModelName = payload.model || 'Veículo Sem Nome';
+          let uniqueId = designerState.editingId;
+          let seq = 2;
+          if (!uniqueId) {
+            const slugBase = `${brandName}-${baseModelName}-${payload.year}`.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'custom-car';
+            uniqueId = slugBase;
+            const usedIds = new Set([...state.allCars, ...localCustom].map((c) => c.id));
+            while (usedIds.has(uniqueId)) {
+              uniqueId = `${slugBase}-${seq++}`;
+            }
+          }
+          savedCar = {
+            ...payload,
+            id: uniqueId,
+            brand: brandName,
+            model: !payload.model && seq > 2 ? `${baseModelName} #${seq - 1}` : baseModelName,
+            description: payload.description || `Projeto personalizado ${brandName} ${baseModelName} (${payload.year}).`,
+            palette: [
+              { name: 'Cor Principal', hex: payload.default_color, finish: payload.paint_finish },
+              { name: 'Preto Carbono', hex: '#181a20', finish: 'metallic' },
+              { name: 'Branco Pérola', hex: '#f1f4f8', finish: 'pearl' },
+            ],
+            is_custom: 1,
+          };
+          const filteredLocal = localCustom.filter((c) => c.id !== uniqueId);
+          filteredLocal.push(savedCar);
+          writeLocalCustomCars(filteredLocal);
+          if (glbFile) {
+            await attachGlbToCar(savedCar.id, glbFile);
+          }
+          state.filters = { q: '', category: 'Todos', brand: 'Todas', drivetrain: 'Todas', sort: state.filters.sort };
+          closeDesignerModal(false);
+          await loadDatabase(savedCar.id);
+        }
+
+        if (!state.apiConnected) {
+          setActionStatus(dom.carActionStatus, 'Guardado localmente (executa python3.14 app.py para gravar na BD SQLite).');
+        } else {
+          setActionStatus(dom.carActionStatus, isEdit ? 'Alterações guardadas na base de dados!' : 'Veículo guardado na base de dados SQLite!');
+        }
+      } catch (err) {
+        setActionStatus(dom.createCarStatus, err?.message || 'Erro ao guardar veículo.', true);
+      } finally {
+        if (dom.submitCreateCarBtn) dom.submitCreateCarBtn.disabled = false;
+      }
+    });
+  }
+
+  if (dom.attachGlbInput) {
+    dom.attachGlbInput.addEventListener('change', async (e) => {
+      const file = e.target.files?.[0];
+      const car = state.activeCar;
+      if (!file || !car) return;
+      setActionStatus(dom.carActionStatus, 'A carregar modelo .glb...');
+      try {
+        await attachGlbToCar(car.id, file);
+        loadRealModelIfAvailable(car);
+        setActionStatus(
+          dom.carActionStatus,
+          state.apiConnected
+            ? `Modelo guardado em models/${car.id}.glb!`
+            : 'Pré-visualização .glb ativa (inicia python3.14 app.py para guardar em disco).'
+        );
+      } catch (err) {
+        setActionStatus(dom.carActionStatus, err?.message || 'Falha ao anexar ficheiro .glb.', true);
+      } finally {
+        e.target.value = '';
+      }
+    });
+  }
+
+  if (dom.rotateRealModelBtn) {
+    dom.rotateRealModelBtn.addEventListener('click', async () => {
+      const car = state.activeCar;
+      if (!car) return;
+      window.__CAR_MODELS__ = window.__CAR_MODELS__ || {};
+      const cfg = window.__CAR_MODELS__[car.id];
+      if (!cfg) return;
+      const nextRot = ((Number(cfg.rotationY) || 0) + 90) % 360;
+      cfg.rotationY = nextRot;
+      cfg._v = Date.now();
+      if (state.apiConnected) {
+        try {
+          await fetch(`/api/models/${encodeURIComponent(car.id)}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ rotationY: nextRot }),
+          });
+        } catch (_) {}
+      }
+      loadRealModelIfAvailable(car);
+      setActionStatus(dom.carActionStatus, `Orientação .GLB atualizada: ${nextRot}°`);
+    });
+  }
+
+  if (dom.deleteCustomCarBtn) {
+    dom.deleteCustomCarBtn.addEventListener('click', async () => {
+      const car = state.activeCar;
+      if (!car || !car.is_custom) return;
+      try {
+        if (state.apiConnected) {
+          const res = await fetch(`/api/cars/${encodeURIComponent(car.id)}`, { method: 'DELETE' });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) {
+            throw new Error(data.error || 'Não foi possível eliminar o veículo.');
+          }
+        } else {
+          const next = readLocalCustomCars().filter((c) => c.id !== car.id);
+          writeLocalCustomCars(next);
+        }
+        if (window.__CAR_MODELS__?.[car.id]) {
+          delete window.__CAR_MODELS__[car.id];
+        }
+        await loadDatabase();
+      } catch (err) {
+        setActionStatus(dom.carActionStatus, err?.message || 'Erro ao eliminar veículo.', true);
+      }
+    });
+  }
 
   // 3D Raycast clicking on internal components in Autopsy mode
   const raycaster = new THREE.Raycaster();

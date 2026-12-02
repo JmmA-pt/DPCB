@@ -880,6 +880,239 @@ body.light-studio .badge.accent {
   cursor: pointer;
 }
 
+/* Live 3D Vehicle Designer Drawer & Spec DB Actions */
+.modal-backdrop.designer-backdrop {
+  background: transparent;
+  backdrop-filter: none;
+  display: flex;
+  justify-content: flex-start;
+  align-items: stretch;
+  padding: 64px 12px 14px;
+  pointer-events: none;
+}
+
+.modal-backdrop.designer-backdrop[hidden] {
+  display: none;
+}
+
+.modal-card.designer-card {
+  width: min(440px, 100%);
+  max-width: 440px;
+  max-height: 100%;
+  background: rgba(12, 16, 26, 0.94);
+  backdrop-filter: blur(14px);
+  border: 1px solid rgba(56, 189, 248, 0.28);
+  padding: 16px;
+  pointer-events: auto;
+}
+
+.designer-section {
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  padding: 11px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.designer-section h3 {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  color: var(--accent);
+}
+
+.range-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px 12px;
+}
+
+.range-field {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+
+.range-field.full-span {
+  grid-column: 1 / -1;
+}
+
+.range-field span {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.range-field strong {
+  color: var(--text-primary);
+  font-weight: 700;
+}
+
+.range-field input[type="range"] {
+  width: 100%;
+  accent-color: #38bdf8;
+  cursor: pointer;
+}
+
+.check-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.check-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--border-subtle);
+  background: rgba(9, 12, 18, 0.72);
+  font-size: 11.5px;
+  color: var(--text-primary);
+  cursor: pointer;
+}
+
+.empty-catalog-card {
+  margin: 14px 6px;
+  padding: 18px 14px;
+  border-radius: 12px;
+  border: 1px dashed rgba(56, 189, 248, 0.35);
+  background: rgba(14, 165, 233, 0.06);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.empty-catalog-card h3 {
+  font-size: 14px;
+  color: var(--text-primary);
+}
+
+.empty-catalog-card p {
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--text-secondary);
+}
+
+.create-car-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px 12px;
+}
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 11.5px;
+  color: var(--text-secondary);
+}
+
+.form-field.full-span {
+  grid-column: 1 / -1;
+}
+
+.form-field input[type="file"] {
+  background: rgba(9, 12, 18, 0.85);
+  border: 1px dashed rgba(56, 189, 248, 0.35);
+  border-radius: 8px;
+  padding: 8px 10px;
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.form-field input[type="color"] {
+  width: 100%;
+  height: 34px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  background: rgba(9, 12, 18, 0.85);
+  padding: 2px;
+  cursor: pointer;
+}
+
+.field-hint {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  padding-top: 6px;
+}
+
+.spec-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.spec-actions h3 {
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  color: var(--text-secondary);
+}
+
+.spec-actions-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.file-action-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.action-btn.danger {
+  border-color: rgba(239, 68, 68, 0.42);
+  color: #fca5a5;
+  background: rgba(127, 29, 29, 0.28);
+}
+
+.action-btn.danger:hover {
+  border-color: #ef4444;
+  background: rgba(185, 28, 28, 0.48);
+  color: #fff;
+}
+
+.action-status {
+  font-size: 11.5px;
+  line-height: 1.4;
+  color: #7dd3fc;
+}
+
+.action-status.error {
+  color: #fca5a5;
+}
+
+@media (max-width: 640px) {
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 /* Custom Scrollbars */
 ::-webkit-scrollbar {
   width: 6px;

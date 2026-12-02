@@ -16,7 +16,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from app import MODELS_DIR, ShowroomHandler, ensure_database, get_cars_catalog, guardar_index_html
+from app import MODELS_DIR, STYLE_TEMPLATES, ShowroomHandler, ensure_database, guardar_index_html
 
 
 def test_standalone_html_build() -> None:
@@ -39,6 +39,9 @@ def test_standalone_html_build() -> None:
 
     assert "openAddModalBtn" not in html and "openCompareBtn" not in html
     assert "autopsyOpacitySlider" not in html and "toggleEngineRunBtn" not in html
+    assert not re.search(r"(?m)^\s*function\s*\(", html), (
+        "Malformed anonymous top-level function statement found in generated index.html"
+    )
 
     # Verify bundled offline Three.js + realism shaders + garage studio + models + autopsy
     for token in [
@@ -47,8 +50,21 @@ def test_standalone_html_build() -> None:
         "const RoomEnvironment = (function (THREE)",
         "const BufferGeometryUtils = (function (THREE)",
         "const GLTFLoader = (function (THREE)",
+        "openCreateCarBtn",
+        "createCarModal",
+        "createCarForm",
+        "editDesignBtn",
+        "attachGlbInput",
+        "deleteCustomCarBtn",
+        "designLength",
+        "van_cargo",
+        "van_passenger",
+        "wagon_estate",
+        "roof_rack",
+        "clearActiveCarView",
         "window.__EMBEDDED_CARS__",
         "window.__CAR_MODELS__",
+        "window.__STYLE_TEMPLATES__",
         "window.DkmRealism",
         "window.__studioBg",
         "window.__perfMode",
@@ -74,27 +90,25 @@ def test_database_geometry() -> None:
     rows = conn.execute("SELECT * FROM cars").fetchall()
     conn.close()
 
-    assert len(rows) == 58, f"Expected 58 cars, found {len(rows)}"
+    assert len(rows) == 0, f"Expected empty initial DB (0 vehicles), found {len(rows)}"
 
-    for r in rows:
-        g = json.loads(r["geometry_json"])
-        palette = json.loads(r["palette_json"])
-        assert len(palette) >= 1, f"Empty palette for {r['id']}"
+    # Verify all 17 procedural body templates (cars, vans, wagons, pickups, SUVs)
+    for style_name, g in STYLE_TEMPLATES.items():
         length, width, height = g["length"], g["width"], g["height"]
         wheelbase = length - g["front_overhang"] - g["rear_overhang"]
-        assert wheelbase > 1.8, f"Wheelbase too small on {r['id']}: {wheelbase}"
-        assert g["cabin_start"] > g["cabin_end"], f"Invalid cabin bounds on {r['id']}"
-        assert g["wheel_radius"] * 2 < height * 0.85, f"Wheel too tall on {r['id']}"
+        assert wheelbase > 1.8, f"Wheelbase too small on {style_name}: {wheelbase}"
+        assert g["cabin_start"] > g["cabin_end"], f"Invalid cabin bounds on {style_name}"
+        assert g["wheel_radius"] * 2 < height * 0.85, f"Wheel too tall on {style_name}"
         assert g["nose_height"] <= g["hood_height"] <= g["beltline_height"] < height, (
-            f"Vertical profile error on {r['id']}"
+            f"Vertical profile error on {style_name}"
         )
 
     html = (ROOT / "index.html").read_text(encoding="utf-8")
     m = re.search(r"window\.__EMBEDDED_CARS__ = (\[[\s\S]*?\]);", html)
     assert m, "Embedded cars JSON array missing from index.html"
     embedded = json.loads(m.group(1).replace("<\\/", "</"))
-    assert len(embedded) == 58, f"Expected 58 embedded cars, found {len(embedded)}"
-    print("[PASS] All 58 cars passed SQLite + embedded HTML schema and 3D proportion checks.")
+    assert len(embedded) == 0, f"Expected 0 embedded vehicles initially, found {len(embedded)}"
+    print(f"[PASS] Empty initial SQLite/HTML DB + {len(STYLE_TEMPLATES)} design templates verified cleanly.")
 
 
 def test_api_and_static() -> None:
@@ -117,47 +131,146 @@ def test_api_and_static() -> None:
 
         with urllib.request.urlopen(base + "/api/health") as resp:
             health = json.loads(resp.read().decode())
-            assert health == {"status": "ok", "count": 58}, health
+            assert health == {"status": "ok", "count": 0}, health
 
         with urllib.request.urlopen(base + "/api/filters") as resp:
             filters = json.loads(resp.read().decode())
-            assert len(filters["categories"]) == 8
-            assert filters["stats"]["total"] == 58
+            assert filters["categories"] == []
+            assert filters["stats"]["total"] == 0
+            assert filters["stats"]["max_hp"] >= 1000
 
-        with urllib.request.urlopen(base + "/api/cars?category=Cl%C3%A1ssico") as resp:
-            classics = json.loads(resp.read().decode())
-            assert classics["count"] == 7
-
-        create_req = urllib.request.Request(
+        # Create & edit a custom Van ("Carrinha Furgão") with custom dimensions & parts
+        create_van_req = urllib.request.Request(
             base + "/api/cars",
             data=json.dumps(
                 {
-                    "brand": "Ferrari",
-                    "model": "296 GTB Test",
-                    "year": 2024,
-                    "category": "Superdesportivo",
-                    "engine": "3.0L V6 Twin-Turbo Híbrido",
-                    "horsepower": 830,
-                    "body_style": "wedge_supercar",
-                    "door_type": "standard",
+                    "brand": "Auto3D",
+                    "model": "Transit Custom Furgão",
+                    "year": 2025,
+                    "category": "Carrinha / Van",
+                    "engine": "2.0 TDI",
+                    "horsepower": 210,
+                    "body_style": "van_cargo",
+                    "geometry": {
+                        "body_style": "van_cargo",
+                        "length": 5.55,
+                        "width": 2.08,
+                        "height": 2.38,
+                        "spoiler_type": "roof_rack",
+                        "headlight_style": "quad_rect",
+                    },
                 }
             ).encode(),
             headers={"Content-Type": "application/json"},
             method="POST",
         )
-        with urllib.request.urlopen(create_req) as resp:
-            assert resp.status == 201
-            created = json.loads(resp.read().decode())
-            cid = created["id"]
+        van_id = None
+        try:
+            with urllib.request.urlopen(create_van_req) as resp:
+                assert resp.status == 201
+                created = json.loads(resp.read().decode())
+                van_id = created["id"]
+                assert created["geometry"]["body_style"] == "van_cargo"
+                assert created["geometry"]["height"] == 2.38
+                assert created["geometry"]["spoiler_type"] == "roof_rack"
 
-        with urllib.request.urlopen(base + f"/api/cars/{cid}") as resp:
-            assert resp.status == 200
+            with urllib.request.urlopen(base + f"/api/cars/{van_id}") as resp:
+                assert resp.status == 200
 
-        del_req = urllib.request.Request(base + f"/api/cars/{cid}", method="DELETE")
-        with urllib.request.urlopen(del_req) as resp:
-            assert resp.status == 200
+            update_req = urllib.request.Request(
+                base + f"/api/cars/{van_id}",
+                data=json.dumps(
+                    {
+                        "brand": "Auto3D",
+                        "model": "Transit Camper Pro",
+                        "year": 2025,
+                        "category": "Carrinha / Van",
+                        "engine": "2.0 TDI",
+                        "horsepower": 240,
+                        "body_style": "van_passenger",
+                        "geometry": {
+                            "body_style": "van_passenger",
+                            "length": 5.40,
+                            "height": 2.15,
+                            "has_spare_tire": True,
+                        },
+                    }
+                ).encode(),
+                headers={"Content-Type": "application/json"},
+                method="PUT",
+            )
+            with urllib.request.urlopen(update_req) as resp:
+                assert resp.status == 200
+                updated = json.loads(resp.read().decode())
+                assert updated["model"] == "Transit Camper Pro"
+                assert updated["geometry"]["body_style"] == "van_passenger"
+                assert updated["geometry"]["has_spare_tire"] is True
+        finally:
+            if van_id:
+                urllib.request.urlopen(urllib.request.Request(base + f"/api/cars/{van_id}", method="DELETE")).close()
 
-        print("[PASS] HTTP static routes (/ , /index.html, /404.html) + REST API CRUD verified cleanly.")
+        # Test creating an unnamed ("sem nome") custom car + uploading a GLB + rotating + deleting cleanly
+        unnamed_req = urllib.request.Request(
+            base + "/api/cars",
+            data=json.dumps({"brand": "", "model": "", "horsepower": 720, "body_style": "hypercar_aero"}).encode(),
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        unnamed_id = None
+        try:
+            with urllib.request.urlopen(unnamed_req) as resp:
+                assert resp.status == 201
+                unnamed_car = json.loads(resp.read().decode())
+                unnamed_id = unnamed_car["id"]
+                assert unnamed_car["brand"] == "Protótipo", unnamed_car
+                assert unnamed_car["model"] == "Veículo Sem Nome", unnamed_car
+                assert unnamed_car["is_custom"] == 1
+
+            json_bytes = b'{"asset":{"version":"2.0"},"scenes":[{"nodes":[]}],"scene":0}'
+            json_padded = json_bytes + b" " * ((-len(json_bytes)) % 4)
+            glb_bytes = (
+                struct.pack("<4sII", b"glTF", 2, 12 + 8 + len(json_padded))
+                + struct.pack("<II", len(json_padded), 0x4E4F534A)
+                + json_padded
+            )
+            upload_req = urllib.request.Request(
+                base + f"/api/models/{unnamed_id}",
+                data=glb_bytes,
+                headers={"Content-Type": "model/gltf-binary"},
+                method="POST",
+            )
+            with urllib.request.urlopen(upload_req) as resp:
+                assert resp.status == 201
+                up_data = json.loads(resp.read().decode())
+                assert up_data["model"]["url"] == f"models/{unnamed_id}.glb"
+
+            rot_req = urllib.request.Request(
+                base + f"/api/models/{unnamed_id}",
+                data=json.dumps({"rotationY": 180}).encode(),
+                headers={"Content-Type": "application/json"},
+                method="POST",
+            )
+            with urllib.request.urlopen(rot_req) as resp:
+                assert resp.status == 200
+                rot_data = json.loads(resp.read().decode())
+                assert rot_data["model"]["rotationY"] == 180
+
+            with urllib.request.urlopen(base + "/api/models") as resp:
+                assert resp.status == 200
+                models_map = json.loads(resp.read().decode())["models"]
+                assert unnamed_id in models_map and models_map[unnamed_id]["rotationY"] == 180
+        finally:
+            if unnamed_id:
+                try:
+                    urllib.request.urlopen(
+                        urllib.request.Request(base + f"/api/cars/{unnamed_id}", method="DELETE")
+                    ).close()
+                except Exception:
+                    pass
+                assert not (MODELS_DIR / f"{unnamed_id}.glb").exists()
+                assert not (MODELS_DIR / f"{unnamed_id}.json").exists()
+
+        print("[PASS] HTTP static routes (/ , /index.html, /404.html) + REST API CRUD + custom GLB verified cleanly.")
     finally:
         srv.shutdown()
         srv.server_close()
@@ -165,20 +278,12 @@ def test_api_and_static() -> None:
 
 def test_real_models_discovery_and_serving() -> None:
     MODELS_DIR.mkdir(parents=True, exist_ok=True)
-    cars = get_cars_catalog()
-    target_id = next(
-        (
-            c["id"]
-            for c in cars
-            if not (MODELS_DIR / f"{c['id']}.glb").exists()
-            and not (MODELS_DIR / f"{c['id']}.gltf").exists()
-            and not (MODELS_DIR / c["id"]).exists()
-        ),
-        None,
-    )
-    assert target_id is not None, "Could not find an unused car id for temporary GLB test"
+    srv = ThreadingHTTPServer(("127.0.0.1", 0), ShowroomHandler)
+    port = srv.server_address[1]
+    thread = threading.Thread(target=srv.serve_forever, daemon=True)
+    thread.start()
+    base = f"http://127.0.0.1:{port}"
 
-    test_glb = MODELS_DIR / f"{target_id}.glb"
     json_bytes = b'{"asset":{"version":"2.0"},"scenes":[{"nodes":[]}],"scene":0}'
     pad_len = (-len(json_bytes)) % 4
     json_padded = json_bytes + (b" " * pad_len)
@@ -189,8 +294,20 @@ def test_real_models_discovery_and_serving() -> None:
         + json_padded
     )
 
-    srv: ThreadingHTTPServer | None = None
+    target_id = None
+    test_glb = None
     try:
+        create_req = urllib.request.Request(
+            base + "/api/cars",
+            data=json.dumps({"brand": "Test", "model": "GLB Discovery", "year": 2025}).encode(),
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with urllib.request.urlopen(create_req) as resp:
+            assert resp.status == 201
+            target_id = json.loads(resp.read().decode())["id"]
+
+        test_glb = MODELS_DIR / f"{target_id}.glb"
         test_glb.write_bytes(glb_payload)
         index_path = guardar_index_html()
         html = index_path.read_text(encoding="utf-8")
@@ -201,12 +318,6 @@ def test_real_models_discovery_and_serving() -> None:
         assert target_id in car_models, f"{target_id} missing from __CAR_MODELS__"
         expected_url = f"models/{target_id}.glb"
         assert car_models[target_id]["url"] == expected_url, car_models[target_id]
-
-        srv = ThreadingHTTPServer(("127.0.0.1", 0), ShowroomHandler)
-        port = srv.server_address[1]
-        thread = threading.Thread(target=srv.serve_forever, daemon=True)
-        thread.start()
-        base = f"http://127.0.0.1:{port}"
 
         with urllib.request.urlopen(f"{base}/{expected_url}") as resp:
             assert resp.status == 200
@@ -224,10 +335,16 @@ def test_real_models_discovery_and_serving() -> None:
 
         print(f"[PASS] Real glTF/GLB discovery & static serving verified cleanly ({expected_url}).")
     finally:
-        if srv is not None:
-            srv.shutdown()
-            srv.server_close()
-        if test_glb.exists():
+        if target_id:
+            try:
+                urllib.request.urlopen(
+                    urllib.request.Request(base + f"/api/cars/{target_id}", method="DELETE")
+                ).close()
+            except Exception:
+                pass
+        srv.shutdown()
+        srv.server_close()
+        if test_glb is not None and test_glb.exists():
             test_glb.unlink()
         guardar_index_html()
 

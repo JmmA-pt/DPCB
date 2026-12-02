@@ -883,6 +883,239 @@ body.light-studio .badge.accent {
   cursor: pointer;
 }
 
+/* Live 3D Vehicle Designer Drawer & Spec DB Actions */
+.modal-backdrop.designer-backdrop {
+  background: transparent;
+  backdrop-filter: none;
+  display: flex;
+  justify-content: flex-start;
+  align-items: stretch;
+  padding: 64px 12px 14px;
+  pointer-events: none;
+}
+
+.modal-backdrop.designer-backdrop[hidden] {
+  display: none;
+}
+
+.modal-card.designer-card {
+  width: min(440px, 100%);
+  max-width: 440px;
+  max-height: 100%;
+  background: rgba(12, 16, 26, 0.94);
+  backdrop-filter: blur(14px);
+  border: 1px solid rgba(56, 189, 248, 0.28);
+  padding: 16px;
+  pointer-events: auto;
+}
+
+.designer-section {
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  padding: 11px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.designer-section h3 {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  color: var(--accent);
+}
+
+.range-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px 12px;
+}
+
+.range-field {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+
+.range-field.full-span {
+  grid-column: 1 / -1;
+}
+
+.range-field span {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.range-field strong {
+  color: var(--text-primary);
+  font-weight: 700;
+}
+
+.range-field input[type="range"] {
+  width: 100%;
+  accent-color: #38bdf8;
+  cursor: pointer;
+}
+
+.check-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.check-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--border-subtle);
+  background: rgba(9, 12, 18, 0.72);
+  font-size: 11.5px;
+  color: var(--text-primary);
+  cursor: pointer;
+}
+
+.empty-catalog-card {
+  margin: 14px 6px;
+  padding: 18px 14px;
+  border-radius: 12px;
+  border: 1px dashed rgba(56, 189, 248, 0.35);
+  background: rgba(14, 165, 233, 0.06);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.empty-catalog-card h3 {
+  font-size: 14px;
+  color: var(--text-primary);
+}
+
+.empty-catalog-card p {
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--text-secondary);
+}
+
+.create-car-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px 12px;
+}
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 11.5px;
+  color: var(--text-secondary);
+}
+
+.form-field.full-span {
+  grid-column: 1 / -1;
+}
+
+.form-field input[type="file"] {
+  background: rgba(9, 12, 18, 0.85);
+  border: 1px dashed rgba(56, 189, 248, 0.35);
+  border-radius: 8px;
+  padding: 8px 10px;
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.form-field input[type="color"] {
+  width: 100%;
+  height: 34px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  background: rgba(9, 12, 18, 0.85);
+  padding: 2px;
+  cursor: pointer;
+}
+
+.field-hint {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  padding-top: 6px;
+}
+
+.spec-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.spec-actions h3 {
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  color: var(--text-secondary);
+}
+
+.spec-actions-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.file-action-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.action-btn.danger {
+  border-color: rgba(239, 68, 68, 0.42);
+  color: #fca5a5;
+  background: rgba(127, 29, 29, 0.28);
+}
+
+.action-btn.danger:hover {
+  border-color: #ef4444;
+  background: rgba(185, 28, 28, 0.48);
+  color: #fff;
+}
+
+.action-status {
+  font-size: 11.5px;
+  line-height: 1.4;
+  color: #7dd3fc;
+}
+
+.action-status.error {
+  color: #fca5a5;
+}
+
+@media (max-width: 640px) {
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 /* Custom Scrollbars */
 ::-webkit-scrollbar {
   width: 6px;
@@ -1228,6 +1461,7 @@ body.perf-mode-active .hero-overlay {
       </div>
 
       <div class="topbar-actions">
+        <button id="openCreateCarBtn" class="action-btn primary" title="Criar novo veículo e guardar na base de dados">+ Criar Veículo</button>
         <button id="prevCarBtn" class="nav-pill" title="Carro anterior (←)">‹ Anterior</button>
         <button id="nextCarBtn" class="nav-pill" title="Próximo carro (→)">Próximo ›</button>
         <button id="toggleSpecsBtn" class="icon-btn" title="Alternar Ficha Técnica">ℹ</button>
@@ -1475,7 +1709,339 @@ body.perf-mode-active .hero-overlay {
           <div class="detail-row"><span>Altura</span><strong id="specHeight">—</strong></div>
           <div class="detail-row"><span>Portas / Carroçaria</span><strong id="specBodyType">—</strong></div>
         </div>
+
+        <div id="specActionsBox" class="spec-actions" hidden>
+          <h3>Base de Dados &amp; Modelo 3D</h3>
+          <div class="spec-actions-row">
+            <button id="editDesignBtn" class="action-btn" title="Reabrir este veículo no Estúdio de Design 3D">✏ Editar Design</button>
+            <label class="action-btn file-action-btn" for="attachGlbInput" title="Carregar qualquer ficheiro .glb para este veículo">⬆ Carregar .GLB Real</label>
+            <input id="attachGlbInput" type="file" accept=".glb" hidden />
+            <button id="rotateRealModelBtn" class="action-btn" hidden title="Rodar modelo .GLB 90°">↻ Rodar 90°</button>
+            <button id="deleteCustomCarBtn" class="action-btn danger" hidden title="Remover veículo da base de dados">🗑 Eliminar Veículo</button>
+          </div>
+          <p id="carActionStatus" class="action-status" hidden></p>
+        </div>
       </aside>
+    </div>
+  </div>
+
+  <!-- Live 3D Vehicle Design & Database Creator Studio -->
+  <div id="createCarModal" class="modal-backdrop designer-backdrop" hidden>
+    <div class="modal-card designer-card">
+      <div class="modal-head">
+        <div>
+          <h2 id="designerModalTitle">Estúdio de Criação 3D</h2>
+          <p class="svg-modal-sub">Desenha carros, carrinhas, pick-ups e SUVs ao vivo ou importa um .glb</p>
+        </div>
+        <button class="close-modal-btn" data-close="createCarModal">✕</button>
+      </div>
+
+      <form id="createCarForm" class="create-car-form">
+        <div class="designer-section">
+          <h3>1. Tipo &amp; Base da Carroçaria</h3>
+          <div class="form-grid">
+            <label class="form-field full-span">
+              <span>Tipo / Base do Veículo</span>
+              <select id="newCarBodyStyle">
+                <optgroup label="Carrinhas, Furgões &amp; Utilitários">
+                  <option value="van_cargo">Carrinha Furgão (Comercial)</option>
+                  <option value="van_passenger">Carrinha de Passageiros / Monovolume</option>
+                  <option value="wagon_estate">Carrinha Familiar (Station Wagon)</option>
+                  <option value="pickup">Pick-up 4x4</option>
+                  <option value="suv_boxy">Todo-o-Terreno / SUV Clássico</option>
+                  <option value="suv_sport">SUV Desportivo</option>
+                </optgroup>
+                <optgroup label="Carros &amp; Desportivos">
+                  <option value="hot_hatch">Citadino / Hatchback</option>
+                  <option value="sedan_sport">Berlina / Sedan Desportiva</option>
+                  <option value="jdm_coupe">Coupé Desportivo JDM</option>
+                  <option value="front_gt">GT Capot Longo</option>
+                  <option value="muscle_coupe">Muscle Coupé</option>
+                  <option value="wedge_supercar" selected>Supercarro Cunha</option>
+                  <option value="porsche_gt">GT Motor Traseiro</option>
+                  <option value="hypercar_aero">Hipercarro Aerodinâmico</option>
+                  <option value="classic_gt">GT Clássico</option>
+                  <option value="classic_roadster">Roadster Aberto</option>
+                  <option value="cyber_wedge">Exoesqueleto Poligonal</option>
+                </optgroup>
+              </select>
+            </label>
+
+            <label class="form-field">
+              <span>Cor Principal</span>
+              <input id="newCarColor" type="color" value="#0e579b" />
+            </label>
+
+            <label class="form-field">
+              <span>Acabamento</span>
+              <select id="newCarFinish">
+                <option value="metallic" selected>Metálico</option>
+                <option value="pearl">Pérola</option>
+                <option value="solid">Sólido</option>
+                <option value="matte">Fosco</option>
+                <option value="stainless">Inox</option>
+              </select>
+            </label>
+          </div>
+        </div>
+
+        <div class="designer-section">
+          <h3>2. Dimensões &amp; Proporções 3D (Ao Vivo)</h3>
+          <div class="range-grid">
+            <label class="range-field">
+              <span>Comprimento <strong id="valLength">4.50 m</strong></span>
+              <input id="designLength" type="range" min="3.2" max="6.6" step="0.05" value="4.50" />
+            </label>
+            <label class="range-field">
+              <span>Largura <strong id="valWidth">1.96 m</strong></span>
+              <input id="designWidth" type="range" min="1.55" max="2.35" step="0.02" value="1.96" />
+            </label>
+            <label class="range-field">
+              <span>Altura Total <strong id="valHeight">1.22 m</strong></span>
+              <input id="designHeight" type="range" min="1.05" max="2.65" step="0.02" value="1.22" />
+            </label>
+            <label class="range-field">
+              <span>Altura ao Solo <strong id="valClearance">0.11 m</strong></span>
+              <input id="designClearance" type="range" min="0.07" max="0.40" step="0.01" value="0.11" />
+            </label>
+            <label class="range-field">
+              <span>Frente / Para-choques <strong id="valNoseHeight">0.46 m</strong></span>
+              <input id="designNoseHeight" type="range" min="0.34" max="1.45" step="0.02" value="0.46" />
+            </label>
+            <label class="range-field">
+              <span>Altura Capot <strong id="valHoodHeight">0.70 m</strong></span>
+              <input id="designHoodHeight" type="range" min="0.48" max="1.75" step="0.02" value="0.70" />
+            </label>
+            <label class="range-field">
+              <span>Início Cabina <strong id="valCabStart">58%</strong></span>
+              <input id="designCabStart" type="range" min="0.38" max="0.78" step="0.01" value="0.58" />
+            </label>
+            <label class="range-field">
+              <span>Fim Cabina / Carga <strong id="valCabEnd">22%</strong></span>
+              <input id="designCabEnd" type="range" min="0.02" max="0.40" step="0.01" value="0.22" />
+            </label>
+            <label class="range-field full-span">
+              <span>Tamanho das Rodas <strong id="valWheelR">0.34 m</strong></span>
+              <input id="designWheelR" type="range" min="0.26" max="0.48" step="0.01" value="0.34" />
+            </label>
+          </div>
+        </div>
+
+        <div class="designer-section">
+          <h3>3. Elementos Exteriores &amp; Peças</h3>
+          <div class="form-grid">
+            <label class="form-field">
+              <span>Faróis Dianteiros</span>
+              <select id="designHeadlights">
+                <option value="sleek_led">LED Afilado Moderno</option>
+                <option value="quad_led">LED Quádruplo</option>
+                <option value="quad_rect">Retangular Utilitário / Van</option>
+                <option value="round_classic">Redondo Clássico</option>
+                <option value="quad_halo">Halo Quádruplo Muscle</option>
+                <option value="hex_aggro">Agressivo Angular</option>
+                <option value="quad_round_rally">Rali Quádruplo</option>
+              </select>
+            </label>
+
+            <label class="form-field">
+              <span>Farolins Traseiros</span>
+              <select id="designTaillights">
+                <option value="bar_futuristic">Barra LED Contínua</option>
+                <option value="sleek_led">LED Duplo Afilado</option>
+                <option value="rect_retro">Vertical / Retangular (Carrinha)</option>
+                <option value="quad_round">Redondos Quádruplos</option>
+                <option value="triple_bars">Barras Triplas</option>
+                <option value="round_classic">Redondos Clássicos</option>
+                <option value="hex_aggro">Angulares Hex</option>
+              </select>
+            </label>
+
+            <label class="form-field">
+              <span>Grelha / Para-Choques</span>
+              <select id="designGrille">
+                <option value="splitter_wide">Splitter Desportivo</option>
+                <option value="ev_clean">Frente Limpa Elétrica</option>
+                <option value="intercooler">Abertura Intercooler / Carrinha</option>
+                <option value="raptor_bold">Frente Robusta 4x4</option>
+                <option value="panamericana">Vertical Clássica / Van</option>
+                <option value="hex_aggro">Colmeia Hexagonal</option>
+                <option value="split_kidney">Duplo Rim Desportivo</option>
+                <option value="oval_mouth">Boca Oval Clássica</option>
+                <option value="muscle_inset">Grelha Embutida Muscle</option>
+              </select>
+            </label>
+
+            <label class="form-field">
+              <span>Jantes</span>
+              <select id="designSpokeStyle">
+                <option value="twin_5">5 Raios Duplos</option>
+                <option value="5_spoke_star">Estrela 5 Raios</option>
+                <option value="multi_mesh">Multi-Raios / Utilitário</option>
+                <option value="offroad_beadlock">Off-Road Beadlock</option>
+                <option value="wire_classic">Raios Clássicos</option>
+                <option value="deep_dish">Deep Dish</option>
+                <option value="aero_disc">Disco Aerodinâmico</option>
+              </select>
+            </label>
+
+            <label class="form-field">
+              <span>Aileron / Tejadilho</span>
+              <select id="designSpoiler">
+                <option value="none">Nenhum / Limpo</option>
+                <option value="roof_rack">Barras de Tejadilho (Carrinha/SUV)</option>
+                <option value="roof_rally">Aileron de Tejadilho</option>
+                <option value="lip">Lip Traseiro Discreto</option>
+                <option value="ducktail">Ducktail Clássico</option>
+                <option value="gt_wing">Asa GT Desportiva</option>
+                <option value="swan_neck">Asa Pescoço de Cisne</option>
+                <option value="active_wing">Asa Ativa</option>
+                <option value="whale_tail">Whale Tail</option>
+              </select>
+            </label>
+
+            <label class="form-field">
+              <span>Entradas de Ar</span>
+              <select id="designIntake">
+                <option value="none">Limpo (Sem Entradas)</option>
+                <option value="side_channel">Canais Laterais</option>
+                <option value="c_blade">Lâmina Lateral em C</option>
+                <option value="hood_vents">Grelhas no Capot</option>
+                <option value="hood_scoop">Scoop no Capot</option>
+                <option value="roof_scoop">Scoop no Tejadilho</option>
+                <option value="side_gills">Guelras Clássicas</option>
+              </select>
+            </label>
+
+            <label class="form-field">
+              <span>Escapes</span>
+              <select id="designExhaust">
+                <option value="quad_round">Quádruplo Redondo</option>
+                <option value="none_ev">Sem Escape (Elétrico)</option>
+                <option value="dual_left">Duplo Esquerdo (Carrinha/Hatch)</option>
+                <option value="side_pipes">Laterais</option>
+                <option value="center_dual">Duplo Central</option>
+                <option value="single_cannon">Canhão Único</option>
+              </select>
+            </label>
+
+            <label class="form-field">
+              <span>Portas</span>
+              <select id="newCarDoorType">
+                <option value="standard">Normais</option>
+                <option value="scissor">Tesoura / Diédricas</option>
+                <option value="gullwing">Asa de Gaivota</option>
+              </select>
+            </label>
+
+            <label class="form-field">
+              <span>Pinças Travão</span>
+              <input id="designCaliperColor" type="color" value="#ef4444" />
+            </label>
+
+            <label class="form-field">
+              <span>Cor das Faixas</span>
+              <input id="designStripeColor" type="color" value="#ffffff" />
+            </label>
+          </div>
+
+          <div class="check-row">
+            <label class="check-pill"><input id="designHasStripes" type="checkbox" /> Faixas Desportivas</label>
+            <label class="check-pill"><input id="designHasSpareTire" type="checkbox" /> Pneu Suplente Traseiro</label>
+            <label class="check-pill"><input id="designHasPopups" type="checkbox" /> Faróis Escamoteáveis</label>
+            <label class="check-pill"><input id="designHasRollcage" type="checkbox" /> Rollcage</label>
+          </div>
+        </div>
+
+        <div class="designer-section">
+          <h3>4. Ficha Técnica, Base de Dados &amp; .GLB</h3>
+          <div class="form-grid">
+            <label class="form-field full-span">
+              <span>Modelo 3D Real (.glb) — Opcional</span>
+              <input id="newCarGlbInput" type="file" accept=".glb" />
+              <small class="field-hint">Opcional: sobrepõe o modelo procedural por um .glb externo.</small>
+            </label>
+
+            <label class="form-field">
+              <span>Marca (opcional)</span>
+              <input id="newCarBrand" type="text" maxlength="60" placeholder="Vazio = Protótipo" />
+            </label>
+
+            <label class="form-field">
+              <span>Modelo / Nome (opcional)</span>
+              <input id="newCarModel" type="text" maxlength="80" placeholder="Vazio = Veículo Sem Nome" />
+            </label>
+
+            <label class="form-field">
+              <span>Ano</span>
+              <input id="newCarYear" type="number" min="1900" max="2035" value="2025" />
+            </label>
+
+            <label class="form-field">
+              <span>Categoria</span>
+              <select id="newCarCategory">
+                <option value="Superdesportivo" selected>Superdesportivo</option>
+                <option value="Hipercarro">Hipercarro</option>
+                <option value="Desportivo">Desportivo</option>
+                <option value="Carrinha / Van">Carrinha / Van</option>
+                <option value="Carrinha Familiar">Carrinha Familiar</option>
+                <option value="SUV &amp; 4x4">SUV &amp; 4x4</option>
+                <option value="Pick-up">Pick-up</option>
+                <option value="Citadino">Citadino</option>
+                <option value="Muscle Car">Muscle Car</option>
+                <option value="Clássico">Clássico</option>
+                <option value="Elétrico">Elétrico</option>
+                <option value="Sedan &amp; Rally">Sedan &amp; Rally</option>
+              </select>
+            </label>
+
+            <label class="form-field">
+              <span>Motorização</span>
+              <input id="newCarEngine" type="text" maxlength="80" placeholder="Ex: 2.0 TDI / V8 / Elétrico" value="Motor Personalizado" />
+            </label>
+
+            <label class="form-field">
+              <span>Potência (cv)</span>
+              <input id="newCarHp" type="number" min="20" max="10000" value="420" />
+            </label>
+
+            <label class="form-field">
+              <span>Vel. Máxima (km/h)</span>
+              <input id="newCarSpeed" type="number" min="40" max="700" value="260" />
+            </label>
+
+            <label class="form-field">
+              <span>0–100 km/h (s)</span>
+              <input id="newCarAccel" type="number" min="0.8" max="30" step="0.1" value="4.8" />
+            </label>
+
+            <label class="form-field">
+              <span>Peso (kg)</span>
+              <input id="newCarWeight" type="number" min="300" max="8000" value="1650" />
+            </label>
+
+            <label class="form-field">
+              <span>Tração</span>
+              <select id="newCarDrivetrain">
+                <option value="RWD">RWD</option>
+                <option value="AWD" selected>AWD</option>
+                <option value="FWD">FWD</option>
+              </select>
+            </label>
+
+            <label class="form-field full-span">
+              <span>Descrição (opcional)</span>
+              <textarea id="newCarDesc" rows="2" placeholder="Notas sobre o projeto, carrinha ou carro..."></textarea>
+            </label>
+          </div>
+        </div>
+
+        <p id="createCarStatus" class="action-status" hidden></p>
+
+        <div class="modal-actions">
+          <button type="button" class="action-btn" data-close="createCarModal">Cancelar</button>
+          <button id="submitCreateCarBtn" type="submit" class="action-btn primary">Guardar na Base de Dados</button>
+        </div>
+      </form>
     </div>
   </div>
 
@@ -1495,9 +2061,10 @@ body.perf-mode-active .hero-overlay {
   </div>
 
   <script>
-window.__EMBEDDED_CARS__ = [{"id": "bugatti-chiron-ss-2022", "brand": "Bugatti", "model": "Chiron Super Sport", "year": 2022, "category": "Hipercarro", "country": "França", "engine": "8.0L W16 Quad-Turbo", "horsepower": 1600, "torque_nm": 1600, "zero_to_100": 2.4, "top_speed_kmh": 440, "drivetrain": "AWD", "transmission": "7-vel. Dupla Embraiagem", "weight_kg": 1978, "price_eur": 3200000, "description": "O pináculo da engenharia francesa: motor W16 quad-turbo de 1.600 cv, cauda alongada 'longtail' para estabilidade a 440 km/h e assinatura lateral em forma de C.", "default_color": "#12357a", "paint_finish": "metallic", "interior_color": "#b57b45", "caliper_color": "#d9381e", "palette": [{"name": "Azul França Metálico", "hex": "#12357a", "finish": "metallic"}, {"name": "Branco Glaciar", "hex": "#eef2f6", "finish": "pearl"}, {"name": "Carbono Noite", "hex": "#1a1d24", "finish": "metallic"}, {"name": "Laranja Super Sport", "hex": "#e85d1a", "finish": "metallic"}], "geometry": {"body_style": "hypercar_aero", "length": 4.79, "width": 2.04, "height": 1.21, "front_overhang": 1.02, "rear_overhang": 1.06, "ground_clearance": 0.1, "nose_height": 0.5, "hood_height": 0.72, "beltline_height": 0.85, "cabin_start": 0.56, "cabin_end": 0.24, "cabin_width_ratio": 0.7, "rear_deck_height": 0.88, "wheel_radius": 0.35, "wheel_width": 0.31, "spoke_style": "twin_5", "spoiler_type": "active_wing", "headlight_style": "quad_led", "taillight_style": "bar_futuristic", "grille_style": "horseshoe", "exhaust_style": "quad_round", "intake_style": "c_blade", "roof_type": "coupe", "door_type": "standard", "has_popups": false, "has_stripes": false, "two_tone_rear": "#11141a", "has_rollcage": false}, "is_custom": 0}, {"id": "koenigsegg-jesko-absolut-2023", "brand": "Koenigsegg", "model": "Jesko Absolut", "year": 2023, "category": "Hipercarro", "country": "Suécia", "engine": "5.0L V8 Twin-Turbo", "horsepower": 1600, "torque_nm": 1500, "zero_to_100": 2.5, "top_speed_kmh": 500, "drivetrain": "RWD", "transmission": "9-vel. Light Speed (LST)", "weight_kg": 1390, "price_eur": 3400000, "description": "Concebido na Suécia para bater todos os recordes de velocidade com arrasto aerodinâmico de apenas 0.278 Cd, duas barbatanas traseiras inspiradas em caças F-15 e portas diédricas.", "default_color": "#cfd6df", "paint_finish": "metallic", "interior_color": "#1f2228", "caliper_color": "#ff5b1f", "palette": [{"name": "Cinza Graphite", "hex": "#cfd6df", "finish": "metallic"}, {"name": "Carbono Puro", "hex": "#1b1e23", "finish": "metallic"}, {"name": "Laranja Tang", "hex": "#ff5b1f", "finish": "pearl"}, {"name": "Branco Ártico", "hex": "#f3f5f8", "finish": "solid"}], "geometry": {"body_style": "hypercar_aero", "length": 4.85, "width": 2.03, "height": 1.21, "front_overhang": 1.08, "rear_overhang": 1.07, "ground_clearance": 0.09, "nose_height": 0.44, "hood_height": 0.68, "beltline_height": 0.8, "cabin_start": 0.62, "cabin_end": 0.26, "cabin_width_ratio": 0.66, "rear_deck_height": 0.84, "wheel_radius": 0.35, "wheel_width": 0.31, "spoke_style": "aero_disc", "spoiler_type": "twin_fins", "headlight_style": "sleek_led", "taillight_style": "sleek_led", "grille_style": "splitter_wide", "exhaust_style": "center_dual", "intake_style": "side_channel", "roof_type": "teardrop", "door_type": "scissor", "has_popups": false, "has_stripes": true, "stripe_color": "#ff5b1f", "has_rollcage": true}, "is_custom": 0}, {"id": "mclaren-p1-2013", "brand": "McLaren", "model": "P1", "year": 2013, "category": "Hipercarro", "country": "Reino Unido", "engine": "3.8L V8 Twin-Turbo Híbrido", "horsepower": 916, "torque_nm": 900, "zero_to_100": 2.8, "top_speed_kmh": 350, "drivetrain": "RWD", "transmission": "7-vel. SSG Dupla Embraiagem", "weight_kg": 1395, "price_eur": 1450000, "description": "Membro da Santíssima Trindade dos hipercarros híbridos, com carroçaria em fibra de carbono moldada pelo túnel de vento, escape central hexagonal e asa traseira hidráulica ativa.", "default_color": "#ff6a00", "paint_finish": "pearl", "interior_color": "#1b1d22", "caliper_color": "#ff6a00", "palette": [{"name": "Laranja Volcano", "hex": "#ff6a00", "finish": "pearl"}, {"name": "Amarelo Papaya", "hex": "#f5a623", "finish": "metallic"}, {"name": "Preto Onyx", "hex": "#16181d", "finish": "metallic"}, {"name": "Azul Cerulean", "hex": "#0e64b8", "finish": "metallic"}], "geometry": {"body_style": "hypercar_aero", "length": 4.59, "width": 1.95, "height": 1.19, "front_overhang": 0.99, "rear_overhang": 0.93, "ground_clearance": 0.09, "nose_height": 0.43, "hood_height": 0.67, "beltline_height": 0.78, "cabin_start": 0.6, "cabin_end": 0.25, "cabin_width_ratio": 0.68, "rear_deck_height": 0.8, "wheel_radius": 0.34, "wheel_width": 0.3, "spoke_style": "twin_5", "spoiler_type": "active_wing", "headlight_style": "sleek_led", "taillight_style": "sleek_led", "grille_style": "splitter_wide", "exhaust_style": "hex_center", "intake_style": "side_channel", "roof_type": "teardrop", "door_type": "scissor", "has_popups": false, "has_stripes": false, "has_rollcage": false}, "is_custom": 0}, {"id": "ferrari-laferrari-2013", "brand": "Ferrari", "model": "LaFerrari", "year": 2013, "category": "Hipercarro", "country": "Itália", "engine": "6.3L V12 + HY-KERS", "horsepower": 963, "torque_nm": 900, "zero_to_100": 2.6, "top_speed_kmh": 352, "drivetrain": "RWD", "transmission": "7-vel. F1 DCT", "weight_kg": 1365, "price_eur": 3100000, "description": "O primeiro Ferrari híbrido de estrada combina o V12 atmosférico de 9.250 rpm com sistema KERS de Fórmula 1, nariz suspenso inspirado na F1 e portas diédricas esculturais.", "default_color": "#d40000", "paint_finish": "metallic", "interior_color": "#1f1c1c", "caliper_color": "#f7c600", "palette": [{"name": "Rosso Corsa", "hex": "#d40000", "finish": "solid"}, {"name": "Giallo Modena", "hex": "#f7c600", "finish": "solid"}, {"name": "Nero Daytona", "hex": "#15171c", "finish": "metallic"}, {"name": "Bianco Fuji", "hex": "#eef0f3", "finish": "pearl"}], "geometry": {"body_style": "hypercar_aero", "length": 4.7, "width": 1.99, "height": 1.12, "front_overhang": 1.03, "rear_overhang": 1.02, "ground_clearance": 0.08, "nose_height": 0.4, "hood_height": 0.65, "beltline_height": 0.76, "cabin_start": 0.59, "cabin_end": 0.25, "cabin_width_ratio": 0.67, "rear_deck_height": 0.78, "wheel_radius": 0.34, "wheel_width": 0.31, "spoke_style": "5_spoke_star", "spoiler_type": "lip", "headlight_style": "sleek_led", "taillight_style": "quad_round", "grille_style": "f1_split", "exhaust_style": "quad_round", "intake_style": "side_channel", "roof_type": "teardrop", "door_type": "scissor", "has_popups": false, "has_stripes": false, "has_rollcage": false}, "is_custom": 0}, {"id": "pagani-huayra-r-2021", "brand": "Pagani", "model": "Huayra R", "year": 2021, "category": "Hipercarro", "country": "Itália", "engine": "6.0L V12 Atmosférico", "horsepower": 850, "torque_nm": 750, "zero_to_100": 2.7, "top_speed_kmh": 355, "drivetrain": "RWD", "transmission": "6-vel. Sequencial", "weight_kg": 1050, "price_eur": 2900000, "description": "Arte mecânica em Carbo-Titânio com o icónico conjunto central de quatro escapes circulares em Inconel, motor V12 atmosférico até 9.000 rpm e estética inspirada nos protótipos de Le Mans.", "default_color": "#252932", "paint_finish": "metallic", "interior_color": "#8d522b", "caliper_color": "#e0b034", "palette": [{"name": "Carbono Esposto", "hex": "#252932", "finish": "metallic"}, {"name": "Prata Argento", "hex": "#b9c2cc", "finish": "metallic"}, {"name": "Azul Francia", "hex": "#1e4fa8", "finish": "metallic"}, {"name": "Verde Smeraldo", "hex": "#176143", "finish": "metallic"}], "geometry": {"body_style": "hypercar_aero", "length": 4.78, "width": 2.04, "height": 1.17, "front_overhang": 1.0, "rear_overhang": 0.99, "ground_clearance": 0.08, "nose_height": 0.44, "hood_height": 0.69, "beltline_height": 0.8, "cabin_start": 0.6, "cabin_end": 0.27, "cabin_width_ratio": 0.66, "rear_deck_height": 0.83, "wheel_radius": 0.34, "wheel_width": 0.3, "spoke_style": "multi_mesh", "spoiler_type": "gt_wing", "headlight_style": "quad_led", "taillight_style": "quad_round", "grille_style": "oval_mouth", "exhaust_style": "quad_center", "intake_style": "roof_scoop", "roof_type": "teardrop", "door_type": "gullwing", "has_popups": false, "has_stripes": true, "stripe_color": "#d6a438", "has_rollcage": true}, "is_custom": 0}, {"id": "aston-martin-valkyrie-2022", "brand": "Aston Martin", "model": "Valkyrie", "year": 2022, "category": "Hipercarro", "country": "Reino Unido", "engine": "6.5L V12 Cosworth Híbrido", "horsepower": 1160, "torque_nm": 900, "zero_to_100": 2.5, "top_speed_kmh": 355, "drivetrain": "RWD", "transmission": "7-vel. Sequencial", "weight_kg": 1030, "price_eur": 3000000, "description": "Desenhado por Adrian Newey como um carro de Fórmula 1 homologado para estrada: túneis Venturi maciços sob o cockpit, habitáculo em gota extrema e V12 Cosworth de 11.100 rpm.", "default_color": "#0f4d3f", "paint_finish": "metallic", "interior_color": "#14161a", "caliper_color": "#96d618", "palette": [{"name": "Aston Racing Green", "hex": "#0f4d3f", "finish": "metallic"}, {"name": "Prata Stirling", "hex": "#c5ccd4", "finish": "metallic"}, {"name": "Lima AMR", "hex": "#96d618", "finish": "pearl"}, {"name": "Preto Jet", "hex": "#15171c", "finish": "matte"}], "geometry": {"body_style": "hypercar_aero", "length": 4.5, "width": 1.98, "height": 1.07, "front_overhang": 0.92, "rear_overhang": 0.9, "ground_clearance": 0.08, "nose_height": 0.38, "hood_height": 0.61, "beltline_height": 0.72, "cabin_start": 0.62, "cabin_end": 0.28, "cabin_width_ratio": 0.56, "rear_deck_height": 0.74, "wheel_radius": 0.34, "wheel_width": 0.32, "spoke_style": "aero_disc", "spoiler_type": "swan_neck", "headlight_style": "sleek_led", "taillight_style": "bar_futuristic", "grille_style": "f1_split", "exhaust_style": "top_mounted", "intake_style": "roof_scoop", "roof_type": "teardrop", "door_type": "gullwing", "has_popups": false, "has_stripes": false, "has_rollcage": true}, "is_custom": 0}, {"id": "porsche-918-spyder-2014", "brand": "Porsche", "model": "918 Spyder", "year": 2014, "category": "Hipercarro", "country": "Alemanha", "engine": "4.6L V8 + 2 Motores Elétricos", "horsepower": 887, "torque_nm": 1280, "zero_to_100": 2.6, "top_speed_kmh": 345, "drivetrain": "AWD", "transmission": "7-vel. PDK", "weight_kg": 1634, "price_eur": 1650000, "description": "Hipercarro híbrido plug-in alemão famoso pelos escapes montados diretamente no topo da tampa do motor atrás dos bancos e tração integral de resposta instantânea.", "default_color": "#a8b1bc", "paint_finish": "metallic", "interior_color": "#1b1e24", "caliper_color": "#a4d81c", "palette": [{"name": "Prata Liquid Metal", "hex": "#a8b1bc", "finish": "metallic"}, {"name": "Branco Carrara", "hex": "#f1f3f5", "finish": "solid"}, {"name": "Verde Acid", "hex": "#a4d81c", "finish": "solid"}, {"name": "Preto Basalt", "hex": "#181a1f", "finish": "metallic"}], "geometry": {"body_style": "porsche_gt", "length": 4.64, "width": 1.94, "height": 1.17, "front_overhang": 0.96, "rear_overhang": 0.95, "ground_clearance": 0.1, "nose_height": 0.45, "hood_height": 0.69, "beltline_height": 0.81, "cabin_start": 0.58, "cabin_end": 0.25, "cabin_width_ratio": 0.72, "rear_deck_height": 0.84, "wheel_radius": 0.34, "wheel_width": 0.3, "spoke_style": "5_spoke_star", "spoiler_type": "active_wing", "headlight_style": "quad_led", "taillight_style": "sleek_led", "grille_style": "splitter_wide", "exhaust_style": "top_mounted", "intake_style": "side_channel", "roof_type": "coupe", "door_type": "standard", "has_popups": false, "has_stripes": false, "has_rollcage": false}, "is_custom": 0}, {"id": "rimac-nevera-2023", "brand": "Rimac", "model": "Nevera", "year": 2023, "category": "Hipercarro", "country": "Croácia", "engine": "4 Motores Elétricos 120 kWh", "horsepower": 1914, "torque_nm": 2360, "zero_to_100": 1.81, "top_speed_kmh": 412, "drivetrain": "AWD", "transmission": "Caixa Direta 1-vel. (x4)", "weight_kg": 2300, "price_eur": 2200000, "description": "Hipercarro elétrico croata com 1.914 cv e vetorização de binário independente em cada roda, capaz de atingir 0-100 km/h em 1,81 segundos com silêncio futurista.", "default_color": "#0e579b", "paint_finish": "pearl", "interior_color": "#252a33", "caliper_color": "#38bdf8", "palette": [{"name": "Azul Nevera", "hex": "#0e579b", "finish": "pearl"}, {"name": "Prata Glaciar", "hex": "#d8e0ea", "finish": "metallic"}, {"name": "Branco Pérola", "hex": "#f0f4f8", "finish": "pearl"}, {"name": "Cinza Titânio", "hex": "#5d6570", "finish": "metallic"}], "geometry": {"body_style": "hypercar_aero", "length": 4.75, "width": 1.99, "height": 1.22, "front_overhang": 0.99, "rear_overhang": 1.01, "ground_clearance": 0.1, "nose_height": 0.42, "hood_height": 0.67, "beltline_height": 0.81, "cabin_start": 0.59, "cabin_end": 0.24, "cabin_width_ratio": 0.71, "rear_deck_height": 0.84, "wheel_radius": 0.35, "wheel_width": 0.3, "spoke_style": "twin_5", "spoiler_type": "active_wing", "headlight_style": "sleek_led", "taillight_style": "sleek_led", "grille_style": "ev_clean", "exhaust_style": "none_ev", "intake_style": "c_blade", "roof_type": "coupe", "door_type": "scissor", "has_popups": false, "has_stripes": false, "has_rollcage": false}, "is_custom": 0}, {"id": "ferrari-f40-1987", "brand": "Ferrari", "model": "F40", "year": 1987, "category": "Superdesportivo", "country": "Itália", "engine": "2.9L V8 Twin-Turbo", "horsepower": 478, "torque_nm": 577, "zero_to_100": 3.8, "top_speed_kmh": 324, "drivetrain": "RWD", "transmission": "5-vel. Manual Gated", "weight_kg": 1100, "price_eur": 2400000, "description": "O último Ferrari aprovado pessoalmente por Enzo Ferrari: carroçaria pura em Kevlar/carbono, entradas NACA icónicas, faróis escamoteáveis, asa traseira integrada e três ponteiras de escape centrais.", "default_color": "#d90416", "paint_finish": "solid", "interior_color": "#a81515", "caliper_color": "#1f2226", "palette": [{"name": "Rosso Corsa", "hex": "#d90416", "finish": "solid"}, {"name": "Giallo Fly", "hex": "#f5c400", "finish": "solid"}, {"name": "Nero", "hex": "#16171a", "finish": "solid"}, {"name": "Bianco", "hex": "#eef0f2", "finish": "solid"}], "geometry": {"body_style": "wedge_supercar", "length": 4.36, "width": 1.97, "height": 1.12, "front_overhang": 0.94, "rear_overhang": 0.97, "ground_clearance": 0.11, "nose_height": 0.42, "hood_height": 0.65, "beltline_height": 0.77, "cabin_start": 0.61, "cabin_end": 0.28, "cabin_width_ratio": 0.72, "rear_deck_height": 0.79, "wheel_radius": 0.33, "wheel_width": 0.3, "spoke_style": "5_spoke_star", "spoiler_type": "f40_integrated", "headlight_style": "popup_hidden", "taillight_style": "quad_round", "grille_style": "splitter_wide", "exhaust_style": "triple_center", "intake_style": "naca_ducts", "roof_type": "coupe", "door_type": "standard", "has_popups": true, "has_stripes": false, "has_rollcage": true}, "is_custom": 0}, {"id": "lamborghini-countach-1985", "brand": "Lamborghini", "model": "Countach LP5000 QV", "year": 1985, "category": "Superdesportivo", "country": "Itália", "engine": "5.2L V12 Atmosférico", "horsepower": 455, "torque_nm": 500, "zero_to_100": 4.7, "top_speed_kmh": 295, "drivetrain": "RWD", "transmission": "5-vel. Manual Gated", "weight_kg": 1490, "price_eur": 850000, "description": "O poster de quarto definitivo dos anos 80: cunha futurista de Marcello Gandini, portas em tesoura, abas angulares sobre as rodas, faróis escamoteáveis e a icónica asa traseira em V.", "default_color": "#f4f5f7", "paint_finish": "solid", "interior_color": "#c9312a", "caliper_color": "#22242a", "palette": [{"name": "Bianco Polo", "hex": "#f4f5f7", "finish": "solid"}, {"name": "Rosso Siviglia", "hex": "#cc1b1b", "finish": "solid"}, {"name": "Giallo Fly", "hex": "#f5c518", "finish": "solid"}, {"name": "Nero Tenebre", "hex": "#17181c", "finish": "solid"}], "geometry": {"body_style": "wedge_supercar", "length": 4.14, "width": 2.0, "height": 1.07, "front_overhang": 0.89, "rear_overhang": 0.8, "ground_clearance": 0.11, "nose_height": 0.38, "hood_height": 0.61, "beltline_height": 0.74, "cabin_start": 0.64, "cabin_end": 0.27, "cabin_width_ratio": 0.71, "rear_deck_height": 0.79, "wheel_radius": 0.32, "wheel_width": 0.32, "spoke_style": "deep_dish", "spoiler_type": "gt_wing", "headlight_style": "popup_hidden", "taillight_style": "rect_retro", "grille_style": "wedge_slit", "exhaust_style": "quad_round", "intake_style": "box_ears", "roof_type": "coupe", "door_type": "scissor", "has_popups": true, "has_stripes": false, "has_rollcage": false}, "is_custom": 0}, {"id": "lamborghini-aventador-svj-2019", "brand": "Lamborghini", "model": "Aventador SVJ", "year": 2019, "category": "Superdesportivo", "country": "Itália", "engine": "6.5L V12 Atmosférico", "horsepower": 770, "torque_nm": 720, "zero_to_100": 2.8, "top_speed_kmh": 350, "drivetrain": "AWD", "transmission": "7-vel. ISR", "weight_kg": 1525, "price_eur": 680000, "description": "Superdesportivo de linhas hexagonais inspiradas em aviões furtivos, equipado com aerodinâmica ativa ALA 2.0, portas em tesoura e V12 atmosférico de rugido ensurdecedor.", "default_color": "#4d7c0f", "paint_finish": "matte", "interior_color": "#1b1d22", "caliper_color": "#84cc16", "palette": [{"name": "Verde Alceo Matte", "hex": "#4d7c0f", "finish": "matte"}, {"name": "Arancio Atlas", "hex": "#f95b12", "finish": "pearl"}, {"name": "Giallo Orion", "hex": "#f3be00", "finish": "pearl"}, {"name": "Grigio Telesto", "hex": "#5c6470", "finish": "solid"}], "geometry": {"body_style": "wedge_supercar", "length": 4.94, "width": 2.1, "height": 1.14, "front_overhang": 1.12, "rear_overhang": 1.12, "ground_clearance": 0.09, "nose_height": 0.39, "hood_height": 0.64, "beltline_height": 0.77, "cabin_start": 0.62, "cabin_end": 0.26, "cabin_width_ratio": 0.69, "rear_deck_height": 0.82, "wheel_radius": 0.35, "wheel_width": 0.32, "spoke_style": "twin_5", "spoiler_type": "gt_wing", "headlight_style": "hex_aggro", "taillight_style": "hex_aggro", "grille_style": "hex_aggro", "exhaust_style": "dual_high", "intake_style": "side_channel", "roof_type": "coupe", "door_type": "scissor", "has_popups": false, "has_stripes": false, "has_rollcage": false}, "is_custom": 0}, {"id": "lamborghini-huracan-sto-2021", "brand": "Lamborghini", "model": "Huracán STO", "year": 2021, "category": "Superdesportivo", "country": "Itália", "engine": "5.2L V10 Atmosférico", "horsepower": 640, "torque_nm": 565, "zero_to_100": 3.0, "top_speed_kmh": 310, "drivetrain": "RWD", "transmission": "7-vel. LDF Dupla Embraiagem", "weight_kg": 1339, "price_eur": 340000, "description": "Um carro de corrida GT3 homologado para a via pública: capot 'cofango' inteiriço, entrada de ar no tejadilho, barbatana dorsal e V10 atmosférico com tração traseira pura.", "default_color": "#0b7db8", "paint_finish": "matte", "interior_color": "#1b1e24", "caliper_color": "#ff5e14", "palette": [{"name": "Blu Laufey + Arancio", "hex": "#0b7db8", "finish": "matte"}, {"name": "Verde Citrea", "hex": "#83b81a", "finish": "pearl"}, {"name": "Nero Noctis", "hex": "#16181d", "finish": "matte"}, {"name": "Grigio Titans", "hex": "#5b636e", "finish": "matte"}], "geometry": {"body_style": "wedge_supercar", "length": 4.55, "width": 1.95, "height": 1.22, "front_overhang": 0.99, "rear_overhang": 0.94, "ground_clearance": 0.09, "nose_height": 0.42, "hood_height": 0.67, "beltline_height": 0.79, "cabin_start": 0.6, "cabin_end": 0.25, "cabin_width_ratio": 0.71, "rear_deck_height": 0.83, "wheel_radius": 0.34, "wheel_width": 0.3, "spoke_style": "multi_mesh", "spoiler_type": "gt_wing", "headlight_style": "hex_aggro", "taillight_style": "hex_aggro", "grille_style": "hex_aggro", "exhaust_style": "dual_high", "intake_style": "roof_scoop", "roof_type": "coupe", "door_type": "standard", "has_popups": false, "has_stripes": true, "stripe_color": "#ff5e14", "has_rollcage": true}, "is_custom": 0}, {"id": "porsche-911-gt3-rs-2023", "brand": "Porsche", "model": "911 GT3 RS (992)", "year": 2023, "category": "Superdesportivo", "country": "Alemanha", "engine": "4.0L Flat-6 Atmosférico", "horsepower": 525, "torque_nm": 465, "zero_to_100": 3.2, "top_speed_kmh": 296, "drivetrain": "RWD", "transmission": "7-vel. PDK", "weight_kg": 1450, "price_eur": 295000, "description": "O rei dos circuitos: 860 kg de downforce, asa traseira 'swan-neck' mais alta que o tejadilho com DRS ativo, guarda-lamas ventilados e motor boxer atmosférico até às 9.000 rpm.", "default_color": "#e6e9ed", "paint_finish": "solid", "interior_color": "#1a1c21", "caliper_color": "#d92323", "palette": [{"name": "Branco Ice Grey + Pyro Red", "hex": "#e6e9ed", "finish": "solid"}, {"name": "Verde Lizard", "hex": "#6bc21d", "finish": "solid"}, {"name": "Azul Shark", "hex": "#0b6bc2", "finish": "solid"}, {"name": "Preto Jet", "hex": "#17191e", "finish": "metallic"}], "geometry": {"body_style": "porsche_gt", "length": 4.57, "width": 1.9, "height": 1.32, "front_overhang": 0.99, "rear_overhang": 1.13, "ground_clearance": 0.1, "nose_height": 0.48, "hood_height": 0.72, "beltline_height": 0.85, "cabin_start": 0.54, "cabin_end": 0.21, "cabin_width_ratio": 0.74, "rear_deck_height": 0.84, "wheel_radius": 0.35, "wheel_width": 0.3, "spoke_style": "multi_mesh", "spoiler_type": "swan_neck", "headlight_style": "quad_led", "taillight_style": "bar_futuristic", "grille_style": "splitter_wide", "exhaust_style": "center_dual", "intake_style": "side_channel", "roof_type": "coupe", "door_type": "standard", "has_popups": false, "has_stripes": true, "stripe_color": "#d92323", "has_rollcage": true}, "is_custom": 0}, {"id": "ferrari-458-italia-2010", "brand": "Ferrari", "model": "458 Italia", "year": 2010, "category": "Superdesportivo", "country": "Itália", "engine": "4.5L V8 Atmosférico", "horsepower": 570, "torque_nm": 540, "zero_to_100": 3.4, "top_speed_kmh": 325, "drivetrain": "RWD", "transmission": "7-vel. F1 DCT", "weight_kg": 1380, "price_eur": 245000, "description": "Desenhado pela Pininfarina com elegância fluida atemporal, o último Ferrari V8 central atmosférico distingue-se pelos faróis verticais em lâmina e pelas três saídas de escape centrais.", "default_color": "#d90416", "paint_finish": "solid", "interior_color": "#c28d54", "caliper_color": "#f7c600", "palette": [{"name": "Rosso Corsa", "hex": "#d90416", "finish": "solid"}, {"name": "Giallo Modena", "hex": "#f7c600", "finish": "solid"}, {"name": "Grigio Titanio", "hex": "#8e96a0", "finish": "metallic"}, {"name": "Blu Tour de France", "hex": "#183978", "finish": "metallic"}], "geometry": {"body_style": "front_gt", "length": 4.53, "width": 1.94, "height": 1.21, "front_overhang": 0.95, "rear_overhang": 0.93, "ground_clearance": 0.1, "nose_height": 0.44, "hood_height": 0.68, "beltline_height": 0.8, "cabin_start": 0.58, "cabin_end": 0.25, "cabin_width_ratio": 0.72, "rear_deck_height": 0.83, "wheel_radius": 0.34, "wheel_width": 0.29, "spoke_style": "5_spoke_star", "spoiler_type": "none", "headlight_style": "vertical_blade", "taillight_style": "quad_round", "grille_style": "f1_split", "exhaust_style": "triple_center", "intake_style": "side_channel", "roof_type": "coupe", "door_type": "standard", "has_popups": false, "has_stripes": false, "has_rollcage": false}, "is_custom": 0}, {"id": "mclaren-720s-2018", "brand": "McLaren", "model": "720S", "year": 2018, "category": "Superdesportivo", "country": "Reino Unido", "engine": "4.0L V8 Twin-Turbo", "horsepower": 720, "torque_nm": 770, "zero_to_100": 2.9, "top_speed_kmh": 341, "drivetrain": "RWD", "transmission": "7-vel. SSG", "weight_kg": 1419, "price_eur": 310000, "description": "Inspirado na forma hidrodinâmica do tubarão-branco, dispensa entradas de ar laterais visíveis graças às portas de dupla pele que canalizam o fluxo diretamente para os radiadores.", "default_color": "#ff5e00", "paint_finish": "pearl", "interior_color": "#21242b", "caliper_color": "#ff5e00", "palette": [{"name": "Laranja McLaren", "hex": "#ff5e00", "finish": "pearl"}, {"name": "Azul Saros", "hex": "#386b99", "finish": "metallic"}, {"name": "Amarelo Sicilian", "hex": "#f2b705", "finish": "pearl"}, {"name": "Branco Silica", "hex": "#eef1f4", "finish": "solid"}], "geometry": {"body_style": "hypercar_aero", "length": 4.54, "width": 1.93, "height": 1.2, "front_overhang": 0.96, "rear_overhang": 0.91, "ground_clearance": 0.1, "nose_height": 0.43, "hood_height": 0.67, "beltline_height": 0.79, "cabin_start": 0.61, "cabin_end": 0.26, "cabin_width_ratio": 0.68, "rear_deck_height": 0.81, "wheel_radius": 0.34, "wheel_width": 0.29, "spoke_style": "twin_5", "spoiler_type": "active_wing", "headlight_style": "sleek_led", "taillight_style": "sleek_led", "grille_style": "splitter_wide", "exhaust_style": "dual_high", "intake_style": "side_channel", "roof_type": "teardrop", "door_type": "scissor", "has_popups": false, "has_stripes": false, "has_rollcage": false}, "is_custom": 0}, {"id": "audi-r8-v10-2022", "brand": "Audi", "model": "R8 V10 Performance", "year": 2022, "category": "Superdesportivo", "country": "Alemanha", "engine": "5.2L V10 Atmosférico", "horsepower": 620, "torque_nm": 580, "zero_to_100": 3.1, "top_speed_kmh": 331, "drivetrain": "AWD", "transmission": "7-vel. S tronic", "weight_kg": 1595, "price_eur": 235000, "description": "Supercarro alemão utilizável no dia-a-dia, reconhecível pelas inconfundíveis 'sideblades' verticais atrás das portas e pelo lendário motor V10 atmosférico partilhado com a Lamborghini.", "default_color": "#8b939e", "paint_finish": "metallic", "interior_color": "#1f2228", "caliper_color": "#d92323", "palette": [{"name": "Cinza Kemora", "hex": "#8b939e", "finish": "metallic"}, {"name": "Azul Ascari", "hex": "#15549e", "finish": "metallic"}, {"name": "Vermelho Tango", "hex": "#c81d25", "finish": "metallic"}, {"name": "Amarelo Vegas", "hex": "#ebba15", "finish": "solid"}], "geometry": {"body_style": "wedge_supercar", "length": 4.43, "width": 1.94, "height": 1.24, "front_overhang": 0.9, "rear_overhang": 0.88, "ground_clearance": 0.11, "nose_height": 0.46, "hood_height": 0.7, "beltline_height": 0.82, "cabin_start": 0.58, "cabin_end": 0.24, "cabin_width_ratio": 0.74, "rear_deck_height": 0.85, "wheel_radius": 0.34, "wheel_width": 0.29, "spoke_style": "twin_5", "spoiler_type": "gt_wing", "headlight_style": "sleek_led", "taillight_style": "sleek_led", "grille_style": "hex_aggro", "exhaust_style": "oval_dual", "intake_style": "sideblade", "roof_type": "coupe", "door_type": "standard", "has_popups": false, "has_stripes": false, "has_rollcage": false}, "is_custom": 0}, {"id": "ford-gt-2017", "brand": "Ford", "model": "GT", "year": 2017, "category": "Superdesportivo", "country": "Estados Unidos", "engine": "3.5L V6 EcoBoost Twin-Turbo", "horsepower": 660, "torque_nm": 746, "zero_to_100": 3.0, "top_speed_kmh": 347, "drivetrain": "RWD", "transmission": "7-vel. Getrag DCT", "weight_kg": 1385, "price_eur": 950000, "description": "Desenhado exclusivamente para vencer em Le Mans, o Ford GT possui um habitáculo em forma de gota separado dos guarda-lamas traseiros por dois arcobotantes aerodinâmicos ocos.", "default_color": "#0f4392", "paint_finish": "metallic", "interior_color": "#1b1e23", "caliper_color": "#d92323", "palette": [{"name": "Azul Liquid + Faixas Brancas", "hex": "#0f4392", "finish": "metallic"}, {"name": "Vermelho Race", "hex": "#cc1b1b", "finish": "solid"}, {"name": "Preto Shadow", "hex": "#16181d", "finish": "solid"}, {"name": "Prata Ingot", "hex": "#b3bac2", "finish": "metallic"}], "geometry": {"body_style": "hypercar_aero", "length": 4.76, "width": 2.0, "height": 1.11, "front_overhang": 1.03, "rear_overhang": 1.02, "ground_clearance": 0.09, "nose_height": 0.43, "hood_height": 0.66, "beltline_height": 0.78, "cabin_start": 0.62, "cabin_end": 0.29, "cabin_width_ratio": 0.58, "rear_deck_height": 0.8, "wheel_radius": 0.34, "wheel_width": 0.3, "spoke_style": "5_spoke_star", "spoiler_type": "active_wing", "headlight_style": "vertical_blade", "taillight_style": "quad_round", "grille_style": "splitter_wide", "exhaust_style": "center_dual", "intake_style": "buttress", "roof_type": "teardrop", "door_type": "scissor", "has_popups": false, "has_stripes": true, "stripe_color": "#f2f4f7", "has_rollcage": false}, "is_custom": 0}, {"id": "honda-nsx-na1-1991", "brand": "Honda", "model": "NSX (NA1)", "year": 1991, "category": "Superdesportivo", "country": "Japão", "engine": "3.0L V6 VTEC", "horsepower": 274, "torque_nm": 285, "zero_to_100": 5.7, "top_speed_kmh": 270, "drivetrain": "RWD", "transmission": "5-vel. Manual", "weight_kg": 1370, "price_eur": 140000, "description": "Afinado com a colaboração de Ayrton Senna em Suzuka: monocoque inteiramente em alumínio, tejadilho negro inspirado no caça F-16 e faróis escamoteáveis clássicos.", "default_color": "#cf1919", "paint_finish": "solid", "interior_color": "#1f2024", "caliper_color": "#1f2226", "palette": [{"name": "Vermelho Formula", "hex": "#cf1919", "finish": "solid"}, {"name": "Branco Championship", "hex": "#f2f1e8", "finish": "solid"}, {"name": "Amarelo Indy", "hex": "#f2bd1d", "finish": "pearl"}, {"name": "Preto Berlina", "hex": "#17181c", "finish": "solid"}], "geometry": {"body_style": "wedge_supercar", "length": 4.43, "width": 1.81, "height": 1.17, "front_overhang": 0.9, "rear_overhang": 1.0, "ground_clearance": 0.12, "nose_height": 0.43, "hood_height": 0.67, "beltline_height": 0.78, "cabin_start": 0.63, "cabin_end": 0.29, "cabin_width_ratio": 0.74, "rear_deck_height": 0.82, "wheel_radius": 0.31, "wheel_width": 0.25, "spoke_style": "5_spoke_star", "spoiler_type": "f40_integrated", "headlight_style": "popup_hidden", "taillight_style": "bar_futuristic", "grille_style": "wedge_slit", "exhaust_style": "quad_round", "intake_style": "side_channel", "roof_type": "black_canopy", "door_type": "standard", "has_popups": true, "has_stripes": false, "has_rollcage": false}, "is_custom": 0}, {"id": "nissan-skyline-gtr-r34-1999", "brand": "Nissan", "model": "Skyline GT-R V-Spec II (R34)", "year": 1999, "category": "Desportivo", "country": "Japão", "engine": "2.6L L6 RB26DETT Twin-Turbo", "horsepower": 280, "torque_nm": 392, "zero_to_100": 4.8, "top_speed_kmh": 250, "drivetrain": "AWD", "transmission": "6-vel. Getrag Manual", "weight_kg": 1560, "price_eur": 210000, "description": "O ícone absoluto da cultura JDM: motor RB26DETT biturbo, tração ATTESA E-TS PRO, ecrã de telemetria no painel e as inconfundíveis quatro óticas traseiras redondas assimétricas.", "default_color": "#0f55b5", "paint_finish": "metallic", "interior_color": "#22252c", "caliper_color": "#d4af37", "palette": [{"name": "Bayside Blue", "hex": "#0f55b5", "finish": "metallic"}, {"name": "Millennium Jade", "hex": "#7c8773", "finish": "metallic"}, {"name": "Midnight Purple III", "hex": "#3b1d5e", "finish": "pearl"}, {"name": "Branco Pearl", "hex": "#eff2f5", "finish": "pearl"}], "geometry": {"body_style": "jdm_coupe", "length": 4.6, "width": 1.79, "height": 1.36, "front_overhang": 0.95, "rear_overhang": 0.99, "ground_clearance": 0.13, "nose_height": 0.54, "hood_height": 0.78, "beltline_height": 0.92, "cabin_start": 0.49, "cabin_end": 0.22, "cabin_width_ratio": 0.77, "rear_deck_height": 0.96, "wheel_radius": 0.32, "wheel_width": 0.26, "spoke_style": "twin_5", "spoiler_type": "gt_wing", "headlight_style": "rect_retro", "taillight_style": "quad_round", "grille_style": "intercooler", "exhaust_style": "single_cannon", "intake_style": "none", "roof_type": "coupe", "door_type": "standard", "has_popups": false, "has_stripes": false, "has_rollcage": false}, "is_custom": 0}, {"id": "nissan-gtr-r35-nismo-2024", "brand": "Nissan", "model": "GT-R NISMO (R35)", "year": 2024, "category": "Desportivo", "country": "Japão", "engine": "3.8L V6 VR38DETT Twin-Turbo", "horsepower": 600, "torque_nm": 652, "zero_to_100": 2.7, "top_speed_kmh": 315, "drivetrain": "AWD", "transmission": "6-vel. Dupla Embraiagem", "weight_kg": 1725, "price_eur": 225000, "description": "Apelidado de Godzilla moderno, combina turbos derivados do GT3, carroçaria alargada em fibra de carbono, detalhes NISMO vermelhos e arranques fulminantes.", "default_color": "#8d95a0", "paint_finish": "solid", "interior_color": "#1c1e24", "caliper_color": "#d4af37", "palette": [{"name": "Stealth Gray", "hex": "#8d95a0", "finish": "solid"}, {"name": "Branco Brilliant", "hex": "#f1f3f6", "finish": "pearl"}, {"name": "Preto Pearl", "hex": "#16181e", "finish": "metallic"}, {"name": "Vermelho Vibrant", "hex": "#c81d25", "finish": "solid"}], "geometry": {"body_style": "jdm_coupe", "length": 4.71, "width": 1.9, "height": 1.37, "front_overhang": 0.96, "rear_overhang": 0.97, "ground_clearance": 0.11, "nose_height": 0.52, "hood_height": 0.8, "beltline_height": 0.94, "cabin_start": 0.49, "cabin_end": 0.21, "cabin_width_ratio": 0.76, "rear_deck_height": 0.98, "wheel_radius": 0.34, "wheel_width": 0.29, "spoke_style": "multi_mesh", "spoiler_type": "gt_wing", "headlight_style": "sleek_led", "taillight_style": "quad_round", "grille_style": "intercooler", "exhaust_style": "quad_round", "intake_style": "none", "roof_type": "coupe", "door_type": "standard", "has_popups": false, "has_stripes": true, "stripe_color": "#d92323", "has_rollcage": false}, "is_custom": 0}, {"id": "toyota-supra-mk4-1994", "brand": "Toyota", "model": "Supra RZ (A80 / MK4)", "year": 1994, "category": "Desportivo", "country": "Japão", "engine": "3.0L L6 2JZ-GTE Twin-Turbo", "horsepower": 330, "torque_nm": 441, "zero_to_100": 4.9, "top_speed_kmh": 250, "drivetrain": "RWD", "transmission": "6-vel. Getrag Manual", "weight_kg": 1510, "price_eur": 130000, "description": "Lendário pelo bloco indestrutível 2JZ-GTE biturbo, formas arredondadas musculosas, grande entrada de ar frontal e o icónico arco traseiro elevado.", "default_color": "#eb5a17", "paint_finish": "pearl", "interior_color": "#202226", "caliper_color": "#d92323", "palette": [{"name": "Laranja Supra", "hex": "#eb5a17", "finish": "pearl"}, {"name": "Branco Super", "hex": "#f2f4f6", "finish": "solid"}, {"name": "Preto Astral", "hex": "#16181c", "finish": "solid"}, {"name": "Azul Royal Sapphire", "hex": "#1b3e7c", "finish": "pearl"}], "geometry": {"body_style": "front_gt", "length": 4.52, "width": 1.81, "height": 1.27, "front_overhang": 0.99, "rear_overhang": 0.98, "ground_clearance": 0.12, "nose_height": 0.46, "hood_height": 0.73, "beltline_height": 0.87, "cabin_start": 0.47, "cabin_end": 0.21, "cabin_width_ratio": 0.74, "rear_deck_height": 0.9, "wheel_radius": 0.32, "wheel_width": 0.27, "spoke_style": "5_spoke_star", "spoiler_type": "hoop_supra", "headlight_style": "sleek_led", "taillight_style": "quad_round", "grille_style": "intercooler", "exhaust_style": "single_cannon", "intake_style": "none", "roof_type": "coupe", "door_type": "standard", "has_popups": false, "has_stripes": false, "has_rollcage": false}, "is_custom": 0}, {"id": "mazda-rx7-fd3s-1993", "brand": "Mazda", "model": "RX-7 Spirit R (FD3S)", "year": 1993, "category": "Desportivo", "country": "Japão", "engine": "1.3L Rotor Duplo Biturbo", "horsepower": 280, "torque_nm": 314, "zero_to_100": 5.0, "top_speed_kmh": 250, "drivetrain": "RWD", "transmission": "5-vel. Manual", "weight_kg": 1270, "price_eur": 95000, "description": "Motor rotativo Wankel 13B-REW leve e recuado para equilíbrio perfeito 50:50, curvas orgânicas esculturais, tejadilho 'double-bubble' e faróis escamoteáveis.", "default_color": "#e0b414", "paint_finish": "solid", "interior_color": "#b51f1f", "caliper_color": "#d92323", "palette": [{"name": "Sunburst Yellow", "hex": "#e0b414", "finish": "solid"}, {"name": "Titanium Gray", "hex": "#6e757f", "finish": "metallic"}, {"name": "Vintage Red", "hex": "#c71c1c", "finish": "solid"}, {"name": "Brilliant Black", "hex": "#17181c", "finish": "solid"}], "geometry": {"body_style": "front_gt", "length": 4.29, "width": 1.76, "height": 1.23, "front_overhang": 0.92, "rear_overhang": 0.94, "ground_clearance": 0.11, "nose_height": 0.43, "hood_height": 0.67, "beltline_height": 0.81, "cabin_start": 0.48, "cabin_end": 0.22, "cabin_width_ratio": 0.72, "rear_deck_height": 0.84, "wheel_radius": 0.31, "wheel_width": 0.25, "spoke_style": "5_spoke_star", "spoiler_type": "gt_wing", "headlight_style": "popup_hidden", "taillight_style": "bar_futuristic", "grille_style": "oval_mouth", "exhaust_style": "single_cannon", "intake_style": "none", "roof_type": "coupe", "door_type": "standard", "has_popups": true, "has_stripes": false, "has_rollcage": false}, "is_custom": 0}, {"id": "toyota-ae86-trueno-1985", "brand": "Toyota", "model": "Sprinter Trueno GT-Apex (AE86)", "year": 1985, "category": "Desportivo", "country": "Japão", "engine": "1.6L L4 4A-GEU", "horsepower": 130, "torque_nm": 149, "zero_to_100": 8.3, "top_speed_kmh": 195, "drivetrain": "RWD", "transmission": "5-vel. Manual", "weight_kg": 940, "price_eur": 42000, "description": "A lenda leve do drift japonês e de Initial D: esquema bicolor 'Panda' branco e preto, menos de uma tonelada, motor 4A-GE atmosférico e faróis escamoteáveis.", "default_color": "#f1f2f4", "paint_finish": "solid", "interior_color": "#2b2d32", "caliper_color": "#555b66", "palette": [{"name": "Panda High-Tech Two-Tone", "hex": "#f1f2f4", "finish": "solid"}, {"name": "Vermelho/Preto Two-Tone", "hex": "#c81d25", "finish": "solid"}, {"name": "Prata Metálico", "hex": "#b4bcc4", "finish": "metallic"}], "geometry": {"body_style": "hot_hatch", "length": 4.21, "width": 1.63, "height": 1.34, "front_overhang": 0.89, "rear_overhang": 0.92, "ground_clearance": 0.14, "nose_height": 0.48, "hood_height": 0.73, "beltline_height": 0.87, "cabin_start": 0.49, "cabin_end": 0.18, "cabin_width_ratio": 0.78, "rear_deck_height": 0.92, "wheel_radius": 0.29, "wheel_width": 0.21, "spoke_style": "deep_dish", "spoiler_type": "ducktail", "headlight_style": "popup_hidden", "taillight_style": "rect_retro", "grille_style": "wedge_slit", "exhaust_style": "single_cannon", "intake_style": "none", "roof_type": "hatch", "door_type": "standard", "has_popups": true, "has_stripes": false, "two_tone_skirt": "#181a1e", "has_rollcage": false}, "is_custom": 0}, {"id": "chevrolet-corvette-c8-z06-2023", "brand": "Chevrolet", "model": "Corvette Z06 (C8)", "year": 2023, "category": "Desportivo", "country": "Estados Unidos", "engine": "5.5L V8 LT6 Cambota Plana", "horsepower": 670, "torque_nm": 623, "zero_to_100": 2.6, "top_speed_kmh": 314, "drivetrain": "RWD", "transmission": "8-vel. Dupla Embraiagem", "weight_kg": 1561, "price_eur": 145000, "description": "O primeiro Corvette de motor central da história, equipado com o V8 atmosférico mais potente alguma vez produzido em série (8.600 rpm) e proporções de supercarro europeu.", "default_color": "#d92323", "paint_finish": "metallic", "interior_color": "#202227", "caliper_color": "#d92323", "palette": [{"name": "Torch Red", "hex": "#d92323", "finish": "solid"}, {"name": "Amarelo Accelerate", "hex": "#cbe016", "finish": "solid"}, {"name": "Azul Rapid", "hex": "#137fd9", "finish": "solid"}, {"name": "Cinza Hypersonic", "hex": "#77808b", "finish": "metallic"}], "geometry": {"body_style": "wedge_supercar", "length": 4.69, "width": 2.02, "height": 1.23, "front_overhang": 0.98, "rear_overhang": 0.99, "ground_clearance": 0.1, "nose_height": 0.45, "hood_height": 0.69, "beltline_height": 0.83, "cabin_start": 0.59, "cabin_end": 0.25, "cabin_width_ratio": 0.72, "rear_deck_height": 0.87, "wheel_radius": 0.34, "wheel_width": 0.31, "spoke_style": "twin_5", "spoiler_type": "gt_wing", "headlight_style": "sleek_led", "taillight_style": "hex_aggro", "grille_style": "splitter_wide", "exhaust_style": "quad_center", "intake_style": "c_blade", "roof_type": "coupe", "door_type": "standard", "has_popups": false, "has_stripes": false, "has_rollcage": false}, "is_custom": 0}, {"id": "dodge-viper-acr-2017", "brand": "Dodge", "model": "Viper ACR", "year": 2017, "category": "Desportivo", "country": "Estados Unidos", "engine": "8.4L V10 Atmosférico", "horsepower": 645, "torque_nm": 813, "zero_to_100": 3.3, "top_speed_kmh": 285, "drivetrain": "RWD", "transmission": "6-vel. Tremec Manual", "weight_kg": 1521, "price_eur": 220000, "description": "Um monstro americano sem filtros: colossal motor V10 de 8,4 litros sob um capot interminável, escapes laterais sob as portas, caixa manual e uma asa gigante para pistas.", "default_color": "#eef0f4", "paint_finish": "solid", "interior_color": "#1b1c20", "caliper_color": "#d92323", "palette": [{"name": "Branco ACR + Faixa Vermelha", "hex": "#eef0f4", "finish": "solid"}, {"name": "Preto Venom", "hex": "#15171c", "finish": "solid"}, {"name": "Vermelho Stryker", "hex": "#b8141a", "finish": "metallic"}, {"name": "Azul GTS-R", "hex": "#0e4d92", "finish": "metallic"}], "geometry": {"body_style": "front_gt", "length": 4.46, "width": 1.94, "height": 1.25, "front_overhang": 0.99, "rear_overhang": 0.96, "ground_clearance": 0.1, "nose_height": 0.45, "hood_height": 0.74, "beltline_height": 0.86, "cabin_start": 0.4, "cabin_end": 0.17, "cabin_width_ratio": 0.72, "rear_deck_height": 0.88, "wheel_radius": 0.34, "wheel_width": 0.32, "spoke_style": "multi_mesh", "spoiler_type": "gt_wing", "headlight_style": "sleek_led", "taillight_style": "sleek_led", "grille_style": "splitter_wide", "exhaust_style": "side_pipes", "intake_style": "hood_vents", "roof_type": "coupe", "door_type": "standard", "has_popups": false, "has_stripes": true, "stripe_color": "#cc1414", "has_rollcage": true}, "is_custom": 0}, {"id": "lexus-lfa-2012", "brand": "Lexus", "model": "LFA", "year": 2012, "category": "Desportivo", "country": "Japão", "engine": "4.8L V10 Yamaha Atmosférico", "horsepower": 560, "torque_nm": 480, "zero_to_100": 3.7, "top_speed_kmh": 325, "drivetrain": "RWD", "transmission": "6-vel. ASG Sequencial", "weight_kg": 1480, "price_eur": 850000, "description": "Desenvolvido durante 10 anos em fibra de carbono, o LFA ostenta uma sinfonia acústica afinada pela Yamaha até às 9.000 rpm e um triângulo de três escapes centrais.", "default_color": "#f3f5f8", "paint_finish": "pearl", "interior_color": "#b51f1f", "caliper_color": "#d4af37", "palette": [{"name": "Whitest White", "hex": "#f3f5f8", "finish": "pearl"}, {"name": "Laranja Nürburgring", "hex": "#f25b12", "finish": "solid"}, {"name": "Amarelo Pearl", "hex": "#e8be17", "finish": "pearl"}, {"name": "Preto Obsidian", "hex": "#17181d", "finish": "solid"}], "geometry": {"body_style": "front_gt", "length": 4.51, "width": 1.9, "height": 1.22, "front_overhang": 0.96, "rear_overhang": 0.94, "ground_clearance": 0.1, "nose_height": 0.45, "hood_height": 0.7, "beltline_height": 0.83, "cabin_start": 0.49, "cabin_end": 0.21, "cabin_width_ratio": 0.74, "rear_deck_height": 0.86, "wheel_radius": 0.34, "wheel_width": 0.29, "spoke_style": "multi_mesh", "spoiler_type": "active_wing", "headlight_style": "hex_aggro", "taillight_style": "sleek_led", "grille_style": "wedge_slit", "exhaust_style": "triple_center", "intake_style": "side_channel", "roof_type": "coupe", "door_type": "standard", "has_popups": false, "has_stripes": false, "has_rollcage": false}, "is_custom": 0}, {"id": "alpine-a110-r-2023", "brand": "Alpine", "model": "A110 R", "year": 2023, "category": "Desportivo", "country": "França", "engine": "1.8L Turbo Central", "horsepower": 300, "torque_nm": 340, "zero_to_100": 3.9, "top_speed_kmh": 285, "drivetrain": "RWD", "transmission": "7-vel. Getrag DCT", "weight_kg": 1082, "price_eur": 112000, "description": "Leveza francesa em estado puro: apenas 1.082 kg com jantes lenticulares de carbono, quatro faróis dianteiros característicos e agilidade cirúrgica em estradas de montanha.", "default_color": "#1f5bb5", "paint_finish": "matte", "interior_color": "#1b1d22", "caliper_color": "#d92323", "palette": [{"name": "Azul Racing Matte", "hex": "#1f5bb5", "finish": "matte"}, {"name": "Azul Alpine", "hex": "#1862c7", "finish": "metallic"}, {"name": "Branco Glacier", "hex": "#f0f2f5", "finish": "solid"}, {"name": "Laranja Feu", "hex": "#e35419", "finish": "metallic"}], "geometry": {"body_style": "porsche_gt", "length": 4.26, "width": 1.8, "height": 1.24, "front_overhang": 0.9, "rear_overhang": 0.94, "ground_clearance": 0.11, "nose_height": 0.45, "hood_height": 0.69, "beltline_height": 0.82, "cabin_start": 0.56, "cabin_end": 0.22, "cabin_width_ratio": 0.74, "rear_deck_height": 0.85, "wheel_radius": 0.32, "wheel_width": 0.24, "spoke_style": "aero_disc", "spoiler_type": "swan_neck", "headlight_style": "quad_round_rally", "taillight_style": "sleek_led", "grille_style": "splitter_wide", "exhaust_style": "center_dual", "intake_style": "none", "roof_type": "coupe", "door_type": "standard", "has_popups": false, "has_stripes": false, "has_rollcage": false}, "is_custom": 0}, {"id": "ford-mustang-boss-429-1969", "brand": "Ford", "model": "Mustang Boss 429", "year": 1969, "category": "Muscle Car", "country": "Estados Unidos", "engine": "7.0L V8 Big-Block", "horsepower": 375, "torque_nm": 610, "zero_to_100": 5.3, "top_speed_kmh": 220, "drivetrain": "RWD", "transmission": "4-vel. Close-Ratio Manual", "weight_kg": 1755, "price_eur": 350000, "description": "Criado para homologar o V8 semi-hemisférico da NASCAR em 1969: fastback musculoso, entrada de ar gigante no capot e frente agressiva com quatro faróis.", "default_color": "#0c4b6e", "paint_finish": "metallic", "interior_color": "#1f2023", "caliper_color": "#4c515c", "palette": [{"name": "Grabber Blue", "hex": "#1c7dc4", "finish": "solid"}, {"name": "Raven Black", "hex": "#16181c", "finish": "solid"}, {"name": "Candy Apple Red", "hex": "#b8141e", "finish": "metallic"}, {"name": "Wimbledon White", "hex": "#edeade", "finish": "solid"}], "geometry": {"body_style": "muscle_coupe", "length": 4.76, "width": 1.82, "height": 1.3, "front_overhang": 0.98, "rear_overhang": 1.04, "ground_clearance": 0.14, "nose_height": 0.57, "hood_height": 0.81, "beltline_height": 0.92, "cabin_start": 0.46, "cabin_end": 0.18, "cabin_width_ratio": 0.77, "rear_deck_height": 0.93, "wheel_radius": 0.33, "wheel_width": 0.25, "spoke_style": "deep_dish", "spoiler_type": "lip", "headlight_style": "quad_round_rally", "taillight_style": "triple_bars", "grille_style": "muscle_inset", "exhaust_style": "quad_round", "intake_style": "hood_scoop", "roof_type": "fastback", "door_type": "standard", "has_popups": false, "has_stripes": false, "has_rollcage": false}, "is_custom": 0}, {"id": "dodge-charger-rt-1969", "brand": "Dodge", "model": "Charger R/T 440", "year": 1969, "category": "Muscle Car", "country": "Estados Unidos", "engine": "7.2L V8 Magnum", "horsepower": 375, "torque_nm": 651, "zero_to_100": 5.5, "top_speed_kmh": 217, "drivetrain": "RWD", "transmission": "4-vel. Manual / 3-vel. Auto", "weight_kg": 1690, "price_eur": 165000, "description": "Silhueta 'Coke bottle' inconfundível com grelha frontal larga de faróis ocultos, pilares C em arcobotante e presença cinematográfica inigualável.", "default_color": "#17191d", "paint_finish": "solid", "interior_color": "#222327", "caliper_color": "#4c515c", "palette": [{"name": "Preto Formal", "hex": "#17191d", "finish": "solid"}, {"name": "Laranja Hemi", "hex": "#e84b15", "finish": "solid"}, {"name": "Verde Sublime", "hex": "#5fb823", "finish": "solid"}, {"name": "Azul B5", "hex": "#1c67b8", "finish": "metallic"}], "geometry": {"body_style": "muscle_coupe", "length": 5.28, "width": 1.95, "height": 1.35, "front_overhang": 1.12, "rear_overhang": 1.19, "ground_clearance": 0.15, "nose_height": 0.6, "hood_height": 0.84, "beltline_height": 0.95, "cabin_start": 0.47, "cabin_end": 0.21, "cabin_width_ratio": 0.78, "rear_deck_height": 0.96, "wheel_radius": 0.34, "wheel_width": 0.26, "spoke_style": "deep_dish", "spoiler_type": "none", "headlight_style": "muscle_hidden", "taillight_style": "rect_retro", "grille_style": "muscle_inset", "exhaust_style": "quad_round", "intake_style": "none", "roof_type": "coupe", "door_type": "standard", "has_popups": false, "has_stripes": true, "stripe_color": "#cc221b", "has_rollcage": false}, "is_custom": 0}, {"id": "dodge-challenger-hellcat-2022", "brand": "Dodge", "model": "Challenger SRT Hellcat Redeye", "year": 2022, "category": "Muscle Car", "country": "Estados Unidos", "engine": "6.2L V8 Supercharged HEMI", "horsepower": 808, "torque_nm": 959, "zero_to_100": 3.5, "top_speed_kmh": 327, "drivetrain": "RWD", "transmission": "8-vel. TorqueFlite", "weight_kg": 2018, "price_eur": 118000, "description": "O último muscle car americano de velha guarda levado ao extremo: 808 cv com compressor volumétrico, guarda-lamas Widebody e quatro faróis circulares com anel LED.", "default_color": "#5b21b6", "paint_finish": "pearl", "interior_color": "#1c1d21", "caliper_color": "#d92323", "palette": [{"name": "Plum Crazy", "hex": "#5b21b6", "finish": "pearl"}, {"name": "TorRed", "hex": "#d91c1c", "finish": "solid"}, {"name": "Destroyer Gray", "hex": "#6f7782", "finish": "solid"}, {"name": "Go Mango", "hex": "#e84b17", "finish": "pearl"}], "geometry": {"body_style": "muscle_coupe", "length": 5.02, "width": 1.99, "height": 1.45, "front_overhang": 1.05, "rear_overhang": 1.02, "ground_clearance": 0.13, "nose_height": 0.62, "hood_height": 0.92, "beltline_height": 1.04, "cabin_start": 0.47, "cabin_end": 0.19, "cabin_width_ratio": 0.78, "rear_deck_height": 1.06, "wheel_radius": 0.35, "wheel_width": 0.31, "spoke_style": "multi_mesh", "spoiler_type": "lip", "headlight_style": "quad_halo", "taillight_style": "bar_futuristic", "grille_style": "muscle_inset", "exhaust_style": "quad_round", "intake_style": "hood_scoop", "roof_type": "coupe", "door_type": "standard", "has_popups": false, "has_stripes": false, "has_rollcage": false}, "is_custom": 0}, {"id": "chevrolet-camaro-zl1-1le-2022", "brand": "Chevrolet", "model": "Camaro ZL1 1LE", "year": 2022, "category": "Muscle Car", "country": "Estados Unidos", "engine": "6.2L V8 LT4 Supercharged", "horsepower": 650, "torque_nm": 881, "zero_to_100": 3.5, "top_speed_kmh": 306, "drivetrain": "RWD", "transmission": "6-vel. Manual", "weight_kg": 1733, "price_eur": 92000, "description": "Um muscle car afinado para o Nürburgring: suspensão DSSV de competição, canards frontais, asa traseira de carbono exposto e motor V8 com compressor.", "default_color": "#e6b800", "paint_finish": "solid", "interior_color": "#1b1d22", "caliper_color": "#d92323", "palette": [{"name": "Shock Yellow", "hex": "#d4e615", "finish": "solid"}, {"name": "Vermelho Wild Cherry", "hex": "#9e1422", "finish": "metallic"}, {"name": "Branco Summit", "hex": "#f0f2f5", "finish": "solid"}, {"name": "Preto Mosaic", "hex": "#17181d", "finish": "metallic"}], "geometry": {"body_style": "muscle_coupe", "length": 4.78, "width": 1.9, "height": 1.35, "front_overhang": 0.99, "rear_overhang": 0.98, "ground_clearance": 0.11, "nose_height": 0.54, "hood_height": 0.84, "beltline_height": 0.96, "cabin_start": 0.48, "cabin_end": 0.21, "cabin_width_ratio": 0.76, "rear_deck_height": 0.98, "wheel_radius": 0.34, "wheel_width": 0.31, "spoke_style": "multi_mesh", "spoiler_type": "gt_wing", "headlight_style": "sleek_led", "taillight_style": "hex_aggro", "grille_style": "splitter_wide", "exhaust_style": "quad_round", "intake_style": "hood_vents", "roof_type": "coupe", "door_type": "standard", "has_popups": false, "has_stripes": false, "has_rollcage": false}, "is_custom": 0}, {"id": "ford-mustang-gt500-2022", "brand": "Ford", "model": "Mustang Shelby GT500", "year": 2022, "category": "Muscle Car", "country": "Estados Unidos", "engine": "5.2L V8 Predator Supercharged", "horsepower": 771, "torque_nm": 847, "zero_to_100": 3.3, "top_speed_kmh": 290, "drivetrain": "RWD", "transmission": "7-vel. Tremec DCT", "weight_kg": 1892, "price_eur": 110000, "description": "O Mustang de série mais poderoso da geração S550, distinguido pelas faixas de corrida duplas, enorme grelha frontal Cobra e asa traseira de fibra de carbono.", "default_color": "#0c68b8", "paint_finish": "metallic", "interior_color": "#1d1f24", "caliper_color": "#d92323", "palette": [{"name": "Velocity Blue + Faixas Brancas", "hex": "#0c68b8", "finish": "metallic"}, {"name": "Laranja Twister", "hex": "#eb5a17", "finish": "solid"}, {"name": "Verde Eruption", "hex": "#14573e", "finish": "metallic"}, {"name": "Cinza Carbonized", "hex": "#4e5560", "finish": "metallic"}], "geometry": {"body_style": "muscle_coupe", "length": 4.81, "width": 1.94, "height": 1.38, "front_overhang": 1.03, "rear_overhang": 1.06, "ground_clearance": 0.12, "nose_height": 0.56, "hood_height": 0.85, "beltline_height": 0.97, "cabin_start": 0.46, "cabin_end": 0.2, "cabin_width_ratio": 0.77, "rear_deck_height": 0.99, "wheel_radius": 0.34, "wheel_width": 0.3, "spoke_style": "twin_5", "spoiler_type": "gt_wing", "headlight_style": "sleek_led", "taillight_style": "triple_bars", "grille_style": "intercooler", "exhaust_style": "quad_round", "intake_style": "hood_vents", "roof_type": "fastback", "door_type": "standard", "has_popups": false, "has_stripes": true, "stripe_color": "#f3f5f8", "has_rollcage": false}, "is_custom": 0}, {"id": "pontiac-firebird-trans-am-1977", "brand": "Pontiac", "model": "Firebird Trans Am", "year": 1977, "category": "Muscle Car", "country": "Estados Unidos", "engine": "6.6L V8 Pontiac 400", "horsepower": 200, "torque_nm": 441, "zero_to_100": 7.8, "top_speed_kmh": 195, "drivetrain": "RWD", "transmission": "4-vel. Manual", "weight_kg": 1660, "price_eur": 85000, "description": "Imortalizado em 'Smokey and the Bandit': pintura preta com frisos dourados, tejadilho T-Top, nariz dividido e o icónico filtro de ar 'Shaker' a vibrar através do capot.", "default_color": "#16171a", "paint_finish": "solid", "interior_color": "#25221d", "caliper_color": "#d4af37", "palette": [{"name": "Starlight Black + Gold", "hex": "#16171a", "finish": "solid"}, {"name": "Branco Cameo", "hex": "#edece6", "finish": "solid"}, {"name": "Vermelho Buccaneer", "hex": "#a61c1c", "finish": "solid"}], "geometry": {"body_style": "muscle_coupe", "length": 5.0, "width": 1.85, "height": 1.26, "front_overhang": 1.15, "rear_overhang": 1.1, "ground_clearance": 0.14, "nose_height": 0.49, "hood_height": 0.76, "beltline_height": 0.89, "cabin_start": 0.45, "cabin_end": 0.19, "cabin_width_ratio": 0.76, "rear_deck_height": 0.9, "wheel_radius": 0.32, "wheel_width": 0.25, "spoke_style": "multi_mesh", "spoiler_type": "ducktail", "headlight_style": "quad_rect", "taillight_style": "rect_retro", "grille_style": "split_kidney", "exhaust_style": "quad_round", "intake_style": "hood_scoop", "roof_type": "coupe", "door_type": "standard", "has_popups": false, "has_stripes": true, "stripe_color": "#d4af37", "has_rollcage": false}, "is_custom": 0}, {"id": "mercedes-300sl-gullwing-1954", "brand": "Mercedes-Benz", "model": "300 SL Gullwing (W198)", "year": 1954, "category": "Clássico", "country": "Alemanha", "engine": "3.0L L6 Injeção Direta", "horsepower": 215, "torque_nm": 275, "zero_to_100": 8.8, "top_speed_kmh": 260, "drivetrain": "RWD", "transmission": "4-vel. Manual", "weight_kg": 1295, "price_eur": 1600000, "description": "O supercarro original dos anos 50: chassi tubular espacial que obrigou à criação das lendárias portas 'Asa de Gaivota' (Gullwing) e primeiro automóvel de série com injeção direta.", "default_color": "#c2c8d1", "paint_finish": "metallic", "interior_color": "#8f2424", "caliper_color": "#636973", "palette": [{"name": "Silver Grey Metallic", "hex": "#c2c8d1", "finish": "metallic"}, {"name": "Vermelho Fire Engine", "hex": "#b81c1c", "finish": "solid"}, {"name": "Branco Ivory", "hex": "#efeade", "finish": "solid"}, {"name": "Preto", "hex": "#181a1f", "finish": "solid"}], "geometry": {"body_style": "classic_gt", "length": 4.52, "width": 1.79, "height": 1.3, "front_overhang": 0.96, "rear_overhang": 1.16, "ground_clearance": 0.14, "nose_height": 0.54, "hood_height": 0.78, "beltline_height": 0.89, "cabin_start": 0.44, "cabin_end": 0.18, "cabin_width_ratio": 0.72, "rear_deck_height": 0.84, "wheel_radius": 0.32, "wheel_width": 0.2, "spoke_style": "classic_disc", "spoiler_type": "none", "headlight_style": "round_classic", "taillight_style": "round_classic", "grille_style": "classic_slat", "exhaust_style": "dual_left", "intake_style": "side_gills", "roof_type": "fastback", "door_type": "gullwing", "has_popups": false, "has_stripes": false, "has_rollcage": false}, "is_custom": 0}, {"id": "ferrari-250-gto-1962", "brand": "Ferrari", "model": "250 GTO", "year": 1962, "category": "Clássico", "country": "Itália", "engine": "3.0L V12 Colombo", "horsepower": 300, "torque_nm": 294, "zero_to_100": 6.1, "top_speed_kmh": 280, "drivetrain": "RWD", "transmission": "5-vel. Manual", "weight_kg": 880, "price_eur": 48000000, "description": "O automóvel mais valioso e reverenciado da história: V12 Colombo de 3 litros, três entradas D-vent icónicas no nariz, jantes de raios e traseira Kammback.", "default_color": "#c4141c", "paint_finish": "solid", "interior_color": "#253863", "caliper_color": "#555b66", "palette": [{"name": "Rosso Cina", "hex": "#c4141c", "finish": "solid"}, {"name": "Blu Swaters", "hex": "#203b6e", "finish": "metallic"}, {"name": "Grigio Argento", "hex": "#b8c0c8", "finish": "metallic"}], "geometry": {"body_style": "classic_gt", "length": 4.33, "width": 1.6, "height": 1.24, "front_overhang": 0.99, "rear_overhang": 0.94, "ground_clearance": 0.13, "nose_height": 0.46, "hood_height": 0.72, "beltline_height": 0.84, "cabin_start": 0.42, "cabin_end": 0.16, "cabin_width_ratio": 0.7, "rear_deck_height": 0.83, "wheel_radius": 0.31, "wheel_width": 0.19, "spoke_style": "wire_classic", "spoiler_type": "ducktail", "headlight_style": "round_classic", "taillight_style": "round_classic", "grille_style": "oval_mouth", "exhaust_style": "quad_round", "intake_style": "hood_vents", "roof_type": "fastback", "door_type": "standard", "has_popups": false, "has_stripes": false, "has_rollcage": false}, "is_custom": 0}, {"id": "shelby-cobra-427-1965", "brand": "Shelby", "model": "Cobra 427 S/C", "year": 1965, "category": "Clássico", "country": "Estados Unidos", "engine": "7.0L V8 Ford FE Side-Oiler", "horsepower": 425, "torque_nm": 651, "zero_to_100": 4.2, "top_speed_kmh": 265, "drivetrain": "RWD", "transmission": "4-vel. Toploader Manual", "weight_kg": 1068, "price_eur": 1850000, "description": "Carroçaria britânica AC ultraleve combinada com um colossal V8 americano 427: roadster descapotável sem tejadilho, arco de segurança cromado e escapes laterais rugidores.", "default_color": "#133d87", "paint_finish": "metallic", "interior_color": "#1f1d1b", "caliper_color": "#555b66", "palette": [{"name": "Guardsman Blue + Faixas Brancas", "hex": "#133d87", "finish": "metallic"}, {"name": "Branco Wimbledon", "hex": "#efece4", "finish": "solid"}, {"name": "Verde British Racing", "hex": "#12452f", "finish": "solid"}, {"name": "Vermelho Rangoon", "hex": "#c41e1e", "finish": "solid"}], "geometry": {"body_style": "classic_roadster", "length": 3.96, "width": 1.73, "height": 1.18, "front_overhang": 0.85, "rear_overhang": 0.82, "ground_clearance": 0.13, "nose_height": 0.5, "hood_height": 0.74, "beltline_height": 0.81, "cabin_start": 0.45, "cabin_end": 0.22, "cabin_width_ratio": 0.76, "rear_deck_height": 0.79, "wheel_radius": 0.31, "wheel_width": 0.24, "spoke_style": "deep_dish", "spoiler_type": "none", "headlight_style": "round_classic", "taillight_style": "round_classic", "grille_style": "oval_mouth", "exhaust_style": "side_pipes", "intake_style": "hood_scoop", "roof_type": "roadster", "door_type": "standard", "has_popups": false, "has_stripes": true, "stripe_color": "#f3f4f6", "has_rollcage": false}, "is_custom": 0}, {"id": "jaguar-e-type-1961", "brand": "Jaguar", "model": "E-Type Series 1", "year": 1961, "category": "Clássico", "country": "Reino Unido", "engine": "3.8L L6 XK", "horsepower": 265, "torque_nm": 353, "zero_to_100": 6.9, "top_speed_kmh": 241, "drivetrain": "RWD", "transmission": "4-vel. Manual", "weight_kg": 1225, "price_eur": 240000, "description": "Considerado por Enzo Ferrari o carro mais belo alguma vez feito: capot infindável que abre para a frente, jantes de raios cromados e linhas aerodinâmicas de Sir Malcolm Sayer.", "default_color": "#124734", "paint_finish": "solid", "interior_color": "#8f5d32", "caliper_color": "#555b66", "palette": [{"name": "British Racing Green", "hex": "#124734", "finish": "solid"}, {"name": "Opalescent Silver Blue", "hex": "#7d9ab5", "finish": "metallic"}, {"name": "Carmen Red", "hex": "#b8181f", "finish": "solid"}, {"name": "Old English White", "hex": "#efe9d8", "finish": "solid"}], "geometry": {"body_style": "classic_gt", "length": 4.45, "width": 1.66, "height": 1.22, "front_overhang": 1.02, "rear_overhang": 0.99, "ground_clearance": 0.14, "nose_height": 0.45, "hood_height": 0.71, "beltline_height": 0.82, "cabin_start": 0.37, "cabin_end": 0.16, "cabin_width_ratio": 0.72, "rear_deck_height": 0.8, "wheel_radius": 0.31, "wheel_width": 0.18, "spoke_style": "wire_classic", "spoiler_type": "none", "headlight_style": "round_classic", "taillight_style": "round_classic", "grille_style": "oval_mouth", "exhaust_style": "center_dual", "intake_style": "none", "roof_type": "fastback", "door_type": "standard", "has_popups": false, "has_stripes": false, "has_rollcage": false}, "is_custom": 0}, {"id": "aston-martin-db5-1964", "brand": "Aston Martin", "model": "DB5", "year": 1964, "category": "Clássico", "country": "Reino Unido", "engine": "4.0L L6 Atmosférico", "horsepower": 282, "torque_nm": 390, "zero_to_100": 8.0, "top_speed_kmh": 233, "drivetrain": "RWD", "transmission": "5-vel. ZF Manual", "weight_kg": 1502, "price_eur": 920000, "description": "O automóvel mais famoso do cinema como ícone de James Bond: carroçaria Superleggera da Touring de Milão, grelha emblemática da Aston Martin e elegância britânica pura.", "default_color": "#9299a3", "paint_finish": "metallic", "interior_color": "#1f1c1b", "caliper_color": "#555b66", "palette": [{"name": "Silver Birch", "hex": "#9299a3", "finish": "metallic"}, {"name": "Sierra Blue", "hex": "#253e63", "finish": "metallic"}, {"name": "Dubonnet Rosso", "hex": "#6b1822", "finish": "metallic"}, {"name": "British Racing Green", "hex": "#133d2e", "finish": "solid"}], "geometry": {"body_style": "classic_gt", "length": 4.57, "width": 1.68, "height": 1.35, "front_overhang": 0.96, "rear_overhang": 1.12, "ground_clearance": 0.14, "nose_height": 0.56, "hood_height": 0.8, "beltline_height": 0.93, "cabin_start": 0.45, "cabin_end": 0.19, "cabin_width_ratio": 0.74, "rear_deck_height": 0.9, "wheel_radius": 0.32, "wheel_width": 0.2, "spoke_style": "wire_classic", "spoiler_type": "none", "headlight_style": "round_classic", "taillight_style": "round_classic", "grille_style": "aston_db", "exhaust_style": "dual_left", "intake_style": "side_gills", "roof_type": "fastback", "door_type": "standard", "has_popups": false, "has_stripes": false, "has_rollcage": false}, "is_custom": 0}, {"id": "porsche-911-turbo-930-1975", "brand": "Porsche", "model": "911 Turbo (930)", "year": 1975, "category": "Clássico", "country": "Alemanha", "engine": "3.0L Flat-6 Turbo", "horsepower": 260, "torque_nm": 343, "zero_to_100": 5.2, "top_speed_kmh": 250, "drivetrain": "RWD", "transmission": "4-vel. Manual", "weight_kg": 1195, "price_eur": 245000, "description": "Conhecido como 'The Widowmaker': trouxe a sobrealimentação turbo aos supercarros com guarda-lamas traseiros muito alargados, jantes Fuchs e a mítica asa 'Whale Tail'.", "default_color": "#c91d1d", "paint_finish": "solid", "interior_color": "#8a5930", "caliper_color": "#2b2e35", "palette": [{"name": "Guards Red", "hex": "#c91d1d", "finish": "solid"}, {"name": "Silver Metallic", "hex": "#b5bdc7", "finish": "metallic"}, {"name": "Grand Prix White", "hex": "#f0efe8", "finish": "solid"}, {"name": "Preto", "hex": "#181a1f", "finish": "solid"}], "geometry": {"body_style": "porsche_gt", "length": 4.29, "width": 1.78, "height": 1.31, "front_overhang": 0.92, "rear_overhang": 1.1, "ground_clearance": 0.13, "nose_height": 0.49, "hood_height": 0.72, "beltline_height": 0.85, "cabin_start": 0.54, "cabin_end": 0.2, "cabin_width_ratio": 0.73, "rear_deck_height": 0.83, "wheel_radius": 0.31, "wheel_width": 0.24, "spoke_style": "5_spoke_star", "spoiler_type": "whale_tail", "headlight_style": "round_classic", "taillight_style": "bar_futuristic", "grille_style": "splitter_wide", "exhaust_style": "dual_left", "intake_style": "none", "roof_type": "coupe", "door_type": "standard", "has_popups": false, "has_stripes": false, "has_rollcage": false}, "is_custom": 0}, {"id": "delorean-dmc12-1981", "brand": "DeLorean", "model": "DMC-12", "year": 1981, "category": "Clássico", "country": "Reino Unido", "engine": "2.85L V6 PRV", "horsepower": 130, "torque_nm": 207, "zero_to_100": 9.5, "top_speed_kmh": 177, "drivetrain": "RWD", "transmission": "5-vel. Manual", "weight_kg": 1230, "price_eur": 85000, "description": "Desenhado por Giorgetto Giugiaro em aço inoxidável escovado sem pintura e portas Asa de Gaivota; tornou-se eterno como a máquina do tempo de 'Regresso ao Futuro'.", "default_color": "#aeb6bf", "paint_finish": "stainless", "interior_color": "#27292e", "caliper_color": "#555b66", "palette": [{"name": "Aço Inoxidável Escovado", "hex": "#aeb6bf", "finish": "stainless"}, {"name": "Ouro 24K Edição Especial", "hex": "#c9a23f", "finish": "metallic"}], "geometry": {"body_style": "wedge_supercar", "length": 4.22, "width": 1.86, "height": 1.14, "front_overhang": 0.9, "rear_overhang": 0.91, "ground_clearance": 0.14, "nose_height": 0.48, "hood_height": 0.72, "beltline_height": 0.83, "cabin_start": 0.56, "cabin_end": 0.21, "cabin_width_ratio": 0.74, "rear_deck_height": 0.86, "wheel_radius": 0.3, "wheel_width": 0.22, "spoke_style": "multi_mesh", "spoiler_type": "none", "headlight_style": "quad_rect", "taillight_style": "rect_retro", "grille_style": "wedge_slit", "exhaust_style": "dual_left", "intake_style": "none", "roof_type": "coupe", "door_type": "gullwing", "has_popups": false, "has_stripes": false, "has_rollcage": false}, "is_custom": 0}, {"id": "tesla-cybertruck-2024", "brand": "Tesla", "model": "Cybertruck Cyberbeast", "year": 2024, "category": "Elétrico", "country": "Estados Unidos", "engine": "3 Motores Elétricos 123 kWh", "horsepower": 845, "torque_nm": 1396, "zero_to_100": 2.7, "top_speed_kmh": 209, "drivetrain": "AWD", "transmission": "Caixa Direta 1-vel.", "weight_kg": 3104, "price_eur": 115000, "description": "Exoesqueleto angular em aço inoxidável laminado a frio ultraduro e vidro blindado, com perfil geométrico triangular inconfundível e barras LED integrais.", "default_color": "#b4bcc6", "paint_finish": "stainless", "interior_color": "#2b2e35", "caliper_color": "#d92323", "palette": [{"name": "Aço Inoxidável Puro", "hex": "#b4bcc6", "finish": "stainless"}, {"name": "Preto Satin Wrap", "hex": "#1b1d22", "finish": "matte"}, {"name": "Verde Militar Satin", "hex": "#435340", "finish": "matte"}], "geometry": {"body_style": "cyber_wedge", "length": 5.68, "width": 2.2, "height": 1.79, "front_overhang": 0.99, "rear_overhang": 1.06, "ground_clearance": 0.34, "nose_height": 1.05, "hood_height": 1.3, "beltline_height": 1.32, "cabin_start": 0.64, "cabin_end": 0.38, "cabin_width_ratio": 0.85, "rear_deck_height": 1.42, "wheel_radius": 0.44, "wheel_width": 0.3, "spoke_style": "aero_disc", "spoiler_type": "none", "headlight_style": "bar_futuristic", "taillight_style": "bar_futuristic", "grille_style": "ev_clean", "exhaust_style": "none_ev", "intake_style": "none", "roof_type": "cyber", "door_type": "standard", "has_popups": false, "has_stripes": false, "has_rollcage": false}, "is_custom": 0}, {"id": "porsche-taycan-turbo-gt-2024", "brand": "Porsche", "model": "Taycan Turbo GT", "year": 2024, "category": "Elétrico", "country": "Alemanha", "engine": "2 Motores Elétricos 900A", "horsepower": 1034, "torque_nm": 1240, "zero_to_100": 2.2, "top_speed_kmh": 305, "drivetrain": "AWD", "transmission": "2-vel. Traseira + 1-vel. Dianteira", "weight_kg": 2220, "price_eur": 248000, "description": "O Porsche de produção mais potente de sempre com até 1.034 cv em modo Attack, pacote Weissach aerodinâmico e arquitetura elétrica de 800 volts.", "default_color": "#68398f", "paint_finish": "metallic", "interior_color": "#1b1d22", "caliper_color": "#d9c334", "palette": [{"name": "Purple Sky Metallic", "hex": "#68398f", "finish": "metallic"}, {"name": "Azul Shade Green", "hex": "#597572", "finish": "metallic"}, {"name": "Branco Carrara", "hex": "#eff2f6", "finish": "metallic"}, {"name": "Preto Volcano", "hex": "#1b1d22", "finish": "metallic"}], "geometry": {"body_style": "sedan_sport", "length": 4.97, "width": 2.0, "height": 1.38, "front_overhang": 0.99, "rear_overhang": 1.08, "ground_clearance": 0.11, "nose_height": 0.48, "hood_height": 0.74, "beltline_height": 0.92, "cabin_start": 0.54, "cabin_end": 0.21, "cabin_width_ratio": 0.78, "rear_deck_height": 0.94, "wheel_radius": 0.35, "wheel_width": 0.29, "spoke_style": "aero_disc", "spoiler_type": "gt_wing", "headlight_style": "quad_led", "taillight_style": "bar_futuristic", "grille_style": "ev_clean", "exhaust_style": "none_ev", "intake_style": "none", "roof_type": "fastback", "door_type": "standard", "has_popups": false, "has_stripes": false, "has_rollcage": false}, "is_custom": 0}, {"id": "tesla-model-s-plaid-2023", "brand": "Tesla", "model": "Model S Plaid", "year": 2023, "category": "Elétrico", "country": "Estados Unidos", "engine": "3 Motores Tri-Motor Rotor Carbono", "horsepower": 1020, "torque_nm": 1420, "zero_to_100": 2.1, "top_speed_kmh": 322, "drivetrain": "AWD", "transmission": "Caixa Direta 1-vel.", "weight_kg": 2162, "price_eur": 112000, "description": "Berlina familiar de 5 lugares com aceleração de hipercarro (0-100 km/h em 2,1 s), coeficiente aerodinâmico de 0.208 Cd e tejadilho panorâmico integral.", "default_color": "#a81822", "paint_finish": "metallic", "interior_color": "#e6e8ec", "caliper_color": "#d92323", "palette": [{"name": "Ultra Red", "hex": "#a81822", "finish": "metallic"}, {"name": "Branco Pérola", "hex": "#f0f3f7", "finish": "pearl"}, {"name": "Preto Sólido", "hex": "#16181c", "finish": "solid"}, {"name": "Deep Blue Metallic", "hex": "#14376e", "finish": "metallic"}], "geometry": {"body_style": "sedan_sport", "length": 5.02, "width": 1.99, "height": 1.43, "front_overhang": 0.98, "rear_overhang": 1.08, "ground_clearance": 0.13, "nose_height": 0.54, "hood_height": 0.8, "beltline_height": 0.97, "cabin_start": 0.52, "cabin_end": 0.19, "cabin_width_ratio": 0.8, "rear_deck_height": 0.99, "wheel_radius": 0.35, "wheel_width": 0.28, "spoke_style": "aero_disc", "spoiler_type": "lip", "headlight_style": "sleek_led", "taillight_style": "sleek_led", "grille_style": "ev_clean", "exhaust_style": "none_ev", "intake_style": "none", "roof_type": "fastback", "door_type": "standard", "has_popups": false, "has_stripes": false, "has_rollcage": false}, "is_custom": 0}, {"id": "hyundai-ioniq-5-n-2024", "brand": "Hyundai", "model": "IONIQ 5 N", "year": 2024, "category": "Elétrico", "country": "Coreia do Sul", "engine": "2 Motores Elétricos 84 kWh", "horsepower": 650, "torque_nm": 770, "zero_to_100": 3.4, "top_speed_kmh": 260, "drivetrain": "AWD", "transmission": "N e-Shift (Simulação 8-vel.)", "weight_kg": 2230, "price_eur": 79000, "description": "Hot-hatch elétrico retro-futurista que simula passagens de caixa com cortes de binário e som sintético, distinguido pelas óticas paramétricas em píxeis LED.", "default_color": "#73a5cc", "paint_finish": "matte", "interior_color": "#1f2228", "caliper_color": "#ef4444", "palette": [{"name": "Performance Blue Matte", "hex": "#73a5cc", "finish": "matte"}, {"name": "Laranja Soultronic", "hex": "#ea5816", "finish": "pearl"}, {"name": "Preto Abyss", "hex": "#17181d", "finish": "pearl"}, {"name": "Branco Atlas", "hex": "#eef1f4", "finish": "solid"}], "geometry": {"body_style": "hot_hatch", "length": 4.72, "width": 1.94, "height": 1.59, "front_overhang": 0.84, "rear_overhang": 0.88, "ground_clearance": 0.14, "nose_height": 0.62, "hood_height": 0.93, "beltline_height": 1.07, "cabin_start": 0.56, "cabin_end": 0.14, "cabin_width_ratio": 0.82, "rear_deck_height": 1.12, "wheel_radius": 0.36, "wheel_width": 0.28, "spoke_style": "aero_disc", "spoiler_type": "roof_rally", "headlight_style": "pixel_led", "taillight_style": "pixel_led", "grille_style": "splitter_wide", "exhaust_style": "none_ev", "intake_style": "none", "roof_type": "hatch", "door_type": "standard", "has_popups": false, "has_stripes": true, "stripe_color": "#ea5816", "has_rollcage": false}, "is_custom": 0}, {"id": "lucid-air-sapphire-2024", "brand": "Lucid", "model": "Air Sapphire", "year": 2024, "category": "Elétrico", "country": "Estados Unidos", "engine": "3 Motores Elétricos 118 kWh", "horsepower": 1234, "torque_nm": 1940, "zero_to_100": 1.9, "top_speed_kmh": 330, "drivetrain": "AWD", "transmission": "Caixa Direta 1-vel.", "weight_kg": 2420, "price_eur": 255000, "description": "Berlina americana de luxo com 1.234 cv, aerodinâmica ultra-esguia, lâmina ótica contínua à frente e atrás e autonomia superior a 680 km.", "default_color": "#164085", "paint_finish": "metallic", "interior_color": "#252932", "caliper_color": "#3b82f6", "palette": [{"name": "Sapphire Blue", "hex": "#164085", "finish": "metallic"}, {"name": "Prata Zenith", "hex": "#b8c0c8", "finish": "metallic"}, {"name": "Preto Infinite", "hex": "#17181d", "finish": "metallic"}], "geometry": {"body_style": "sedan_sport", "length": 4.98, "width": 1.94, "height": 1.41, "front_overhang": 0.96, "rear_overhang": 1.06, "ground_clearance": 0.13, "nose_height": 0.51, "hood_height": 0.78, "beltline_height": 0.96, "cabin_start": 0.54, "cabin_end": 0.2, "cabin_width_ratio": 0.78, "rear_deck_height": 0.98, "wheel_radius": 0.35, "wheel_width": 0.28, "spoke_style": "aero_disc", "spoiler_type": "lip", "headlight_style": "bar_futuristic", "taillight_style": "bar_futuristic", "grille_style": "ev_clean", "exhaust_style": "none_ev", "intake_style": "none", "roof_type": "fastback", "door_type": "standard", "has_popups": false, "has_stripes": false, "has_rollcage": false}, "is_custom": 0}, {"id": "mercedes-amg-g63-2024", "brand": "Mercedes-AMG", "model": "G 63", "year": 2024, "category": "SUV & 4x4", "country": "Alemanha", "engine": "4.0L V8 Biturbo M177", "horsepower": 585, "torque_nm": 850, "zero_to_100": 4.4, "top_speed_kmh": 220, "drivetrain": "AWD", "transmission": "9-vel. AMG SPEEDSHIFT", "weight_kg": 2640, "price_eur": 245000, "description": "O ícone quadradão de luxo indestrutível desde 1979: vidros planos, pneu suplente no portão traseiro, piscas nos guarda-lamas dianteiros e escapes duplos laterais.", "default_color": "#2b332e", "paint_finish": "matte", "interior_color": "#8a4f2b", "caliper_color": "#d92323", "palette": [{"name": "Verde Olive Magno Matte", "hex": "#3f4a3c", "finish": "matte"}, {"name": "Preto Night Magno", "hex": "#1b1d21", "finish": "matte"}, {"name": "Branco Polar", "hex": "#f0f2f5", "finish": "solid"}, {"name": "Azul China", "hex": "#3e6f8f", "finish": "solid"}], "geometry": {"body_style": "suv_boxy", "length": 4.87, "width": 1.98, "height": 1.97, "front_overhang": 0.85, "rear_overhang": 1.13, "ground_clearance": 0.24, "nose_height": 1.05, "hood_height": 1.26, "beltline_height": 1.32, "cabin_start": 0.56, "cabin_end": 0.06, "cabin_width_ratio": 0.86, "rear_deck_height": 1.32, "wheel_radius": 0.4, "wheel_width": 0.29, "spoke_style": "multi_mesh", "spoiler_type": "none", "headlight_style": "round_classic", "taillight_style": "rect_retro", "grille_style": "panamericana", "exhaust_style": "side_pipes", "intake_style": "none", "roof_type": "suv_box", "door_type": "standard", "has_popups": false, "has_stripes": false, "has_spare_tire": true, "has_rollcage": false}, "is_custom": 0}, {"id": "lamborghini-urus-performante-2023", "brand": "Lamborghini", "model": "Urus Performante", "year": 2023, "category": "SUV & 4x4", "country": "Itália", "engine": "4.0L V8 Twin-Turbo", "horsepower": 666, "torque_nm": 850, "zero_to_100": 3.3, "top_speed_kmh": 306, "drivetrain": "AWD", "transmission": "8-vel. Automática", "weight_kg": 2150, "price_eur": 290000, "description": "Super-SUV italiano que transporta o ADN hexagonal da Lamborghini para um chassis familiar capaz de acelerar dos 0 aos 100 km/h em 3,3 segundos.", "default_color": "#e6ab12", "paint_finish": "pearl", "interior_color": "#1f2127", "caliper_color": "#e6ab12", "palette": [{"name": "Giallo Inti", "hex": "#e6ab12", "finish": "pearl"}, {"name": "Arancio Borealis", "hex": "#f25816", "finish": "pearl"}, {"name": "Verde Scandal", "hex": "#64b81b", "finish": "solid"}, {"name": "Nero Noctis", "hex": "#181a1f", "finish": "matte"}], "geometry": {"body_style": "suv_sport", "length": 5.14, "width": 2.03, "height": 1.62, "front_overhang": 1.01, "rear_overhang": 1.13, "ground_clearance": 0.2, "nose_height": 0.76, "hood_height": 1.07, "beltline_height": 1.18, "cabin_start": 0.54, "cabin_end": 0.14, "cabin_width_ratio": 0.78, "rear_deck_height": 1.22, "wheel_radius": 0.4, "wheel_width": 0.31, "spoke_style": "twin_5", "spoiler_type": "roof_rally", "headlight_style": "hex_aggro", "taillight_style": "hex_aggro", "grille_style": "hex_aggro", "exhaust_style": "quad_round", "intake_style": "hood_vents", "roof_type": "coupe", "door_type": "standard", "has_popups": false, "has_stripes": false, "has_rollcage": false}, "is_custom": 0}, {"id": "land-rover-defender-110-v8-2024", "brand": "Land Rover", "model": "Defender 110 V8", "year": 2024, "category": "SUV & 4x4", "country": "Reino Unido", "engine": "5.0L V8 Supercharged", "horsepower": 525, "torque_nm": 625, "zero_to_100": 5.2, "top_speed_kmh": 240, "drivetrain": "AWD", "transmission": "8-vel. Automática", "weight_kg": 2470, "price_eur": 168000, "description": "Reinterpretação robusta do lendário todo-o-terreno britânico, com suspensão pneumática de longo curso, pneu suplente montado na traseira e poderoso V8 com compressor.", "default_color": "#485947", "paint_finish": "solid", "interior_color": "#25282e", "caliper_color": "#2b6cb0", "palette": [{"name": "Pangea Green", "hex": "#485947", "finish": "metallic"}, {"name": "Carpathian Grey", "hex": "#4c535c", "finish": "matte"}, {"name": "Santorini Black", "hex": "#17191e", "finish": "metallic"}, {"name": "Fuji White", "hex": "#f0f2f5", "finish": "solid"}], "geometry": {"body_style": "suv_boxy", "length": 5.02, "width": 2.0, "height": 1.97, "front_overhang": 0.88, "rear_overhang": 1.12, "ground_clearance": 0.27, "nose_height": 1.04, "hood_height": 1.28, "beltline_height": 1.35, "cabin_start": 0.56, "cabin_end": 0.06, "cabin_width_ratio": 0.85, "rear_deck_height": 1.36, "wheel_radius": 0.41, "wheel_width": 0.28, "spoke_style": "offroad_beadlock", "spoiler_type": "none", "headlight_style": "rect_retro", "taillight_style": "pixel_led", "grille_style": "splitter_wide", "exhaust_style": "quad_round", "intake_style": "none", "roof_type": "suv_box", "door_type": "standard", "has_popups": false, "has_stripes": false, "has_spare_tire": true, "has_rollcage": false}, "is_custom": 0}, {"id": "ford-f150-raptor-r-2024", "brand": "Ford", "model": "F-150 Raptor R", "year": 2024, "category": "SUV & 4x4", "country": "Estados Unidos", "engine": "5.2L V8 Supercharged", "horsepower": 720, "torque_nm": 868, "zero_to_100": 3.8, "top_speed_kmh": 180, "drivetrain": "AWD", "transmission": "10-vel. SelectShift", "weight_kg": 2698, "price_eur": 142000, "description": "Pick-up de deserto inspirada nas corridas Baja 1000: pneus todo-o-terreno de 37 polegadas, amortecedores Fox Live Valve, largura alargada e V8 de 720 cv.", "default_color": "#224c8c", "paint_finish": "metallic", "interior_color": "#1f2126", "caliper_color": "#e84b17", "palette": [{"name": "Antimatter Blue", "hex": "#224c8c", "finish": "metallic"}, {"name": "Code Orange", "hex": "#e84b17", "finish": "solid"}, {"name": "Avalanche Gray", "hex": "#c7ccd1", "finish": "solid"}, {"name": "Agate Black", "hex": "#16181c", "finish": "metallic"}], "geometry": {"body_style": "pickup", "length": 5.91, "width": 2.2, "height": 2.02, "front_overhang": 1.02, "rear_overhang": 1.2, "ground_clearance": 0.33, "nose_height": 1.15, "hood_height": 1.41, "beltline_height": 1.44, "cabin_start": 0.56, "cabin_end": 0.32, "cabin_width_ratio": 0.85, "rear_deck_height": 1.42, "wheel_radius": 0.45, "wheel_width": 0.33, "spoke_style": "offroad_beadlock", "spoiler_type": "none", "headlight_style": "quad_rect", "taillight_style": "rect_retro", "grille_style": "raptor_bold", "exhaust_style": "quad_round", "intake_style": "hood_vents", "roof_type": "pickup_cab", "door_type": "standard", "has_popups": false, "has_stripes": false, "has_rollcage": false}, "is_custom": 0}, {"id": "bmw-m3-e30-1990", "brand": "BMW", "model": "M3 Sport Evolution (E30)", "year": 1990, "category": "Sedan & Rally", "country": "Alemanha", "engine": "2.5L L4 S14 Atmosférico", "horsepower": 238, "torque_nm": 240, "zero_to_100": 6.1, "top_speed_kmh": 248, "drivetrain": "RWD", "transmission": "5-vel. Getrag Dog-Leg Manual", "weight_kg": 1200, "price_eur": 185000, "description": "O carro de turismo mais vitorioso da história do DTM: guarda-lamas alargados em caixa ('box flares'), grelha duplo rim clássico, quatro faróis redondos e asa traseira regulável.", "default_color": "#cc181e", "paint_finish": "solid", "interior_color": "#202124", "caliper_color": "#555b66", "palette": [{"name": "Brilliant Red", "hex": "#cc181e", "finish": "solid"}, {"name": "Jet Black", "hex": "#16171b", "finish": "solid"}, {"name": "Alpine White", "hex": "#f0f2f4", "finish": "solid"}, {"name": "Macao Blue", "hex": "#1c2d5c", "finish": "metallic"}], "geometry": {"body_style": "sedan_sport", "length": 4.35, "width": 1.68, "height": 1.37, "front_overhang": 0.88, "rear_overhang": 0.91, "ground_clearance": 0.13, "nose_height": 0.57, "hood_height": 0.8, "beltline_height": 0.93, "cabin_start": 0.5, "cabin_end": 0.2, "cabin_width_ratio": 0.78, "rear_deck_height": 0.94, "wheel_radius": 0.3, "wheel_width": 0.23, "spoke_style": "multi_mesh", "spoiler_type": "gt_wing", "headlight_style": "quad_round_rally", "taillight_style": "rect_retro", "grille_style": "split_kidney", "exhaust_style": "dual_left", "intake_style": "none", "roof_type": "coupe", "door_type": "standard", "has_popups": false, "has_stripes": false, "has_rollcage": false}, "is_custom": 0}, {"id": "lancia-delta-integrale-1993", "brand": "Lancia", "model": "Delta HF Integrale Evo II", "year": 1993, "category": "Sedan & Rally", "country": "Itália", "engine": "2.0L L4 16v Turbo", "horsepower": 215, "torque_nm": 314, "zero_to_100": 5.7, "top_speed_kmh": 220, "drivetrain": "AWD", "transmission": "5-vel. Manual", "weight_kg": 1340, "price_eur": 145000, "description": "Seis títulos consecutivos de construtores no Mundial de Ralis (WRC): hatchback italiano musculado com guarda-lamas inchados, quatro faróis redondos e spoiler de tejadilho inclinado.", "default_color": "#e6be12", "paint_finish": "solid", "interior_color": "#a88b62", "caliper_color": "#555b66", "palette": [{"name": "Giallo Ginestra", "hex": "#e6be12", "finish": "solid"}, {"name": "Rosso Monza", "hex": "#b51822", "finish": "solid"}, {"name": "Bianco Martini", "hex": "#f2f3f5", "finish": "solid"}, {"name": "Blu Lagos", "hex": "#1c5475", "finish": "metallic"}], "geometry": {"body_style": "hot_hatch", "length": 3.9, "width": 1.77, "height": 1.37, "front_overhang": 0.76, "rear_overhang": 0.66, "ground_clearance": 0.14, "nose_height": 0.56, "hood_height": 0.8, "beltline_height": 0.92, "cabin_start": 0.52, "cabin_end": 0.08, "cabin_width_ratio": 0.82, "rear_deck_height": 0.95, "wheel_radius": 0.3, "wheel_width": 0.23, "spoke_style": "multi_mesh", "spoiler_type": "roof_rally", "headlight_style": "quad_round_rally", "taillight_style": "rect_retro", "grille_style": "classic_slat", "exhaust_style": "dual_left", "intake_style": "hood_vents", "roof_type": "hatch", "door_type": "standard", "has_popups": false, "has_stripes": false, "has_rollcage": false}, "is_custom": 0}, {"id": "audi-rs6-avant-gt-2024", "brand": "Audi", "model": "RS 6 Avant GT", "year": 2024, "category": "Sedan & Rally", "country": "Alemanha", "engine": "4.0L V8 TFSI Biturbo", "horsepower": 630, "torque_nm": 850, "zero_to_100": 3.3, "top_speed_kmh": 305, "drivetrain": "AWD", "transmission": "8-vel. Tiptronic", "weight_kg": 2075, "price_eur": 215000, "description": "A carrinha mais radical de Ingolstadt: edição limitada inspirada no Audi 90 quattro IMSA GTO, com guarda-lamas em carbono, asa dupla traseira e tração quattro.", "default_color": "#eef1f4", "paint_finish": "solid", "interior_color": "#1b1d22", "caliper_color": "#d92323", "palette": [{"name": "Branco Arkona + Cores Audi Sport", "hex": "#eef1f4", "finish": "solid"}, {"name": "Cinza Nardo", "hex": "#6c737c", "finish": "solid"}, {"name": "Preto Mythos", "hex": "#17181d", "finish": "metallic"}], "geometry": {"body_style": "hot_hatch", "length": 4.99, "width": 1.95, "height": 1.46, "front_overhang": 0.97, "rear_overhang": 1.09, "ground_clearance": 0.12, "nose_height": 0.55, "hood_height": 0.84, "beltline_height": 1.0, "cabin_start": 0.53, "cabin_end": 0.1, "cabin_width_ratio": 0.81, "rear_deck_height": 1.03, "wheel_radius": 0.36, "wheel_width": 0.29, "spoke_style": "twin_5", "spoiler_type": "roof_rally", "headlight_style": "sleek_led", "taillight_style": "bar_futuristic", "grille_style": "hex_aggro", "exhaust_style": "oval_dual", "intake_style": "none", "roof_type": "wagon", "door_type": "standard", "has_popups": false, "has_stripes": true, "stripe_color": "#cc1c1c", "has_rollcage": false}, "is_custom": 0}, {"id": "subaru-impreza-22b-sti-1998", "brand": "Subaru", "model": "Impreza 22B STi", "year": 1998, "category": "Sedan & Rally", "country": "Japão", "engine": "2.2L Boxer-4 EJ22G Turbo", "horsepower": 280, "torque_nm": 363, "zero_to_100": 4.7, "top_speed_kmh": 248, "drivetrain": "AWD", "transmission": "5-vel. Manual", "weight_kg": 1270, "price_eur": 260000, "description": "Edição comemorativa de apenas 424 unidades com carroçaria coupé alargada, capot ventilado, jantes douradas BBS e enorme asa traseira de rali.", "default_color": "#0f4799", "paint_finish": "metallic", "interior_color": "#20232b", "caliper_color": "#d92323", "palette": [{"name": "Sonic Blue Mica + Jantes Ouro", "hex": "#0f4799", "finish": "metallic"}, {"name": "Preto Obsidian", "hex": "#17181d", "finish": "metallic"}, {"name": "Branco Feather", "hex": "#f0f2f5", "finish": "solid"}], "geometry": {"body_style": "sedan_sport", "length": 4.37, "width": 1.77, "height": 1.39, "front_overhang": 0.9, "rear_overhang": 0.95, "ground_clearance": 0.15, "nose_height": 0.56, "hood_height": 0.81, "beltline_height": 0.95, "cabin_start": 0.5, "cabin_end": 0.2, "cabin_width_ratio": 0.78, "rear_deck_height": 0.96, "wheel_radius": 0.31, "wheel_width": 0.24, "spoke_style": "multi_mesh", "spoiler_type": "gt_wing", "headlight_style": "rect_retro", "taillight_style": "rect_retro", "grille_style": "intercooler", "exhaust_style": "single_cannon", "intake_style": "hood_scoop", "roof_type": "coupe", "door_type": "standard", "has_popups": false, "has_stripes": false, "wheel_color_override": "#c9a236", "has_rollcage": false}, "is_custom": 0}, {"id": "mitsubishi-lancer-evo-ix-2006", "brand": "Mitsubishi", "model": "Lancer Evolution IX MR", "year": 2006, "category": "Sedan & Rally", "country": "Japão", "engine": "2.0L L4 4G63T MIVEC Turbo", "horsepower": 286, "torque_nm": 392, "zero_to_100": 4.8, "top_speed_kmh": 250, "drivetrain": "AWD", "transmission": "6-vel. Manual", "weight_kg": 1465, "price_eur": 75000, "description": "Berlina de rali de quatro portas com o lendário bloco 4G63 em ferro fundido, diferencial ativo AYC, geradores de vórtice no tejadilho e asa de carbono.", "default_color": "#c91a1a", "paint_finish": "solid", "interior_color": "#1f2127", "caliper_color": "#d92323", "palette": [{"name": "Rally Red", "hex": "#c91a1a", "finish": "solid"}, {"name": "Wicked White", "hex": "#f0f2f5", "finish": "solid"}, {"name": "Graphite Gray", "hex": "#5a616b", "finish": "metallic"}, {"name": "Electric Blue", "hex": "#155cb8", "finish": "metallic"}], "geometry": {"body_style": "sedan_sport", "length": 4.49, "width": 1.77, "height": 1.45, "front_overhang": 0.93, "rear_overhang": 0.93, "ground_clearance": 0.14, "nose_height": 0.56, "hood_height": 0.83, "beltline_height": 0.98, "cabin_start": 0.51, "cabin_end": 0.18, "cabin_width_ratio": 0.79, "rear_deck_height": 1.0, "wheel_radius": 0.32, "wheel_width": 0.24, "spoke_style": "multi_mesh", "spoiler_type": "gt_wing", "headlight_style": "sleek_led", "taillight_style": "rect_retro", "grille_style": "intercooler", "exhaust_style": "single_cannon", "intake_style": "hood_vents", "roof_type": "coupe", "door_type": "standard", "has_popups": false, "has_stripes": false, "has_rollcage": false}, "is_custom": 0}, {"id": "alfa-romeo-giulia-gtam-2021", "brand": "Alfa Romeo", "model": "Giulia GTAm", "year": 2021, "category": "Sedan & Rally", "country": "Itália", "engine": "2.9L V6 Biturbo", "horsepower": 540, "torque_nm": 600, "zero_to_100": 3.6, "top_speed_kmh": 300, "drivetrain": "RWD", "transmission": "8-vel. ZF Automática", "weight_kg": 1520, "price_eur": 185000, "description": "Edição de pista limitada a 500 unidades com grelha 'Scudetto' triangular da Alfa Romeo, vias alargadas, escape central em titânio Akrapovič e asa traseira em carbono.", "default_color": "#0f5236", "paint_finish": "metallic", "interior_color": "#1f1d1e", "caliper_color": "#d92323", "palette": [{"name": "Verde Montreal", "hex": "#0f5236", "finish": "metallic"}, {"name": "Rosso GTA", "hex": "#a81422", "finish": "metallic"}, {"name": "Bianco Trofeo", "hex": "#eef0f4", "finish": "pearl"}], "geometry": {"body_style": "sedan_sport", "length": 4.65, "width": 1.92, "height": 1.43, "front_overhang": 0.92, "rear_overhang": 0.91, "ground_clearance": 0.11, "nose_height": 0.53, "hood_height": 0.8, "beltline_height": 0.97, "cabin_start": 0.51, "cabin_end": 0.19, "cabin_width_ratio": 0.78, "rear_deck_height": 0.99, "wheel_radius": 0.34, "wheel_width": 0.28, "spoke_style": "teledial_5", "spoiler_type": "gt_wing", "headlight_style": "sleek_led", "taillight_style": "sleek_led", "grille_style": "scudetto", "exhaust_style": "center_dual", "intake_style": "none", "roof_type": "coupe", "door_type": "standard", "has_popups": false, "has_stripes": false, "has_rollcage": true}, "is_custom": 0}, {"id": "volkswagen-golf-gti-mk1-1983", "brand": "Volkswagen", "model": "Golf GTI (Mk1 1.8)", "year": 1983, "category": "Sedan & Rally", "country": "Alemanha", "engine": "1.8L L4 Injeção K-Jetronic", "horsepower": 112, "torque_nm": 153, "zero_to_100": 9.0, "top_speed_kmh": 190, "drivetrain": "FWD", "transmission": "5-vel. Manual", "weight_kg": 840, "price_eur": 38000, "description": "O pioneiro absoluto dos 'hot-hatches': desenho angular limpo de Giugiaro, friso vermelho à volta da grelha dianteira e apenas 840 kg de diversão pura.", "default_color": "#d41c1c", "paint_finish": "solid", "interior_color": "#2b2c30", "caliper_color": "#4c515c", "palette": [{"name": "Vermelho Mars", "hex": "#d41c1c", "finish": "solid"}, {"name": "Branco Alpine", "hex": "#f0f2f4", "finish": "solid"}, {"name": "Preto", "hex": "#181a1e", "finish": "solid"}, {"name": "Prata Diamante", "hex": "#b4bcc4", "finish": "metallic"}], "geometry": {"body_style": "hot_hatch", "length": 3.82, "width": 1.63, "height": 1.39, "front_overhang": 0.74, "rear_overhang": 0.68, "ground_clearance": 0.14, "nose_height": 0.55, "hood_height": 0.78, "beltline_height": 0.92, "cabin_start": 0.52, "cabin_end": 0.08, "cabin_width_ratio": 0.83, "rear_deck_height": 0.94, "wheel_radius": 0.28, "wheel_width": 0.19, "spoke_style": "multi_mesh", "spoiler_type": "none", "headlight_style": "quad_round_rally", "taillight_style": "rect_retro", "grille_style": "gti_red_rim", "exhaust_style": "dual_left", "intake_style": "none", "roof_type": "hatch", "door_type": "standard", "has_popups": false, "has_stripes": false, "has_rollcage": false}, "is_custom": 0}, {"id": "bmw-m5-cs-2022", "brand": "BMW", "model": "M5 CS (F90)", "year": 2022, "category": "Sedan & Rally", "country": "Alemanha", "engine": "4.4L V8 Twin-Turbo", "horsepower": 635, "torque_nm": 750, "zero_to_100": 3.0, "top_speed_kmh": 305, "drivetrain": "AWD", "transmission": "8-vel. M Steptronic", "weight_kg": 1825, "price_eur": 189000, "description": "A berlina executiva mais rápida da história da BMW M: jantes e moldura da grelha em Bronze Dourado, luzes diurnas amarelas GT e capot em fibra de carbono.", "default_color": "#2e4538", "paint_finish": "matte", "interior_color": "#1b1d22", "caliper_color": "#d92323", "palette": [{"name": "Frozen Deep Green Matte", "hex": "#2e4538", "finish": "matte"}, {"name": "Frozen Brands Hatch Gray", "hex": "#69717a", "finish": "matte"}, {"name": "Brands Hatch Gray Metallic", "hex": "#555c66", "finish": "metallic"}], "geometry": {"body_style": "sedan_sport", "length": 4.98, "width": 1.9, "height": 1.47, "front_overhang": 0.97, "rear_overhang": 1.03, "ground_clearance": 0.12, "nose_height": 0.58, "hood_height": 0.85, "beltline_height": 1.02, "cabin_start": 0.52, "cabin_end": 0.17, "cabin_width_ratio": 0.8, "rear_deck_height": 1.04, "wheel_radius": 0.35, "wheel_width": 0.28, "spoke_style": "multi_mesh", "spoiler_type": "lip", "headlight_style": "quad_led", "taillight_style": "sleek_led", "grille_style": "split_kidney", "exhaust_style": "quad_round", "intake_style": "none", "roof_type": "coupe", "door_type": "standard", "has_popups": false, "has_stripes": false, "wheel_color_override": "#a6854b", "has_rollcage": false}, "is_custom": 0}, {"id": "aston-martin-valour-2024", "brand": "Aston Martin", "model": "Valour", "year": 2024, "category": "Desportivo", "country": "Reino Unido", "engine": "5.2L V12 Twin-Turbo", "horsepower": 715, "torque_nm": 753, "zero_to_100": 3.4, "top_speed_kmh": 322, "drivetrain": "RWD", "transmission": "6-vel. Manual", "weight_kg": 1650, "price_eur": 1800000, "description": "Homenagem dos 110 anos da Aston Martin inspirada no V8 Vantage dos anos 70: carroçaria integral em carbono, traseira Kammback, persianas traseiras e caixa manual exclusiva.", "default_color": "#2f5241", "paint_finish": "metallic", "interior_color": "#7d5333", "caliper_color": "#d4af37", "palette": [{"name": "Buckinghamshire Green", "hex": "#2f5241", "finish": "metallic"}, {"name": "Prata Xenon", "hex": "#b5bdc7", "finish": "metallic"}, {"name": "Vermelho Hyper", "hex": "#a31822", "finish": "metallic"}], "geometry": {"body_style": "muscle_coupe", "length": 4.6, "width": 1.99, "height": 1.27, "front_overhang": 0.96, "rear_overhang": 0.93, "ground_clearance": 0.11, "nose_height": 0.5, "hood_height": 0.77, "beltline_height": 0.9, "cabin_start": 0.45, "cabin_end": 0.18, "cabin_width_ratio": 0.74, "rear_deck_height": 0.91, "wheel_radius": 0.35, "wheel_width": 0.3, "spoke_style": "multi_mesh", "spoiler_type": "ducktail", "headlight_style": "round_classic", "taillight_style": "bar_futuristic", "grille_style": "aston_db", "exhaust_style": "triple_center", "intake_style": "hood_vents", "roof_type": "fastback", "door_type": "standard", "has_popups": false, "has_stripes": true, "stripe_color": "#d4af37", "has_rollcage": false}, "is_custom": 0}];
-window.__EMBEDDED_STATS__ = {"total": 58, "max_hp": 1914, "min_year": 1954, "max_year": 2024, "max_speed": 500, "best_accel": 1.81};
+window.__EMBEDDED_CARS__ = [];
+window.__EMBEDDED_STATS__ = {"total": 0, "max_hp": 1000, "min_year": 1960, "max_year": 2025, "max_speed": 350, "best_accel": 2.0};
 window.__CAR_MODELS__ = {};
+window.__STYLE_TEMPLATES__ = {"hypercar_aero": {"length": 4.7, "width": 2.0, "height": 1.16, "front_overhang": 1.0, "rear_overhang": 1.0, "ground_clearance": 0.09, "nose_height": 0.42, "hood_height": 0.67, "beltline_height": 0.79, "cabin_start": 0.6, "cabin_end": 0.25, "cabin_width_ratio": 0.68, "rear_deck_height": 0.82, "wheel_radius": 0.34, "wheel_width": 0.31, "spoke_style": "twin_5", "spoiler_type": "active_wing", "headlight_style": "sleek_led", "taillight_style": "bar_futuristic", "grille_style": "splitter_wide", "exhaust_style": "center_dual", "intake_style": "side_channel", "roof_type": "teardrop", "door_type": "scissor"}, "wedge_supercar": {"length": 4.48, "width": 1.96, "height": 1.17, "front_overhang": 0.96, "rear_overhang": 0.95, "ground_clearance": 0.1, "nose_height": 0.42, "hood_height": 0.66, "beltline_height": 0.79, "cabin_start": 0.6, "cabin_end": 0.25, "cabin_width_ratio": 0.72, "rear_deck_height": 0.82, "wheel_radius": 0.34, "wheel_width": 0.3, "spoke_style": "5_spoke_star", "spoiler_type": "gt_wing", "headlight_style": "hex_aggro", "taillight_style": "quad_round", "grille_style": "splitter_wide", "exhaust_style": "quad_round", "intake_style": "side_channel", "roof_type": "coupe", "door_type": "scissor"}, "porsche_gt": {"length": 4.55, "width": 1.9, "height": 1.3, "front_overhang": 0.97, "rear_overhang": 1.11, "ground_clearance": 0.11, "nose_height": 0.48, "hood_height": 0.71, "beltline_height": 0.84, "cabin_start": 0.55, "cabin_end": 0.21, "cabin_width_ratio": 0.74, "rear_deck_height": 0.84, "wheel_radius": 0.34, "wheel_width": 0.29, "spoke_style": "multi_mesh", "spoiler_type": "swan_neck", "headlight_style": "quad_led", "taillight_style": "bar_futuristic", "grille_style": "splitter_wide", "exhaust_style": "center_dual", "intake_style": "side_channel", "roof_type": "coupe", "door_type": "standard"}, "front_gt": {"length": 4.55, "width": 1.9, "height": 1.26, "front_overhang": 0.97, "rear_overhang": 0.96, "ground_clearance": 0.11, "nose_height": 0.46, "hood_height": 0.72, "beltline_height": 0.85, "cabin_start": 0.46, "cabin_end": 0.2, "cabin_width_ratio": 0.74, "rear_deck_height": 0.87, "wheel_radius": 0.33, "wheel_width": 0.28, "spoke_style": "5_spoke_star", "spoiler_type": "lip", "headlight_style": "sleek_led", "taillight_style": "quad_round", "grille_style": "intercooler", "exhaust_style": "quad_round", "intake_style": "hood_vents", "roof_type": "fastback", "door_type": "standard"}, "muscle_coupe": {"length": 4.85, "width": 1.94, "height": 1.37, "front_overhang": 1.02, "rear_overhang": 1.04, "ground_clearance": 0.13, "nose_height": 0.58, "hood_height": 0.86, "beltline_height": 0.98, "cabin_start": 0.46, "cabin_end": 0.19, "cabin_width_ratio": 0.77, "rear_deck_height": 0.99, "wheel_radius": 0.34, "wheel_width": 0.29, "spoke_style": "deep_dish", "spoiler_type": "ducktail", "headlight_style": "quad_halo", "taillight_style": "triple_bars", "grille_style": "muscle_inset", "exhaust_style": "quad_round", "intake_style": "hood_scoop", "roof_type": "fastback", "door_type": "standard"}, "jdm_coupe": {"length": 4.6, "width": 1.84, "height": 1.36, "front_overhang": 0.95, "rear_overhang": 0.98, "ground_clearance": 0.12, "nose_height": 0.53, "hood_height": 0.79, "beltline_height": 0.93, "cabin_start": 0.49, "cabin_end": 0.21, "cabin_width_ratio": 0.77, "rear_deck_height": 0.96, "wheel_radius": 0.33, "wheel_width": 0.27, "spoke_style": "twin_5", "spoiler_type": "gt_wing", "headlight_style": "sleek_led", "taillight_style": "quad_round", "grille_style": "intercooler", "exhaust_style": "single_cannon", "intake_style": "none", "roof_type": "coupe", "door_type": "standard"}, "sedan_sport": {"length": 4.82, "width": 1.9, "height": 1.43, "front_overhang": 0.95, "rear_overhang": 1.0, "ground_clearance": 0.13, "nose_height": 0.54, "hood_height": 0.81, "beltline_height": 0.97, "cabin_start": 0.52, "cabin_end": 0.18, "cabin_width_ratio": 0.79, "rear_deck_height": 0.99, "wheel_radius": 0.34, "wheel_width": 0.27, "spoke_style": "multi_mesh", "spoiler_type": "lip", "headlight_style": "sleek_led", "taillight_style": "bar_futuristic", "grille_style": "split_kidney", "exhaust_style": "quad_round", "intake_style": "none", "roof_type": "coupe", "door_type": "standard"}, "hot_hatch": {"length": 4.2, "width": 1.82, "height": 1.43, "front_overhang": 0.82, "rear_overhang": 0.78, "ground_clearance": 0.14, "nose_height": 0.56, "hood_height": 0.82, "beltline_height": 0.96, "cabin_start": 0.53, "cabin_end": 0.1, "cabin_width_ratio": 0.82, "rear_deck_height": 0.99, "wheel_radius": 0.31, "wheel_width": 0.24, "spoke_style": "multi_mesh", "spoiler_type": "roof_rally", "headlight_style": "quad_round_rally", "taillight_style": "rect_retro", "grille_style": "gti_red_rim", "exhaust_style": "dual_left", "intake_style": "none", "roof_type": "hatch", "door_type": "standard"}, "suv_boxy": {"length": 4.92, "width": 1.99, "height": 1.97, "front_overhang": 0.87, "rear_overhang": 1.12, "ground_clearance": 0.25, "nose_height": 1.04, "hood_height": 1.27, "beltline_height": 1.34, "cabin_start": 0.56, "cabin_end": 0.06, "cabin_width_ratio": 0.85, "rear_deck_height": 1.34, "wheel_radius": 0.4, "wheel_width": 0.29, "spoke_style": "offroad_beadlock", "spoiler_type": "none", "headlight_style": "round_classic", "taillight_style": "rect_retro", "grille_style": "panamericana", "exhaust_style": "side_pipes", "intake_style": "none", "roof_type": "suv_box", "door_type": "standard", "has_spare_tire": true}, "suv_sport": {"length": 5.08, "width": 2.02, "height": 1.63, "front_overhang": 1.0, "rear_overhang": 1.1, "ground_clearance": 0.2, "nose_height": 0.76, "hood_height": 1.06, "beltline_height": 1.18, "cabin_start": 0.54, "cabin_end": 0.14, "cabin_width_ratio": 0.79, "rear_deck_height": 1.22, "wheel_radius": 0.4, "wheel_width": 0.3, "spoke_style": "twin_5", "spoiler_type": "roof_rally", "headlight_style": "hex_aggro", "taillight_style": "hex_aggro", "grille_style": "hex_aggro", "exhaust_style": "quad_round", "intake_style": "hood_vents", "roof_type": "coupe", "door_type": "standard"}, "classic_gt": {"length": 4.48, "width": 1.82, "height": 1.29, "front_overhang": 0.94, "rear_overhang": 0.96, "ground_clearance": 0.13, "nose_height": 0.5, "hood_height": 0.76, "beltline_height": 0.87, "cabin_start": 0.48, "cabin_end": 0.19, "cabin_width_ratio": 0.75, "rear_deck_height": 0.88, "wheel_radius": 0.32, "wheel_width": 0.25, "spoke_style": "wire_classic", "spoiler_type": "none", "headlight_style": "round_classic", "taillight_style": "round_classic", "grille_style": "oval_mouth", "exhaust_style": "dual_round", "intake_style": "hood_vents", "roof_type": "coupe", "door_type": "standard"}, "classic_roadster": {"length": 4.05, "width": 1.74, "height": 1.18, "front_overhang": 0.86, "rear_overhang": 0.84, "ground_clearance": 0.13, "nose_height": 0.5, "hood_height": 0.74, "beltline_height": 0.81, "cabin_start": 0.45, "cabin_end": 0.22, "cabin_width_ratio": 0.76, "rear_deck_height": 0.79, "wheel_radius": 0.31, "wheel_width": 0.24, "spoke_style": "wire_classic", "spoiler_type": "none", "headlight_style": "round_classic", "taillight_style": "round_classic", "grille_style": "oval_mouth", "exhaust_style": "side_pipes", "intake_style": "hood_scoop", "roof_type": "roadster", "door_type": "standard"}, "wagon_estate": {"length": 4.9, "width": 1.92, "height": 1.48, "front_overhang": 0.94, "rear_overhang": 1.04, "ground_clearance": 0.14, "nose_height": 0.55, "hood_height": 0.82, "beltline_height": 0.98, "cabin_start": 0.54, "cabin_end": 0.06, "cabin_width_ratio": 0.81, "rear_deck_height": 1.01, "wheel_radius": 0.34, "wheel_width": 0.27, "spoke_style": "multi_mesh", "spoiler_type": "roof_rack", "headlight_style": "sleek_led", "taillight_style": "bar_futuristic", "grille_style": "hex_aggro", "exhaust_style": "quad_round", "intake_style": "none", "roof_type": "wagon", "door_type": "standard"}, "van_passenger": {"length": 5.05, "width": 1.98, "height": 1.92, "front_overhang": 0.88, "rear_overhang": 0.98, "ground_clearance": 0.16, "nose_height": 0.84, "hood_height": 1.14, "beltline_height": 1.2, "cabin_start": 0.7, "cabin_end": 0.04, "cabin_width_ratio": 0.86, "rear_deck_height": 1.22, "wheel_radius": 0.35, "wheel_width": 0.25, "spoke_style": "twin_5", "spoiler_type": "roof_rally", "headlight_style": "sleek_led", "taillight_style": "bar_futuristic", "grille_style": "splitter_wide", "exhaust_style": "none_ev", "intake_style": "none", "roof_type": "van_passenger", "door_type": "standard"}, "van_cargo": {"length": 5.35, "width": 2.04, "height": 2.28, "front_overhang": 0.9, "rear_overhang": 1.06, "ground_clearance": 0.19, "nose_height": 0.92, "hood_height": 1.24, "beltline_height": 1.32, "cabin_start": 0.72, "cabin_end": 0.03, "cabin_width_ratio": 0.89, "rear_deck_height": 1.34, "wheel_radius": 0.36, "wheel_width": 0.25, "spoke_style": "multi_mesh", "spoiler_type": "roof_rack", "headlight_style": "quad_rect", "taillight_style": "rect_retro", "grille_style": "intercooler", "exhaust_style": "dual_left", "intake_style": "none", "roof_type": "van_cargo", "door_type": "standard"}, "pickup": {"length": 5.75, "width": 2.15, "height": 1.98, "front_overhang": 1.0, "rear_overhang": 1.16, "ground_clearance": 0.31, "nose_height": 1.12, "hood_height": 1.38, "beltline_height": 1.42, "cabin_start": 0.56, "cabin_end": 0.32, "cabin_width_ratio": 0.85, "rear_deck_height": 1.4, "wheel_radius": 0.44, "wheel_width": 0.32, "spoke_style": "offroad_beadlock", "spoiler_type": "none", "headlight_style": "quad_rect", "taillight_style": "rect_retro", "grille_style": "raptor_bold", "exhaust_style": "quad_round", "intake_style": "hood_vents", "roof_type": "pickup_cab", "door_type": "standard"}, "cyber_wedge": {"length": 5.65, "width": 2.08, "height": 1.79, "front_overhang": 0.96, "rear_overhang": 1.06, "ground_clearance": 0.28, "nose_height": 0.98, "hood_height": 1.24, "beltline_height": 1.32, "cabin_start": 0.62, "cabin_end": 0.24, "cabin_width_ratio": 0.82, "rear_deck_height": 1.3, "wheel_radius": 0.42, "wheel_width": 0.31, "spoke_style": "aero_disc", "spoiler_type": "none", "headlight_style": "sleek_led", "taillight_style": "bar_futuristic", "grille_style": "ev_clean", "exhaust_style": "none_ev", "intake_style": "none", "roof_type": "cyber_wedge", "door_type": "standard"}};
   </script>
   <script>
 const THREE = (function () {
@@ -3576,7 +4143,7 @@ function mergeAttributes( attributes ) {
  * @param {BufferAttribute}
  * @return {BufferAttribute}
  */
-function ( attribute ) {
+function deepCloneAttribute( attribute ) {
 
 	if ( attribute.isInstancedInterleavedBufferAttribute || attribute.isInterleavedBufferAttribute ) {
 
@@ -3660,7 +4227,7 @@ function interleaveAttributes( attributes ) {
 }
 
 // returns a new, non-interleaved version of the provided attribute
-function ( attribute ) {
+function deinterleaveAttribute( attribute ) {
 
 	const cons = attribute.data.array.constructor;
 	const count = attribute.count;
@@ -3708,7 +4275,7 @@ function ( attribute ) {
 }
 
 // deinterleaves all attributes on the geometry
-function ( geometry ) {
+function deinterleaveGeometry( geometry ) {
 
 	const attributes = geometry.attributes;
 	const morphTargets = geometry.morphTargets;
@@ -10397,623 +10964,63 @@ const ARCHETYPE_DEFAULTS = {
     chromeBumpers: false,
     signatures: [],
   },
-};
-
-const CAR_DNA_OVERRIDES = {
-  // === HIPERCARROS ===
-  'bugatti-chiron-ss-2022': {
-    archetype: 'hyper_teardrop',
-    noseTaper: 0.78,
-    tailTaper: 0.76,
-    noseDrop: 0.44,
-    fenderCrown: 0.046,
-    hoodCenterDip: 0.015,
-    waistPinch: 0.062,
-    rearHaunch: 0.068,
-    beltSharpness: 0.18,
-    engineDeckStyle: 'glass_v12',
-    signatures: ['bugatti_c_line', 'chiron_longtail', 'chiron_center_ridge'],
-  },
-  'koenigsegg-jesko-absolut-2023': {
-    noseTaper: 0.72,
-    tailTaper: 0.74,
-    noseDrop: 0.36,
-    fenderCrown: 0.050,
-    hoodCenterDip: -0.040,
-    windshieldCurve: 0.98,
-    engineDeckStyle: 'glass_v12',
-    signatures: ['jesko_twin_fins', 'jesko_wrap_visor'],
-  },
-  'mclaren-p1-2013': {
-    noseTaper: 0.70,
-    tailTaper: 0.74,
-    noseDrop: 0.38,
-    fenderCrown: 0.056,
-    hoodCenterDip: -0.045,
-    waistPinch: 0.082,
-    rearHaunch: 0.070,
-    beltSharpness: 0.15,
-    engineDeckStyle: 'louvered_slats',
-    signatures: ['p1_roof_snorkel', 'mclaren_door_channels'],
-  },
-  'ferrari-laferrari-2013': {
-    noseTaper: 0.68,
-    tailTaper: 0.78,
-    noseDrop: 0.34,
-    fenderCrown: 0.058,
-    hoodCenterDip: -0.048,
-    waistPinch: 0.075,
-    rearHaunch: 0.066,
-    beltSharpness: 0.25,
-    windshieldCurve: 0.95,
-    engineDeckStyle: 'glass_v12',
-    signatures: ['laferrari_f1_pylon', 'ferrari_side_ducts'],
-  },
-  'pagani-huayra-r-2021': {
-    noseTaper: 0.72,
-    tailTaper: 0.75,
-    noseDrop: 0.38,
-    fenderCrown: 0.054,
-    hoodCenterDip: -0.032,
-    waistPinch: 0.072,
-    rearHaunch: 0.064,
-    beltSharpness: 0.12,
-    engineDeckStyle: 'louvered_slats',
-    signatures: ['huayra_quad_exhaust_ring', 'huayra_leaf_mirrors', 'splitter_diveplanes'],
-  },
-  'aston-martin-valkyrie-2022': {
-    noseTaper: 0.66,
-    tailTaper: 0.74,
-    noseDrop: 0.32,
-    fenderCrown: 0.070,
-    hoodCenterDip: -0.085,
-    waistPinch: 0.095,
-    rearHaunch: 0.078,
-    beltSharpness: 0.32,
-    engineDeckStyle: 'glass_v12',
-    signatures: ['valkyrie_venturi_tunnels', 'p1_roof_snorkel'],
-  },
-  'porsche-918-spyder-2014': {
-    archetype: 'porsche_911',
-    noseTaper: 0.76,
-    tailTaper: 0.80,
-    noseDrop: 0.44,
-    fenderCrown: 0.056,
-    hoodCenterDip: -0.034,
-    waistPinch: 0.065,
-    rearHaunch: 0.072,
-    beltSharpness: 0.14,
-    engineDeckStyle: 'closed',
-    signatures: ['porsche_torpedo_fenders', 'porsche_918_nacelles'],
-  },
-  'rimac-nevera-2023': {
-    noseTaper: 0.75,
-    tailTaper: 0.80,
-    noseDrop: 0.42,
-    fenderCrown: 0.042,
-    hoodCenterDip: -0.025,
-    waistPinch: 0.062,
-    engineDeckStyle: 'closed',
-    signatures: ['nevera_cravat_blade'],
-  },
-
-  // === SUPERDESPORTIVOS ===
-  'ferrari-f40-1987': {
-    archetype: 'wedge_sharp',
-    noseTaper: 0.80,
+  wagon_estate: {
+    archetype: 'wagon_estate',
+    noseTaper: 0.85,
     tailTaper: 0.90,
-    noseDrop: 0.32,
-    fenderCrown: 0.022,
-    hoodCenterDip: -0.015,
-    waistPinch: 0.035,
-    rearHaunch: 0.042,
-    beltSharpness: 0.86,
-    archStyle: 'round',
-    engineDeckStyle: 'louvered_slats',
-    signatures: ['f40_rubstrip', 'f40_naca_ducts', 'f40_box_wing'],
-  },
-  'lamborghini-countach-1985': {
-    archetype: 'wedge_sharp',
-    noseTaper: 0.79,
-    tailTaper: 0.90,
-    noseDrop: 0.28,
-    fenderCrown: 0.008,
-    hoodCenterDip: 0.0,
-    waistPinch: 0.015,
-    rearHaunch: 0.028,
-    beltSharpness: 0.96,
-    flareStrength: 0.072,
-    archStyle: 'trapezoid',
-    windshieldCurve: 0.22,
-    engineDeckStyle: 'louvered_slats',
-    signatures: ['countach_qv_hump', 'countach_ear_boxes', 'countach_arch_flares'],
-  },
-  'lamborghini-aventador-svj-2019': {
-    archetype: 'wedge_sharp',
-    noseTaper: 0.72,
-    tailTaper: 0.86,
-    noseDrop: 0.33,
-    fenderCrown: 0.036,
-    hoodCenterDip: -0.028,
-    waistPinch: 0.058,
-    rearHaunch: 0.056,
-    beltSharpness: 0.94,
-    archStyle: 'trapezoid',
-    engineDeckStyle: 'louvered_slats',
-    signatures: ['lambo_hex_intakes', 'splitter_diveplanes'],
-  },
-  'lamborghini-huracan-sto-2021': {
-    archetype: 'wedge_sharp',
-    noseTaper: 0.73,
-    tailTaper: 0.85,
-    noseDrop: 0.34,
-    fenderCrown: 0.032,
-    hoodCenterDip: -0.024,
-    waistPinch: 0.054,
-    rearHaunch: 0.048,
-    beltSharpness: 0.92,
-    archStyle: 'trapezoid',
-    engineDeckStyle: 'louvered_slats',
-    signatures: ['lambo_hex_intakes', 'p1_roof_snorkel', 'sto_shark_fin'],
-  },
-  'porsche-911-gt3-rs-2023': {
-    fenderCrown: 0.070,
-    hoodCenterDip: -0.038,
-    rearHaunch: 0.088,
-    flareStrength: 0.056,
-    signatures: ['porsche_torpedo_fenders', 'porsche_fender_louvers', 'gt3rs_roof_strakes'],
-  },
-  'ferrari-458-italia-2010': {
-    archetype: 'hyper_teardrop',
-    noseTaper: 0.74,
-    tailTaper: 0.82,
-    noseDrop: 0.42,
-    fenderCrown: 0.048,
-    hoodCenterDip: -0.036,
-    waistPinch: 0.060,
-    rearHaunch: 0.058,
-    beltSharpness: 0.20,
-    engineDeckStyle: 'glass_v12',
-    signatures: ['laferrari_f1_pylon'],
-  },
-  'mclaren-720s-2018': {
-    noseTaper: 0.71,
-    tailTaper: 0.75,
-    noseDrop: 0.36,
-    fenderCrown: 0.050,
-    hoodCenterDip: -0.038,
-    waistPinch: 0.078,
-    rearHaunch: 0.066,
-    beltSharpness: 0.16,
-    windshieldCurve: 0.96,
-    engineDeckStyle: 'glass_v12',
-    signatures: ['mclaren_eye_sockets', 'mclaren_door_channels'],
-  },
-  'audi-r8-v10-2022': {
-    archetype: 'wedge_sharp',
-    noseTaper: 0.79,
-    tailTaper: 0.85,
-    noseDrop: 0.42,
-    fenderCrown: 0.024,
-    hoodCenterDip: -0.015,
-    waistPinch: 0.040,
-    rearHaunch: 0.044,
-    beltSharpness: 0.76,
-    archStyle: 'round',
-    engineDeckStyle: 'glass_v12',
-    signatures: ['r8_sideblade'],
-  },
-  'ford-gt-2017': {
-    archetype: 'hyper_teardrop',
-    noseTaper: 0.75,
-    tailTaper: 0.76,
-    noseDrop: 0.38,
-    fenderCrown: 0.056,
-    hoodCenterDip: -0.040,
-    waistPinch: 0.115,
-    rearHaunch: 0.095,
-    beltSharpness: 0.32,
-    engineDeckStyle: 'glass_v12',
-    signatures: ['ford_gt_flying_buttresses', 'hood_vent_tunnels'],
-  },
-  'honda-nsx-na1-1991': {
-    archetype: 'wedge_sharp',
-    noseTaper: 0.78,
-    tailTaper: 0.86,
-    noseDrop: 0.36,
-    fenderCrown: 0.022,
-    hoodCenterDip: -0.012,
-    waistPinch: 0.038,
+    noseDrop: 0.64,
+    fenderCrown: 0.014,
+    hoodCenterDip: 0.018,
+    waistPinch: 0.020,
     rearHaunch: 0.036,
-    beltSharpness: 0.62,
-    archStyle: 'round',
-    windshieldCurve: 0.85,
-    engineDeckStyle: 'glass_v12',
-    signatures: ['nsx_flush_wing', 'nsx_side_intakes'],
-  },
-
-  // === DESPORTIVOS ===
-  'nissan-skyline-gtr-r34-1999': {
-    archetype: 'sedan_threebox',
-    noseTaper: 0.88,
-    tailTaper: 0.90,
-    noseDrop: 0.66,
-    beltSharpness: 0.78,
-    flareStrength: 0.058,
-    archStyle: 'round',
-    signatures: ['fmic_core', 'r34_box_arches'],
-  },
-  'nissan-gtr-r35-nismo-2024': {
-    archetype: 'sedan_threebox',
-    noseTaper: 0.85,
-    tailTaper: 0.88,
-    noseDrop: 0.60,
-    beltSharpness: 0.74,
-    flareStrength: 0.054,
-    signatures: ['fmic_core', 'r35_c_pillar_blade'],
-  },
-  'toyota-supra-mk4-1994': {
-    archetype: 'gt_longnose',
-    noseTaper: 0.78,
-    tailTaper: 0.82,
-    noseDrop: 0.50,
-    fenderCrown: 0.038,
-    hoodCenterDip: 0.026,
-    waistPinch: 0.055,
-    rearHaunch: 0.072,
-    beltSharpness: 0.16,
-    signatures: ['fmic_core', 'supra_side_scoops'],
-  },
-  'mazda-rx7-fd3s-1993': {
-    archetype: 'gt_longnose',
-    noseTaper: 0.74,
-    tailTaper: 0.78,
-    noseDrop: 0.42,
-    fenderCrown: 0.044,
-    hoodCenterDip: -0.018,
-    waistPinch: 0.068,
-    rearHaunch: 0.074,
-    beltSharpness: 0.10,
-    signatures: ['double_bubble_roof'],
-  },
-  'toyota-ae86-trueno-1985': {
-    archetype: 'hatch_box',
-    noseTaper: 0.88,
-    tailTaper: 0.90,
-    noseDrop: 0.56,
-    beltSharpness: 0.92,
-    flareStrength: 0.032,
-    archStyle: 'round',
-    signatures: ['panda_bumper_trim'],
-  },
-  'chevrolet-corvette-c8-z06-2023': {
-    archetype: 'wedge_sharp',
-    noseTaper: 0.74,
-    tailTaper: 0.86,
-    noseDrop: 0.40,
-    fenderCrown: 0.042,
-    hoodCenterDip: -0.026,
-    waistPinch: 0.060,
-    rearHaunch: 0.064,
-    beltSharpness: 0.80,
-    archStyle: 'round',
-    engineDeckStyle: 'glass_v12',
-    signatures: ['c8_boomerang_intakes'],
-  },
-  'dodge-viper-acr-2017': {
-    archetype: 'gt_longnose',
-    noseTaper: 0.76,
-    tailTaper: 0.84,
-    noseDrop: 0.44,
-    fenderCrown: 0.048,
-    hoodCenterDip: 0.036,
-    waistPinch: 0.066,
-    rearHaunch: 0.082,
-    beltSharpness: 0.24,
-    signatures: ['double_bubble_roof', 'viper_hood_gills', 'splitter_diveplanes'],
-  },
-  'lexus-lfa-2012': {
-    archetype: 'gt_longnose',
-    noseTaper: 0.77,
-    tailTaper: 0.82,
-    noseDrop: 0.46,
-    fenderCrown: 0.034,
-    hoodCenterDip: 0.014,
-    waistPinch: 0.056,
-    rearHaunch: 0.058,
-    beltSharpness: 0.56,
-    signatures: ['lfa_hood_slot', 'lfa_rear_vents'],
-  },
-  'alpine-a110-r-2023': {
-    archetype: 'porsche_911',
-    noseTaper: 0.77,
-    tailTaper: 0.79,
-    noseDrop: 0.48,
-    fenderCrown: 0.052,
-    hoodCenterDip: -0.014,
-    waistPinch: 0.048,
-    rearHaunch: 0.064,
-    beltSharpness: 0.22,
-    signatures: ['porsche_torpedo_fenders', 'double_bubble_roof'],
-  },
-
-  // === MUSCLE CARS ===
-  'ford-mustang-boss-429-1969': {
-    noseTaper: 0.86,
-    tailTaper: 0.86,
-    noseDrop: 0.74,
-    hoodCenterDip: 0.025,
-    rearHaunch: 0.062,
-    beltSharpness: 0.72,
-    chromeBumpers: true,
-    signatures: ['mustang_shotgun_scoop', 'chrome_bumpers'],
-  },
-  'dodge-charger-rt-1969': {
-    noseTaper: 0.90,
-    tailTaper: 0.89,
-    noseDrop: 0.82,
-    waistPinch: 0.046,
-    rearHaunch: 0.060,
-    beltSharpness: 0.82,
-    chromeBumpers: true,
-    signatures: ['charger_split_grille', 'charger_buttress_c_pillar', 'chrome_bumpers'],
-  },
-  'dodge-challenger-hellcat-2022': {
-    noseTaper: 0.92,
-    tailTaper: 0.92,
-    noseDrop: 0.86,
-    hoodCenterDip: 0.042,
-    flareStrength: 0.066,
-    beltSharpness: 0.78,
-    signatures: ['hellcat_widebody_flares'],
-  },
-  'chevrolet-camaro-zl1-1le-2022': {
-    noseTaper: 0.84,
-    tailTaper: 0.88,
-    noseDrop: 0.66,
-    hoodCenterDip: 0.036,
-    beltSharpness: 0.80,
-    signatures: ['splitter_diveplanes', 'black_track_hood'],
-  },
-  'ford-mustang-gt500-2022': {
-    noseTaper: 0.85,
-    tailTaper: 0.88,
-    noseDrop: 0.68,
-    hoodCenterDip: 0.040,
     beltSharpness: 0.68,
-    signatures: ['fmic_core'],
-  },
-  'pontiac-firebird-trans-am-1977': {
-    noseTaper: 0.84,
-    tailTaper: 0.86,
-    noseDrop: 0.64,
-    hoodCenterDip: 0.028,
-    rearHaunch: 0.060,
-    beltSharpness: 0.56,
-    signatures: ['transam_shaker_scoop', 'gold_pinstripe_trim'],
-  },
-
-  // === CLÁSSICOS ===
-  'mercedes-300sl-gullwing-1954': {
-    noseTaper: 0.76,
-    tailTaper: 0.72,
-    noseDrop: 0.62,
-    fenderCrown: 0.056,
-    hoodCenterDip: 0.038,
-    waistPinch: 0.048,
-    rearHaunch: 0.062,
-    beltSharpness: 0.08,
-    flareStrength: 0.052,
-    signatures: ['mercedes_300sl_star_bar', 'mercedes_300sl_eyebrows', 'chrome_bumpers'],
-  },
-  'ferrari-250-gto-1962': {
-    noseTaper: 0.70,
-    tailTaper: 0.74,
-    noseDrop: 0.54,
-    fenderCrown: 0.066,
-    hoodCenterDip: 0.034,
-    waistPinch: 0.058,
-    rearHaunch: 0.078,
-    beltSharpness: 0.06,
+    flareStrength: 0.044,
+    archStyle: 'round',
+    windshieldCurve: 0.56,
+    engineDeckStyle: 'closed',
+    mirrorStyle: 'stalk_aero',
     chromeBumpers: false,
-    signatures: ['ferrari_250_nostrils', 'plexi_headlight_covers'],
-  },
-  'shelby-cobra-427-1965': {
-    flareStrength: 0.084,
-    rearHaunch: 0.092,
-    signatures: ['cobra_rollhoops', 'cobra_sidepipes', 'chrome_bumperettes'],
-  },
-  'jaguar-e-type-1961': {
-    noseTaper: 0.69,
-    tailTaper: 0.68,
-    noseDrop: 0.54,
-    fenderCrown: 0.060,
-    hoodCenterDip: 0.044,
-    waistPinch: 0.050,
-    rearHaunch: 0.064,
-    beltSharpness: 0.05,
-    signatures: ['etype_clamshell_bulge', 'plexi_headlight_covers', 'chrome_bumpers'],
-  },
-  'aston-martin-db5-1964': {
-    noseTaper: 0.77,
-    tailTaper: 0.76,
-    noseDrop: 0.64,
-    fenderCrown: 0.052,
-    hoodCenterDip: 0.028,
-    waistPinch: 0.044,
-    rearHaunch: 0.056,
-    beltSharpness: 0.14,
-    signatures: ['aston_arch_grille', 'chrome_bumpers'],
-  },
-  'porsche-911-turbo-930-1975': {
-    fenderCrown: 0.068,
-    hoodCenterDip: -0.032,
-    rearHaunch: 0.092,
-    flareStrength: 0.066,
-    chromeBumpers: false,
-    signatures: ['porsche_torpedo_fenders', 'bellow_impact_bumpers'],
-  },
-  'delorean-dmc12-1981': {
-    archetype: 'wedge_sharp',
-    noseTaper: 0.84,
-    tailTaper: 0.88,
-    noseDrop: 0.44,
-    fenderCrown: 0.0,
-    hoodCenterDip: 0.0,
-    waistPinch: 0.0,
-    rearHaunch: 0.0,
-    beltSharpness: 0.96,
-    archStyle: 'trapezoid',
-    windshieldCurve: 0.18,
-    engineDeckStyle: 'louvered_slats',
-    signatures: ['black_rub_bumpers'],
-  },
-
-  // === ELÉTRICOS ===
-  'tesla-cybertruck-2024': {
-    signatures: ['cyber_triangular_bed', 'cyber_lightbars'],
-  },
-  'porsche-taycan-turbo-gt-2024': {
-    archetype: 'sedan_threebox',
-    noseTaper: 0.78,
-    tailTaper: 0.80,
-    noseDrop: 0.48,
-    fenderCrown: 0.048,
-    hoodCenterDip: -0.032,
-    waistPinch: 0.044,
-    rearHaunch: 0.064,
-    beltSharpness: 0.18,
-    signatures: ['porsche_torpedo_fenders'],
-  },
-  'tesla-model-s-plaid-2023': {
-    noseTaper: 0.80,
-    tailTaper: 0.82,
-    noseDrop: 0.56,
-    beltSharpness: 0.22,
-    windshieldCurve: 0.78,
     signatures: [],
   },
-  'hyundai-ioniq-5-n-2024': {
-    noseTaper: 0.88,
-    tailTaper: 0.90,
-    noseDrop: 0.72,
-    beltSharpness: 0.86,
-    flareStrength: 0.056,
-    archStyle: 'trapezoid',
-    signatures: ['ioniq_orange_trim'],
-  },
-  'lucid-air-sapphire-2024': {
-    noseTaper: 0.80,
-    tailTaper: 0.82,
-    noseDrop: 0.54,
-    beltSharpness: 0.24,
-    windshieldCurve: 0.80,
-    signatures: ['lucid_clamshell_chrome'],
-  },
-
-  // === SUV & 4x4 ===
-  'mercedes-amg-g63-2024': {
-    signatures: ['g63_fender_blinkers', 'g63_side_exhausts', 'g63_spare_cover', 'suv_running_boards'],
-  },
-  'lamborghini-urus-performante-2023': {
-    signatures: ['lambo_hex_intakes'],
-  },
-  'land-rover-defender-110-v8-2024': {
-    signatures: ['defender_alpine_windows', 'g63_spare_cover', 'suv_running_boards'],
-  },
-  'ford-f150-raptor-r-2024': {
-    signatures: ['raptor_marker_trio', 'raptor_wide_flares', 'suv_running_boards'],
-  },
-
-  // === SEDAN & RALLY ===
-  'bmw-m3-e30-1990': {
-    noseTaper: 0.90,
-    tailTaper: 0.91,
-    noseDrop: 0.78,
-    beltSharpness: 0.90,
-    flareStrength: 0.068,
-    archStyle: 'box_flare',
-    windshieldCurve: 0.26,
-    signatures: ['bmw_kidney_recessed', 'e30_box_flares'],
-  },
-  'lancia-delta-integrale-1993': {
-    noseTaper: 0.90,
-    tailTaper: 0.91,
-    noseDrop: 0.76,
-    beltSharpness: 0.90,
-    flareStrength: 0.078,
-    archStyle: 'box_flare',
-    windshieldCurve: 0.24,
-    signatures: ['e30_box_flares', 'martini_rally_flares'],
-  },
-  'audi-rs6-avant-gt-2024': {
-    noseTaper: 0.83,
-    tailTaper: 0.88,
-    noseDrop: 0.58,
-    beltSharpness: 0.72,
-    flareStrength: 0.056,
-    archStyle: 'round',
-    signatures: ['splitter_diveplanes'],
-  },
-  'subaru-impreza-22b-sti-1998': {
-    noseTaper: 0.86,
-    tailTaper: 0.88,
-    noseDrop: 0.66,
-    beltSharpness: 0.68,
-    flareStrength: 0.072,
-    archStyle: 'box_flare',
-    signatures: ['fmic_core', 'e30_box_flares'],
-  },
-  'mitsubishi-lancer-evo-ix-2006': {
-    noseTaper: 0.86,
-    tailTaper: 0.88,
-    noseDrop: 0.68,
-    beltSharpness: 0.74,
-    flareStrength: 0.060,
-    archStyle: 'round',
-    signatures: ['fmic_core', 'evo_vortex_roof'],
-  },
-  'alfa-romeo-giulia-gtam-2021': {
-    noseTaper: 0.83,
-    tailTaper: 0.86,
-    noseDrop: 0.58,
-    beltSharpness: 0.36,
-    flareStrength: 0.054,
-    archStyle: 'round',
-    signatures: ['splitter_diveplanes'],
-  },
-  'volkswagen-golf-gti-mk1-1983': {
+  van_passenger: {
+    archetype: 'van_passenger',
     noseTaper: 0.92,
-    tailTaper: 0.92,
-    noseDrop: 0.84,
-    beltSharpness: 0.92,
-    flareStrength: 0.038,
+    tailTaper: 0.95,
+    noseDrop: 0.82,
+    fenderCrown: 0.008,
+    hoodCenterDip: 0.010,
+    waistPinch: 0.0,
+    rearHaunch: 0.0,
+    beltSharpness: 0.78,
+    flareStrength: 0.034,
     archStyle: 'round',
-    windshieldCurve: 0.20,
-    signatures: ['black_rub_bumpers'],
+    windshieldCurve: 0.28,
+    engineDeckStyle: 'closed',
+    mirrorStyle: 'suv_square',
+    chromeBumpers: false,
+    signatures: [],
   },
-  'bmw-m5-cs-2022': {
-    noseTaper: 0.84,
-    tailTaper: 0.87,
-    noseDrop: 0.62,
-    beltSharpness: 0.64,
-    flareStrength: 0.040,
-    signatures: ['bmw_kidney_recessed', 'm5_gold_halos'],
-  },
-  'aston-martin-valour-2024': {
-    noseTaper: 0.84,
-    tailTaper: 0.86,
-    noseDrop: 0.74,
-    fenderCrown: 0.044,
-    hoodCenterDip: 0.022,
-    waistPinch: 0.044,
-    rearHaunch: 0.072,
-    beltSharpness: 0.64,
-    flareStrength: 0.050,
-    engineDeckStyle: 'louvered_slats',
-    signatures: ['aston_arch_grille', 'valour_horseshoe_hood', 'kamm_tail_blade'],
+  van_cargo: {
+    archetype: 'van_cargo',
+    noseTaper: 0.93,
+    tailTaper: 0.97,
+    noseDrop: 0.88,
+    fenderCrown: 0.006,
+    hoodCenterDip: 0.006,
+    waistPinch: 0.0,
+    rearHaunch: 0.0,
+    beltSharpness: 0.88,
+    flareStrength: 0.030,
+    archStyle: 'trapezoid',
+    windshieldCurve: 0.16,
+    engineDeckStyle: 'closed',
+    mirrorStyle: 'suv_square',
+    chromeBumpers: false,
+    signatures: [],
   },
 };
+
+const CAR_DNA_OVERRIDES = {};
 
 function getCarDesignDNA(car) {
   const style = car?.geometry?.body_style || 'wedge_supercar';
@@ -13512,7 +13519,7 @@ function renderAutopsySvg(car, paintHex = null, activeSubsystem = 'all') {
   const windTopX = isCyber ? lerp(xRearEnd, xFrontEnd, 0.50) : lerp(xCabFront, xCabRear, 0.30);
   const rearRoofX = isCyber
     ? windTopX
-    : g.roof_type === 'hatch' || g.roof_type === 'suv_box' || g.roof_type === 'wagon'
+    : g.roof_type === 'hatch' || g.roof_type === 'suv_box' || g.roof_type === 'wagon' || g.roof_type === 'van_cargo' || g.roof_type === 'van_passenger'
       ? xCabRear + 10
       : lerp(xCabRear, xCabFront, 0.25);
 
@@ -14609,7 +14616,12 @@ function evaluateCarProfile(u, g, dna) {
   const zRear = zMin + g.rear_overhang;
   const wheelR = g.wheel_radius;
 
-  const isBoxy = dna.archetype === 'suv_utility' || dna.archetype === 'pickup_truck';
+  const isVan =
+    dna.archetype === 'van_cargo' ||
+    dna.archetype === 'van_passenger' ||
+    g.roof_type === 'van_cargo' ||
+    g.roof_type === 'van_passenger';
+  const isBoxy = dna.archetype === 'suv_utility' || dna.archetype === 'pickup_truck' || isVan;
   const isCyber = dna.archetype === 'cyber_origami';
   const isPickup = dna.archetype === 'pickup_truck';
   const isMidArch = dna.archetype === 'hyper_teardrop' || dna.archetype === 'wedge_sharp';
@@ -14724,17 +14736,21 @@ function evaluateCarProfile(u, g, dna) {
       roofHalfW = halfW * 0.85;
     }
   } else if (g.roof_type !== 'roadster') {
-    const windSlope = isBoxy ? 0.065 : isMidArch ? 0.16 : 0.13;
+    const windSlope = isVan ? 0.085 : isBoxy ? 0.065 : isMidArch ? 0.16 : 0.13;
     const windEnd = cabStart - windSlope;
-    const isHatchLike = g.roof_type === 'hatch' || g.roof_type === 'suv_box' || g.roof_type === 'wagon';
+    const isHatchLike =
+      g.roof_type === 'hatch' ||
+      g.roof_type === 'suv_box' ||
+      g.roof_type === 'wagon' ||
+      isVan;
     const isContinuousFastback =
       g.roof_type === 'fastback' || dna.archetype === 'porsche_911' || g.body_style === 'porsche_gt';
 
     const glassStartU = cabStart + 0.015;
     const glassEndU = isContinuousFastback
       ? Math.max(0.05, cabEnd - 0.07)
-      : Math.max(0.04, cabEnd - (isHatchLike ? 0.03 : 0.02));
-    const rearGlassStart = cabEnd + (isHatchLike ? 0.04 : isContinuousFastback ? 0.15 : 0.10);
+      : Math.max(0.03, cabEnd - (isHatchLike ? 0.025 : 0.02));
+    const rearGlassStart = cabEnd + (isVan ? 0.045 : isHatchLike ? 0.04 : isContinuousFastback ? 0.15 : 0.10);
 
     if (u <= glassStartU && u >= glassEndU) {
       hasCabin = true;
@@ -14749,7 +14765,7 @@ function evaluateCarProfile(u, g, dna) {
         roofHalfW = halfW * g.cabin_width_ratio;
       } else {
         const t = (rearGlassStart - u) / Math.max(0.04, rearGlassStart - glassEndU);
-        const dropTarget = isHatchLike ? lerp(H, upperY, 0.42) : upperY;
+        const dropTarget = isVan ? lerp(H, upperY, 0.22) : isHatchLike ? lerp(H, upperY, 0.42) : upperY;
         roofY = lerp(H, dropTarget, isBoxy ? t : smoothstep(t));
         roofHalfW = lerp(halfW * g.cabin_width_ratio, halfW * 0.83 * widthScale, smoothstep(t));
       }
@@ -14926,7 +14942,13 @@ function buildCarModel(car, overrides = {}) {
   const finish = overrides.finish || car.paint_finish || 'metallic';
   const isCyber = dna.archetype === 'cyber_origami';
   const isClassic = dna.chromeBumpers || g.body_style === 'classic_gt' || g.body_style === 'classic_roadster';
-  const isBoxy = dna.archetype === 'suv_utility' || dna.archetype === 'pickup_truck';
+  const isVan =
+    dna.archetype === 'van_cargo' ||
+    dna.archetype === 'van_passenger' ||
+    g.roof_type === 'van_cargo' ||
+    g.roof_type === 'van_passenger';
+  const isCargoVan = g.roof_type === 'van_cargo' || dna.archetype === 'van_cargo';
+  const isBoxy = dna.archetype === 'suv_utility' || dna.archetype === 'pickup_truck' || isVan;
   const isPickup = dna.archetype === 'pickup_truck';
 
   const paintMat = new THREE.MeshPhysicalMaterial({
@@ -15913,17 +15935,22 @@ function buildCarModel(car, overrides = {}) {
     const windRows = [];
     const sideWinL = [];
     const sideWinR = [];
+    const sideCargoL = [];
+    const sideCargoR = [];
     const rearRows = [];
     const roofRows = [];
 
-    const windEndU = isCyber ? 0.50 : g.cabin_start - (isBoxy ? 0.065 : dna.archetype === 'hyper_teardrop' || dna.archetype === 'wedge_sharp' ? 0.16 : 0.13);
-    const isHatchLike = g.roof_type === 'hatch' || g.roof_type === 'suv_box' || g.roof_type === 'wagon';
+    const windEndU = isCyber
+      ? 0.50
+      : g.cabin_start - (isVan ? 0.085 : isBoxy ? 0.065 : dna.archetype === 'hyper_teardrop' || dna.archetype === 'wedge_sharp' ? 0.16 : 0.13);
+    const isHatchLike = g.roof_type === 'hatch' || g.roof_type === 'suv_box' || g.roof_type === 'wagon' || isVan;
     const isContFast = g.roof_type === 'fastback' || dna.archetype === 'porsche_911' || g.body_style === 'porsche_gt';
-    const rearGlassStartU = isCyber ? 0.48 : g.cabin_end + (isHatchLike ? 0.04 : isContFast ? 0.15 : 0.10);
+    const rearGlassStartU = isCyber ? 0.48 : g.cabin_end + (isVan ? 0.045 : isHatchLike ? 0.04 : isContFast ? 0.15 : 0.10);
+    const cargoSplitU = windEndU - 0.16;
 
     for (let i = 0; i <= cabStations; i++) {
       const uStart = isCyber ? 0.91 : g.cabin_start + 0.015;
-      const uEnd = isCyber ? 0.04 : (isContFast ? Math.max(0.05, g.cabin_end - 0.07) : Math.max(0.04, g.cabin_end - (isHatchLike ? 0.03 : 0.02)));
+      const uEnd = isCyber ? 0.04 : (isContFast ? Math.max(0.05, g.cabin_end - 0.07) : Math.max(0.03, g.cabin_end - (isHatchLike ? 0.025 : 0.02)));
       const u = lerp(uEnd, uStart, i / cabStations);
       const p = evaluateCarProfile(u, g, dna);
       if (!p.hasCabin) continue;
@@ -15954,17 +15981,24 @@ function buildCarModel(car, overrides = {}) {
         ]);
       }
 
-      // Swept Side Window Strips (Tumblehome curves smoothly upward)
-      sideWinL.push([
+      // Swept Side Window Strips (or solid cargo panels aft of front cab for Cargo Vans)
+      const rowL = [
         [-baseW, yb + 0.01, p.z],
         [-lerp(baseW, topW, 0.55), lerp(yb, yt, 0.56), p.z],
         [-topW * 0.97, yt - 0.016, p.z],
-      ]);
-      sideWinR.push([
+      ];
+      const rowR = [
         [topW * 0.97, yt - 0.016, p.z],
         [lerp(baseW, topW, 0.55), lerp(yb, yt, 0.56), p.z],
         [baseW, yb + 0.01, p.z],
-      ]);
+      ];
+      if (isCargoVan && u < cargoSplitU) {
+        sideCargoL.push(rowL);
+        sideCargoR.push(rowR);
+      } else {
+        sideWinL.push(rowL);
+        sideWinR.push(rowR);
+      }
 
       // Solid Painted Roof Panel
       if (u <= windEndU + 0.025 && u >= rearGlassStartU - 0.025) {
@@ -15985,11 +16019,15 @@ function buildCarModel(car, overrides = {}) {
       greenhouseGroup.add(new THREE.Mesh(createSurfacePatchGeometry(windRows, true), glassMat));
     }
     if (rearRows.length >= 2) {
-      greenhouseGroup.add(new THREE.Mesh(createSurfacePatchGeometry(rearRows, true), glassMat));
+      greenhouseGroup.add(new THREE.Mesh(createSurfacePatchGeometry(rearRows, true), isCargoVan ? paintMat : glassMat));
     }
     if (sideWinL.length >= 2) {
       greenhouseGroup.add(new THREE.Mesh(createSurfacePatchGeometry(sideWinL, true), glassMat));
       greenhouseGroup.add(new THREE.Mesh(createSurfacePatchGeometry(sideWinR, true), glassMat));
+    }
+    if (sideCargoL.length >= 2) {
+      greenhouseGroup.add(registerMesh(new THREE.Mesh(createSurfacePatchGeometry(sideCargoL, true), paintMat)));
+      greenhouseGroup.add(registerMesh(new THREE.Mesh(createSurfacePatchGeometry(sideCargoR, true), paintRightMat)));
     }
 
     const roofMat = g.roof_type === 'black_canopy' || dna.signatures.includes('koenigsegg_carbon')
@@ -16665,6 +16703,26 @@ function buildCarModel(car, overrides = {}) {
       fin.rotation.x = -0.35;
       spoilerGroup.add(fin);
     }
+  } else if (spType === 'roof_rack') {
+    const rackSpanZ = Math.max(0.95, (zCabFront - zCabRear) * 0.72);
+    const rackZ = lerp(zCabRear, zCabFront, 0.45);
+    const rackHalfX = W * (g.cabin_width_ratio || 0.78) * 0.42;
+    for (const s of [-1, 1]) {
+      const rail = registerMesh(
+        new THREE.Mesh(createBevelBoxGeo(0.036, 0.038, rackSpanZ, 0.010), trimMat),
+        false
+      );
+      rail.position.set(s * rackHalfX, H + 0.034, rackZ);
+      spoilerGroup.add(rail);
+    }
+    for (const zf of [-0.36, 0.0, 0.36]) {
+      const bar = registerMesh(
+        new THREE.Mesh(createBevelBoxGeo(rackHalfX * 2.04, 0.024, 0.044, 0.006), chromeMat),
+        false
+      );
+      bar.position.set(0, H + 0.044, rackZ + zf * rackSpanZ);
+      spoilerGroup.add(bar);
+    }
   } else if (spType === 'roof_rally') {
     const rWing = registerMesh(new THREE.Mesh(createAirfoilWingGeo(W * 0.72, 0.21, 0.030), paintMat), false);
     rWing.position.set(0, H + 0.04, zCabRear - 0.05);
@@ -16813,6 +16871,9 @@ async function buildRealCarModel(car, cfg) {
 
   holder.updateMatrixWorld(true);
   const rotBox = new THREE.Box3().setFromObject(holder);
+  if (rotBox.isEmpty()) {
+    throw new Error('O ficheiro glTF/GLB não contém malhas 3D visíveis.');
+  }
   const rotSize = new THREE.Vector3();
   rotBox.getSize(rotSize);
 
@@ -16821,7 +16882,9 @@ async function buildRealCarModel(car, cfg) {
   const targetW = Number(g.width) || 1.9;
   const targetH = Number(g.height) || 1.3;
   const scaleMult = cfg.scale != null && Number(cfg.scale) > 0 ? Number(cfg.scale) : 1;
-  const uniformScale = (targetL / Math.max(0.01, rotSize.z)) * scaleMult;
+  const spanRef = Math.max(0.05, rotSize.z, rotSize.x * 0.5);
+  const rawScale = (targetL / spanRef) * scaleMult;
+  const uniformScale = Number.isFinite(rawScale) ? Math.max(0.0005, Math.min(500, rawScale)) : 1;
   holder.scale.setScalar(uniformScale);
 
   holder.updateMatrixWorld(true);
@@ -17174,13 +17237,16 @@ const BODY_STYLE_LABELS = {
   muscle_coupe: 'Muscle Coupé',
   jdm_coupe: 'Coupé Desportivo JDM',
   sedan_sport: 'Berlina Desportiva',
-  hot_hatch: 'Hot-Hatch / Rally',
+  hot_hatch: 'Citadino / Hot-Hatch',
   suv_boxy: 'Todo-o-Terreno 4x4',
   suv_sport: 'Super-SUV',
   classic_gt: 'GT Clássico',
   classic_roadster: 'Roadster Aberto',
+  wagon_estate: 'Carrinha Familiar',
+  van_passenger: 'Carrinha Passageiros / Van',
+  van_cargo: 'Carrinha Furgão (Comercial)',
   cyber_wedge: 'Exoesqueleto Poligonal',
-  pickup: 'Pick-up Off-Road',
+  pickup: 'Pick-up 4x4',
 };
 
 const DOOR_TYPE_LABELS = {
@@ -17307,6 +17373,65 @@ const dom = {
   specWidth: document.getElementById('specWidth'),
   specHeight: document.getElementById('specHeight'),
   specBodyType: document.getElementById('specBodyType'),
+  openCreateCarBtn: document.getElementById('openCreateCarBtn'),
+  specActionsBox: document.getElementById('specActionsBox'),
+  editDesignBtn: document.getElementById('editDesignBtn'),
+  attachGlbInput: document.getElementById('attachGlbInput'),
+  rotateRealModelBtn: document.getElementById('rotateRealModelBtn'),
+  deleteCustomCarBtn: document.getElementById('deleteCustomCarBtn'),
+  carActionStatus: document.getElementById('carActionStatus'),
+  createCarModal: document.getElementById('createCarModal'),
+  designerModalTitle: document.getElementById('designerModalTitle'),
+  createCarForm: document.getElementById('createCarForm'),
+  newCarGlbInput: document.getElementById('newCarGlbInput'),
+  newCarBrand: document.getElementById('newCarBrand'),
+  newCarModel: document.getElementById('newCarModel'),
+  newCarYear: document.getElementById('newCarYear'),
+  newCarCategory: document.getElementById('newCarCategory'),
+  newCarEngine: document.getElementById('newCarEngine'),
+  newCarHp: document.getElementById('newCarHp'),
+  newCarSpeed: document.getElementById('newCarSpeed'),
+  newCarAccel: document.getElementById('newCarAccel'),
+  newCarWeight: document.getElementById('newCarWeight'),
+  newCarDrivetrain: document.getElementById('newCarDrivetrain'),
+  newCarBodyStyle: document.getElementById('newCarBodyStyle'),
+  newCarDoorType: document.getElementById('newCarDoorType'),
+  newCarColor: document.getElementById('newCarColor'),
+  newCarFinish: document.getElementById('newCarFinish'),
+  newCarDesc: document.getElementById('newCarDesc'),
+  designLength: document.getElementById('designLength'),
+  designWidth: document.getElementById('designWidth'),
+  designHeight: document.getElementById('designHeight'),
+  designClearance: document.getElementById('designClearance'),
+  designNoseHeight: document.getElementById('designNoseHeight'),
+  designHoodHeight: document.getElementById('designHoodHeight'),
+  designCabStart: document.getElementById('designCabStart'),
+  designCabEnd: document.getElementById('designCabEnd'),
+  designWheelR: document.getElementById('designWheelR'),
+  valLength: document.getElementById('valLength'),
+  valWidth: document.getElementById('valWidth'),
+  valHeight: document.getElementById('valHeight'),
+  valClearance: document.getElementById('valClearance'),
+  valNoseHeight: document.getElementById('valNoseHeight'),
+  valHoodHeight: document.getElementById('valHoodHeight'),
+  valCabStart: document.getElementById('valCabStart'),
+  valCabEnd: document.getElementById('valCabEnd'),
+  valWheelR: document.getElementById('valWheelR'),
+  designHeadlights: document.getElementById('designHeadlights'),
+  designTaillights: document.getElementById('designTaillights'),
+  designGrille: document.getElementById('designGrille'),
+  designSpokeStyle: document.getElementById('designSpokeStyle'),
+  designSpoiler: document.getElementById('designSpoiler'),
+  designIntake: document.getElementById('designIntake'),
+  designExhaust: document.getElementById('designExhaust'),
+  designCaliperColor: document.getElementById('designCaliperColor'),
+  designStripeColor: document.getElementById('designStripeColor'),
+  designHasStripes: document.getElementById('designHasStripes'),
+  designHasSpareTire: document.getElementById('designHasSpareTire'),
+  designHasPopups: document.getElementById('designHasPopups'),
+  designHasRollcage: document.getElementById('designHasRollcage'),
+  createCarStatus: document.getElementById('createCarStatus'),
+  submitCreateCarBtn: document.getElementById('submitCreateCarBtn'),
 };
 
 // Three.js Globals
@@ -17603,18 +17728,55 @@ function startAnimationLoop() {
 // =========================================================================
 // DATA LOADING & FILTERING
 // =========================================================================
-async function loadDatabase() {
+const CUSTOM_CARS_LS_KEY = 'auto3d_custom_cars_v1';
+
+function readLocalCustomCars() {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(CUSTOM_CARS_LS_KEY) || '[]');
+    return Array.isArray(parsed) ? parsed : [];
+  } catch (_) {
+    return [];
+  }
+}
+
+function writeLocalCustomCars(list) {
+  try {
+    localStorage.setItem(CUSTOM_CARS_LS_KEY, JSON.stringify(list));
+  } catch (_) {}
+}
+
+function setActionStatus(el, message, isError = false) {
+  if (!el) return;
+  if (!message) {
+    el.hidden = true;
+    el.textContent = '';
+    el.classList.remove('error');
+    return;
+  }
+  el.hidden = false;
+  el.textContent = message;
+  el.classList.toggle('error', isError);
+}
+
+async function loadDatabase(selectCarId = null) {
   const embedded = Array.isArray(window.__EMBEDDED_CARS__) ? window.__EMBEDDED_CARS__ : [];
   let loadedFromApi = false;
   if (window.location.protocol !== 'file:') {
     try {
-      const [filtersRes, carsRes] = await Promise.all([
+      const [filtersRes, carsRes, modelsRes] = await Promise.all([
         fetch('/api/filters'),
         fetch('/api/cars'),
+        fetch('/api/models').catch(() => null),
       ]);
       if (filtersRes.ok && carsRes.ok) {
         const filtersData = await filtersRes.json();
         const carsData = await carsRes.json();
+        if (modelsRes && modelsRes.ok) {
+          const modelsData = await modelsRes.json();
+          if (modelsData && typeof modelsData.models === 'object') {
+            window.__CAR_MODELS__ = modelsData.models;
+          }
+        }
         state.apiConnected = true;
         state.allCars = carsData.cars;
         state.stats = filtersData.stats;
@@ -17626,15 +17788,20 @@ async function loadDatabase() {
   }
   if (!loadedFromApi) {
     state.apiConnected = false;
-    state.allCars = embedded;
+    const localCustom = readLocalCustomCars();
+    const seen = new Set(embedded.map((c) => c.id));
+    state.allCars = [...embedded, ...localCustom.filter((c) => c && c.id && !seen.has(c.id))];
     if (window.__EMBEDDED_STATS__) state.stats = window.__EMBEDDED_STATS__;
-    populateFilterControlsFromLocal(embedded);
-    dom.dbCountBadge.textContent = `${embedded.length} Modelos • HTML`;
+    populateFilterControlsFromLocal(state.allCars);
+    dom.dbCountBadge.textContent = `${state.allCars.length} Modelos • HTML`;
   }
 
   applyFilters();
-  if (state.filteredCars.length > 0) {
-    selectCar(state.filteredCars[0]);
+  const target = (selectCarId && state.allCars.find((c) => c.id === selectCarId)) || state.filteredCars[0];
+  if (target) {
+    selectCar(target);
+  } else {
+    clearActiveCarView();
   }
 }
 
@@ -17729,12 +17896,27 @@ function applyFilters() {
 
 function renderCarList() {
   dom.carList.innerHTML = '';
+  if (state.allCars.length === 0) {
+    const emptyBox = document.createElement('div');
+    emptyBox.className = 'empty-catalog-card';
+    emptyBox.innerHTML = `
+      <h3>Base de Dados Vazia</h3>
+      <p>Ainda não tens veículos guardados. Cria carros, carrinhas, pick-ups ou carrega modelos <code>.glb</code>.</p>
+      <button type="button" class="action-btn primary">+ Criar Primeiro Veículo</button>
+    `;
+    emptyBox.querySelector('button').addEventListener('click', () => {
+      dom.openCreateCarBtn?.click();
+    });
+    dom.carList.appendChild(emptyBox);
+    return;
+  }
+
   if (state.filteredCars.length === 0) {
     const empty = document.createElement('div');
     empty.style.padding = '24px 12px';
     empty.style.textAlign = 'center';
     empty.style.color = 'var(--text-secondary)';
-    empty.textContent = 'Nenhum carro corresponde aos filtros atuais.';
+    empty.textContent = 'Nenhum veículo corresponde aos filtros atuais.';
     dom.carList.appendChild(empty);
     return;
   }
@@ -17773,6 +17955,9 @@ function mountCarObject(obj) {
     disposeObject3D(state.activeCarObj);
   }
   state.activeCarObj = obj;
+  if (dom.rotateRealModelBtn) {
+    dom.rotateRealModelBtn.hidden = !obj.userData?.isRealModel;
+  }
   if (state.toggles.wireframe) {
     applyWireframeMode(true);
   }
@@ -17781,12 +17966,14 @@ function mountCarObject(obj) {
 }
 
 function loadRealModelIfAvailable(car) {
-  if (!car || !scene || state.autopsy.active || window.location.protocol === 'file:') return;
+  if (!car || !scene || state.autopsy.active) return;
   const cfg = window.__CAR_MODELS__?.[car.id];
   if (!cfg || !cfg.url) return;
+  if (window.location.protocol === 'file:' && !cfg.url.startsWith('blob:')) return;
 
+  const loadCfg = cfg._v && !cfg.url.startsWith('blob:') ? { ...cfg, url: `${cfg.url}?v=${cfg._v}` } : cfg;
   const token = ++RealCarModels.token;
-  buildRealCarModel(car, cfg)
+  buildRealCarModel(car, loadCfg)
     .then((root) => {
       if (token !== RealCarModels.token || state.activeCar !== car || state.autopsy.active) {
         disposeObject3D(root);
@@ -17800,28 +17987,110 @@ function loadRealModelIfAvailable(car) {
     })
     .catch((err) => {
       console.warn(`Falha ao carregar modelo glTF de ${car.id}, mantendo procedural:`, err);
+      if (token === RealCarModels.token && state.activeCar === car) {
+        setActionStatus(dom.carActionStatus, 'Não foi possível carregar o .glb (verifica se não usa compressão Draco).', true);
+      }
     });
 }
 
-function selectCar(car) {
-  state.activeCar = car;
-  state.paintOverride = { color: car.default_color, finish: car.paint_finish };
+function buildSafeCarMesh(car) {
+  try {
+    if (dom.viewportStatus && !dom.viewportStatus.hidden) {
+      dom.viewportStatus.hidden = true;
+    }
+    return buildCarModel(car);
+  } catch (err) {
+    console.error('Erro ao construir modelo 3D:', err);
+    if (dom.viewportStatus) {
+      dom.viewportStatus.hidden = false;
+      dom.viewportStatus.textContent = `Erro no gerador 3D: ${err?.message || err}`;
+    }
+    return null;
+  }
+}
 
-  // Reset doors, hood & popups cleanly when switching car
-  state.toggles.doorsOpen = false;
-  state.toggles.hoodOpen = false;
-  state.toggles.popupsUp = Boolean(car.geometry.has_popups && state.toggles.lightsOn);
-  state.anim.doorProgress = 0;
-  state.anim.hoodProgress = 0;
-  state.anim.explodeProgress = state.autopsy.active ? state.autopsy.explode : 0;
-  state.anim.popupProgress = state.toggles.popupsUp ? 1 : 0;
+function getStarterPrototypeCar() {
+  const templates = window.__STYLE_TEMPLATES__ || {};
+  const baseGeo = templates.wedge_supercar || {
+    body_style: 'wedge_supercar',
+    length: 4.50,
+    width: 1.96,
+    height: 1.20,
+    front_overhang: 0.96,
+    rear_overhang: 0.95,
+    ground_clearance: 0.11,
+    nose_height: 0.44,
+    hood_height: 0.68,
+    beltline_height: 0.80,
+    cabin_start: 0.59,
+    cabin_end: 0.25,
+    cabin_width_ratio: 0.72,
+    rear_deck_height: 0.82,
+    wheel_radius: 0.34,
+    wheel_width: 0.30,
+    spoke_style: 'twin_5',
+    spoiler_type: 'active_wing',
+    headlight_style: 'sleek_led',
+    taillight_style: 'bar_futuristic',
+    grille_style: 'splitter_wide',
+    exhaust_style: 'quad_round',
+    intake_style: 'side_channel',
+    roof_type: 'coupe',
+    door_type: 'scissor',
+  };
+  return {
+    id: '__starter_prototype__',
+    brand: 'Protótipo',
+    model: 'Base 3D (Sem Guardar)',
+    year: 2025,
+    category: 'Pré-visualização 3D',
+    country: 'Auto3D',
+    engine: 'Base Procedural 3D',
+    horsepower: 650,
+    torque_nm: 715,
+    zero_to_100: 3.1,
+    top_speed_kmh: 315,
+    drivetrain: 'AWD',
+    transmission: '7-vel. Dupla Embraiagem',
+    weight_kg: 1480,
+    price_eur: 85000,
+    description: 'Base de dados vazia. Roda o modelo 3D livremente ou clica em "+ Criar Veículo" para desenhar carros, carrinhas ou importar um .glb e guardar.',
+    default_color: '#0e579b',
+    paint_finish: 'metallic',
+    palette: [
+      { name: 'Azul Estúdio', hex: '#0e579b', finish: 'metallic' },
+      { name: 'Prata Glaciar', hex: '#d8e0ea', finish: 'metallic' },
+      { name: 'Vermelho Corsa', hex: '#d90429', finish: 'solid' },
+      { name: 'Preto Carbono', hex: '#1b1f27', finish: 'matte' },
+    ],
+    interior_color: '#1e2026',
+    caliper_color: '#38bdf8',
+    geometry: { ...baseGeo, body_style: baseGeo.body_style || 'wedge_supercar' },
+    is_custom: 0,
+  };
+}
 
-  // Highlight active card
-  document.querySelectorAll('.car-card').forEach((el) => {
-    el.classList.toggle('active', el.dataset.id === car.id);
-  });
+function clearActiveCarView() {
+  RealCarModels.token++;
+  state.activeCar = null;
+  const starter = getStarterPrototypeCar();
+  state.paintOverride = { color: starter.default_color, finish: starter.paint_finish };
+  state.autopsy.active = false;
+  if (dom.autopsyPanel) dom.autopsyPanel.hidden = true;
+  if (dom.toggleAutopsyBtn) dom.toggleAutopsyBtn.classList.remove('active');
 
-  // Update Hero & Specs UI
+  renderHeroAndSpecs(starter);
+  renderPaintSwatches(starter);
+  if (dom.specActionsBox) dom.specActionsBox.hidden = true;
+  setActionStatus(dom.carActionStatus, '');
+
+  if (scene) {
+    const obj = buildSafeCarMesh(starter);
+    if (obj) mountCarObject(obj);
+  }
+}
+
+function renderHeroAndSpecs(car) {
   dom.heroCategory.textContent = car.category;
   dom.heroYear.textContent = car.year;
   dom.heroCountry.textContent = car.country;
@@ -17843,10 +18112,9 @@ function selectCar(car) {
   dom.specWeight.textContent = `${car.weight_kg} kg`;
   dom.specPrice.textContent = formatEur.format(car.price_eur);
 
-  // Performance bars
-  const hpPct = Math.min(100, Math.round((car.horsepower / Math.max(1000, state.stats.max_hp)) * 100));
+  const hpPct = Math.min(100, Math.round((car.horsepower / Math.max(1000, state.stats.max_hp || 1000)) * 100));
   const accelPct = Math.min(100, Math.max(12, Math.round((1 - (car.zero_to_100 - 1.7) / 8.5) * 100)));
-  const speedPct = Math.min(100, Math.round((car.top_speed_kmh / Math.max(400, state.stats.max_speed)) * 100));
+  const speedPct = Math.min(100, Math.round((car.top_speed_kmh / Math.max(350, state.stats.max_speed || 350)) * 100));
   const pwrRatio = (car.horsepower / (car.weight_kg / 1000)).toFixed(0);
   const pwrPct = Math.min(100, Math.round((Number(pwrRatio) / 1150) * 100));
 
@@ -17868,6 +18136,27 @@ function selectCar(car) {
   dom.specBodyType.textContent = `${BODY_STYLE_LABELS[car.geometry.body_style] || car.geometry.body_style} • ${
     DOOR_TYPE_LABELS[car.geometry.door_type || 'standard']
   }`;
+}
+
+function selectCar(car) {
+  state.activeCar = car;
+  state.paintOverride = { color: car.default_color, finish: car.paint_finish };
+
+  // Reset doors, hood & popups cleanly when switching car
+  state.toggles.doorsOpen = false;
+  state.toggles.hoodOpen = false;
+  state.toggles.popupsUp = Boolean(car.geometry.has_popups && state.toggles.lightsOn);
+  state.anim.doorProgress = 0;
+  state.anim.hoodProgress = 0;
+  state.anim.explodeProgress = state.autopsy.active ? state.autopsy.explode : 0;
+  state.anim.popupProgress = state.toggles.popupsUp ? 1 : 0;
+
+  // Highlight active card
+  document.querySelectorAll('.car-card').forEach((el) => {
+    el.classList.toggle('active', el.dataset.id === car.id);
+  });
+
+  renderHeroAndSpecs(car);
 
   // Update Door Button text & Pop-up button visibility
   const doorLabelMap = {
@@ -17881,12 +18170,20 @@ function selectCar(car) {
   dom.togglePopupsBtn.hidden = !car.geometry.has_popups;
   dom.togglePopupsBtn.classList.toggle('active', state.toggles.popupsUp);
 
+  if (dom.specActionsBox) dom.specActionsBox.hidden = false;
+  if (dom.deleteCustomCarBtn) dom.deleteCustomCarBtn.hidden = !car.is_custom;
+  if (dom.rotateRealModelBtn) dom.rotateRealModelBtn.hidden = true;
+  if (dom.attachGlbInput) dom.attachGlbInput.value = '';
+  const hasReal = Boolean(window.__CAR_MODELS__?.[car.id]?.url);
+  setActionStatus(dom.carActionStatus, hasReal ? 'Modelo 3D real (.glb/.gltf) associado.' : '');
+
   renderPaintSwatches(car);
 
   // Build 3D Mesh (procedural imediato + modelo glTF/GLB real assíncrono se existir)
   if (scene) {
     RealCarModels.token++;
-    mountCarObject(buildCarModel(car));
+    const meshObj = buildSafeCarMesh(car);
+    if (meshObj) mountCarObject(meshObj);
     loadRealModelIfAvailable(car);
   }
   renderAutopsyPanel();
@@ -18013,7 +18310,7 @@ function bindSvgInteractivity(container) {
 }
 
 function renderAutopsyPanel() {
-  const car = state.activeCar;
+  const car = state.activeCar || (state.activeCarObj ? getStarterPrototypeCar() : null);
   if (!car) return;
   const active = state.autopsy.active;
   dom.autopsyPanel.hidden = !active;
@@ -18231,17 +18528,518 @@ function bindEvents() {
   });
 
   // Modals
+  let previewGlbUrl = null;
+  function revokeDesignerPreviewGlb() {
+    if (previewGlbUrl) {
+      URL.revokeObjectURL(previewGlbUrl);
+      previewGlbUrl = null;
+    }
+  }
+
+  function closeDesignerModal(restoreActive = true) {
+    if (dom.createCarModal) dom.createCarModal.hidden = true;
+    designerState.editingId = null;
+    revokeDesignerPreviewGlb();
+    if (restoreActive) {
+      if (state.activeCar) selectCar(state.activeCar);
+      else clearActiveCarView();
+    }
+  }
+
   document.querySelectorAll('[data-close]').forEach((btn) => {
     btn.addEventListener('click', () => {
-      document.getElementById(btn.dataset.close).hidden = true;
+      if (btn.dataset.close === 'createCarModal') {
+        closeDesignerModal(true);
+      } else {
+        document.getElementById(btn.dataset.close).hidden = true;
+      }
     });
   });
 
   document.querySelectorAll('.modal-backdrop').forEach((bd) => {
     bd.addEventListener('click', (e) => {
-      if (e.target === bd) bd.hidden = true;
+      if (e.target === bd && !bd.classList.contains('designer-backdrop')) {
+        bd.hidden = true;
+      }
     });
   });
+
+  // Live 3D Vehicle Designer Studio & DB Persistence
+  const STYLE_TEMPLATES_MAP = window.__STYLE_TEMPLATES__ || {};
+  const CATEGORY_BY_STYLE = {
+    van_cargo: 'Carrinha / Van',
+    van_passenger: 'Carrinha / Van',
+    wagon_estate: 'Carrinha Familiar',
+    pickup: 'Pick-up',
+    suv_boxy: 'SUV & 4x4',
+    suv_sport: 'SUV & 4x4',
+    hot_hatch: 'Citadino',
+    sedan_sport: 'Sedan & Rally',
+    classic_gt: 'Clássico',
+    classic_roadster: 'Clássico',
+    hypercar_aero: 'Hipercarro',
+    wedge_supercar: 'Superdesportivo',
+    cyber_wedge: 'Elétrico',
+  };
+  const designerState = { editingId: null };
+
+  function syncDesignerLabels() {
+    if (dom.valLength && dom.designLength) dom.valLength.textContent = `${Number(dom.designLength.value).toFixed(2)} m`;
+    if (dom.valWidth && dom.designWidth) dom.valWidth.textContent = `${Number(dom.designWidth.value).toFixed(2)} m`;
+    if (dom.valHeight && dom.designHeight) dom.valHeight.textContent = `${Number(dom.designHeight.value).toFixed(2)} m`;
+    if (dom.valClearance && dom.designClearance) dom.valClearance.textContent = `${Number(dom.designClearance.value).toFixed(2)} m`;
+    if (dom.valNoseHeight && dom.designNoseHeight) dom.valNoseHeight.textContent = `${Number(dom.designNoseHeight.value).toFixed(2)} m`;
+    if (dom.valHoodHeight && dom.designHoodHeight) dom.valHoodHeight.textContent = `${Number(dom.designHoodHeight.value).toFixed(2)} m`;
+    if (dom.valCabStart && dom.designCabStart) dom.valCabStart.textContent = `${Math.round(Number(dom.designCabStart.value) * 100)}%`;
+    if (dom.valCabEnd && dom.designCabEnd) dom.valCabEnd.textContent = `${Math.round(Number(dom.designCabEnd.value) * 100)}%`;
+    if (dom.valWheelR && dom.designWheelR) dom.valWheelR.textContent = `${Number(dom.designWheelR.value).toFixed(2)} m`;
+  }
+
+  function applyDesignTemplateToForm(bodyStyle, existingGeo = null) {
+    const base = existingGeo || STYLE_TEMPLATES_MAP[bodyStyle] || STYLE_TEMPLATES_MAP.wedge_supercar || {};
+    const g = { ...base, body_style: bodyStyle };
+    const setVal = (el, v) => { if (el && v !== undefined && v !== null) el.value = String(v); };
+    setVal(dom.designLength, g.length ?? 4.5);
+    setVal(dom.designWidth, g.width ?? 1.94);
+    setVal(dom.designHeight, g.height ?? 1.24);
+    setVal(dom.designClearance, g.ground_clearance ?? 0.12);
+    setVal(dom.designNoseHeight, g.nose_height ?? 0.48);
+    setVal(dom.designHoodHeight, g.hood_height ?? 0.72);
+    setVal(dom.designCabStart, g.cabin_start ?? 0.56);
+    setVal(dom.designCabEnd, g.cabin_end ?? 0.22);
+    setVal(dom.designWheelR, g.wheel_radius ?? 0.34);
+    setVal(dom.designHeadlights, g.headlight_style || 'sleek_led');
+    setVal(dom.designTaillights, g.taillight_style || 'bar_futuristic');
+    setVal(dom.designGrille, g.grille_style || 'splitter_wide');
+    setVal(dom.designSpokeStyle, g.spoke_style || 'twin_5');
+    setVal(dom.designSpoiler, g.spoiler_type || 'none');
+    setVal(dom.designIntake, g.intake_style || 'none');
+    setVal(dom.designExhaust, g.exhaust_style || 'quad_round');
+    setVal(dom.newCarDoorType, g.door_type || 'standard');
+    setVal(dom.designStripeColor, g.stripe_color || '#ffffff');
+    if (dom.designHasStripes) dom.designHasStripes.checked = Boolean(g.has_stripes);
+    if (dom.designHasSpareTire) dom.designHasSpareTire.checked = Boolean(g.has_spare_tire);
+    if (dom.designHasPopups) dom.designHasPopups.checked = Boolean(g.has_popups);
+    if (dom.designHasRollcage) dom.designHasRollcage.checked = Boolean(g.has_rollcage);
+    if (!existingGeo && dom.newCarCategory && CATEGORY_BY_STYLE[bodyStyle]) {
+      dom.newCarCategory.value = CATEGORY_BY_STYLE[bodyStyle];
+    }
+    syncDesignerLabels();
+  }
+
+  function buildDesignerPayload() {
+    const bodyStyle = dom.newCarBodyStyle?.value || 'wedge_supercar';
+    const base = STYLE_TEMPLATES_MAP[bodyStyle] || STYLE_TEMPLATES_MAP.wedge_supercar || {};
+    const length = Number(dom.designLength?.value || base.length || 4.5);
+    const width = Number(dom.designWidth?.value || base.width || 1.94);
+    const height = Number(dom.designHeight?.value || base.height || 1.24);
+    const clearance = Number(dom.designClearance?.value || base.ground_clearance || 0.12);
+    const noseH = Math.min(height - 0.18, Number(dom.designNoseHeight?.value || base.nose_height || 0.46));
+    const hoodH = Math.max(noseH, Math.min(height - 0.12, Number(dom.designHoodHeight?.value || base.hood_height || 0.72)));
+    const cabEnd = Number(dom.designCabEnd?.value ?? base.cabin_end ?? 0.22);
+    const cabStart = Math.max(cabEnd + 0.12, Number(dom.designCabStart?.value ?? base.cabin_start ?? 0.56));
+    const beltH = Math.max(hoodH, Math.min(height - 0.08, Math.max(Number(base.beltline_height || hoodH + 0.10), hoodH + 0.06)));
+    const deckH = Math.max(hoodH, Math.min(height - 0.06, Math.max(Number(base.rear_deck_height || beltH + 0.02), beltH)));
+    const wheelR = Math.min(height * 0.38, Number(dom.designWheelR?.value || base.wheel_radius || 0.34));
+    const rawFrontOh = Number(base.front_overhang || 0.94);
+    const rawRearOh = Number(base.rear_overhang || 0.98);
+    let frontOh = Math.min(rawFrontOh, length * 0.24);
+    let rearOh = Math.min(rawRearOh, length * 0.26);
+    if (length - frontOh - rearOh < 1.9) {
+      const s = (length - 1.95) / Math.max(0.01, frontOh + rearOh);
+      frontOh *= s;
+      rearOh *= s;
+    }
+
+    const rawBrand = dom.newCarBrand?.value.trim() || '';
+    const rawModel = dom.newCarModel?.value.trim() || '';
+    const hpVal = Number(dom.newCarHp?.value || 420);
+    const speedVal = Number(dom.newCarSpeed?.value || 260);
+    const accelVal = Number(dom.newCarAccel?.value || 4.8);
+    const weightVal = Number(dom.newCarWeight?.value || 1650);
+    const yearVal = Number(dom.newCarYear?.value || 2025);
+    const defaultColor = dom.newCarColor?.value || '#0e579b';
+    const paintFinish = dom.newCarFinish?.value || 'metallic';
+    const caliperColor = dom.designCaliperColor?.value || '#ef4444';
+
+    const geometry = {
+      ...base,
+      body_style: bodyStyle,
+      length: Number(length.toFixed(2)),
+      width: Number(width.toFixed(2)),
+      height: Number(height.toFixed(2)),
+      front_overhang: Number(frontOh.toFixed(2)),
+      rear_overhang: Number(rearOh.toFixed(2)),
+      ground_clearance: Number(clearance.toFixed(2)),
+      nose_height: Number(noseH.toFixed(2)),
+      hood_height: Number(hoodH.toFixed(2)),
+      beltline_height: Number(beltH.toFixed(2)),
+      rear_deck_height: Number(deckH.toFixed(2)),
+      cabin_start: Number(cabStart.toFixed(2)),
+      cabin_end: Number(cabEnd.toFixed(2)),
+      cabin_width_ratio: Number(base.cabin_width_ratio || 0.78),
+      wheel_radius: Number(wheelR.toFixed(2)),
+      wheel_width: Number(base.wheel_width || 0.27),
+      headlight_style: dom.designHeadlights?.value || base.headlight_style || 'sleek_led',
+      taillight_style: dom.designTaillights?.value || base.taillight_style || 'bar_futuristic',
+      grille_style: dom.designGrille?.value || base.grille_style || 'splitter_wide',
+      spoke_style: dom.designSpokeStyle?.value || base.spoke_style || 'twin_5',
+      spoiler_type: dom.designSpoiler?.value || 'none',
+      intake_style: dom.designIntake?.value || 'none',
+      exhaust_style: dom.designExhaust?.value || 'quad_round',
+      roof_type: base.roof_type || 'coupe',
+      door_type: dom.newCarDoorType?.value || 'standard',
+      has_stripes: Boolean(dom.designHasStripes?.checked),
+      stripe_color: dom.designStripeColor?.value || '#ffffff',
+      has_spare_tire: Boolean(dom.designHasSpareTire?.checked),
+      has_popups: Boolean(dom.designHasPopups?.checked),
+      has_rollcage: Boolean(dom.designHasRollcage?.checked),
+    };
+
+    return {
+      brand: rawBrand,
+      model: rawModel,
+      year: yearVal,
+      category: dom.newCarCategory?.value || 'Superdesportivo',
+      engine: dom.newCarEngine?.value.trim() || 'Motor Personalizado',
+      horsepower: hpVal,
+      torque_nm: Math.round(hpVal * 1.1),
+      top_speed_kmh: speedVal,
+      zero_to_100: accelVal,
+      weight_kg: weightVal,
+      price_eur: 85000,
+      drivetrain: dom.newCarDrivetrain?.value || 'AWD',
+      transmission: '7-vel. Dupla Embraiagem',
+      country: 'Personalizado',
+      default_color: defaultColor,
+      paint_finish: paintFinish,
+      caliper_color: caliperColor,
+      interior_color: '#1e2026',
+      description: dom.newCarDesc?.value.trim() || '',
+      body_style: bodyStyle,
+      geometry,
+    };
+  }
+
+  function previewDesignerLive() {
+    syncDesignerLabels();
+    if (!scene || dom.createCarModal?.hidden) return;
+    const payload = buildDesignerPayload();
+    const previewCar = {
+      ...payload,
+      id: designerState.editingId || '__preview__',
+      brand: payload.brand || 'Protótipo',
+      model: payload.model || 'Em Criação',
+      description: payload.description || 'Pré-visualização 3D em tempo real no Estúdio Auto3D.',
+      palette: [{ name: 'Cor Ativa', hex: payload.default_color, finish: payload.paint_finish }],
+    };
+    state.paintOverride = { color: previewCar.default_color, finish: previewCar.paint_finish };
+    renderHeroAndSpecs(previewCar);
+
+    if (dom.newCarGlbInput?.files?.length) {
+      if (state.activeCarObj?.userData?.isRealModel) {
+        for (const mat of state.activeCarObj.userData.bodyMaterials || []) {
+          applyPaintFinish(mat, previewCar.default_color, previewCar.paint_finish);
+        }
+      }
+      return;
+    }
+
+    RealCarModels.token++;
+    const obj = buildSafeCarMesh(previewCar);
+    if (obj) mountCarObject(obj);
+  }
+
+  async function previewDesignerGlbFile(file) {
+    if (!file || !scene) return;
+    setActionStatus(dom.createCarStatus, 'A carregar pré-visualização 3D do ficheiro .glb...');
+    revokeDesignerPreviewGlb();
+    previewGlbUrl = URL.createObjectURL(file);
+    const payload = buildDesignerPayload();
+    const previewCar = {
+      ...payload,
+      id: designerState.editingId || '__preview_glb__',
+      brand: payload.brand || 'Protótipo',
+      model: payload.model || file.name.replace(/\.glb$/i, ''),
+    };
+    state.paintOverride = { color: previewCar.default_color, finish: previewCar.paint_finish };
+    const token = ++RealCarModels.token;
+    try {
+      const root = await buildRealCarModel(previewCar, { url: previewGlbUrl });
+      if (token !== RealCarModels.token || dom.createCarModal?.hidden) {
+        disposeObject3D(root);
+        return;
+      }
+      mountCarObject(root);
+      renderHeroAndSpecs(previewCar);
+      setActionStatus(dom.createCarStatus, `Modelo .glb carregado: ${file.name}`);
+    } catch (err) {
+      setActionStatus(
+        dom.createCarStatus,
+        `Não foi possível ler este .glb (${err?.message || 'verifica se usa compressão Draco'}). A manter modelo procedural.`,
+        true
+      );
+      if (dom.newCarGlbInput) dom.newCarGlbInput.value = '';
+      revokeDesignerPreviewGlb();
+      previewDesignerLive();
+    }
+  }
+
+  function openDesignerStudio(editCar = null) {
+    if (!dom.createCarModal || !dom.createCarForm) return;
+    setActionStatus(dom.createCarStatus, '');
+    if (dom.newCarGlbInput) dom.newCarGlbInput.value = '';
+    if (editCar) {
+      designerState.editingId = editCar.id;
+      if (dom.designerModalTitle) dom.designerModalTitle.textContent = `Editar Design — ${editCar.brand} ${editCar.model}`;
+      if (dom.submitCreateCarBtn) dom.submitCreateCarBtn.textContent = 'Guardar Alterações';
+      if (dom.newCarBrand) dom.newCarBrand.value = editCar.brand || '';
+      if (dom.newCarModel) dom.newCarModel.value = editCar.model || '';
+      if (dom.newCarYear) dom.newCarYear.value = String(editCar.year || 2025);
+      if (dom.newCarCategory) dom.newCarCategory.value = editCar.category || 'Superdesportivo';
+      if (dom.newCarEngine) dom.newCarEngine.value = editCar.engine || 'Motor Personalizado';
+      if (dom.newCarHp) dom.newCarHp.value = String(editCar.horsepower || 420);
+      if (dom.newCarSpeed) dom.newCarSpeed.value = String(editCar.top_speed_kmh || 260);
+      if (dom.newCarAccel) dom.newCarAccel.value = String(editCar.zero_to_100 || 4.8);
+      if (dom.newCarWeight) dom.newCarWeight.value = String(editCar.weight_kg || 1650);
+      if (dom.newCarDrivetrain) dom.newCarDrivetrain.value = editCar.drivetrain || 'AWD';
+      if (dom.newCarColor) dom.newCarColor.value = editCar.default_color || '#0e579b';
+      if (dom.newCarFinish) dom.newCarFinish.value = editCar.paint_finish || 'metallic';
+      if (dom.designCaliperColor) dom.designCaliperColor.value = editCar.caliper_color || '#ef4444';
+      if (dom.newCarDesc) dom.newCarDesc.value = editCar.description || '';
+      const bStyle = editCar.geometry?.body_style || 'wedge_supercar';
+      if (dom.newCarBodyStyle) dom.newCarBodyStyle.value = bStyle;
+      applyDesignTemplateToForm(bStyle, editCar.geometry);
+    } else {
+      designerState.editingId = null;
+      if (dom.designerModalTitle) dom.designerModalTitle.textContent = 'Estúdio de Criação 3D';
+      if (dom.submitCreateCarBtn) dom.submitCreateCarBtn.textContent = 'Guardar na Base de Dados';
+      dom.createCarForm.reset();
+      const defaultStyle = dom.newCarBodyStyle?.value || 'wedge_supercar';
+      applyDesignTemplateToForm(defaultStyle);
+    }
+    dom.createCarModal.hidden = false;
+    previewDesignerLive();
+  }
+
+  if (dom.openCreateCarBtn && dom.createCarModal) {
+    dom.openCreateCarBtn.addEventListener('click', () => openDesignerStudio(null));
+  }
+
+  if (dom.editDesignBtn) {
+    dom.editDesignBtn.addEventListener('click', () => {
+      if (state.activeCar) openDesignerStudio(state.activeCar);
+    });
+  }
+
+  if (dom.newCarBodyStyle) {
+    dom.newCarBodyStyle.addEventListener('change', (e) => {
+      applyDesignTemplateToForm(e.target.value);
+      previewDesignerLive();
+    });
+  }
+
+  if (dom.newCarGlbInput) {
+    dom.newCarGlbInput.addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (file) {
+        previewDesignerGlbFile(file);
+      } else {
+        revokeDesignerPreviewGlb();
+        previewDesignerLive();
+      }
+    });
+  }
+
+  if (dom.createCarForm) {
+    dom.createCarForm.addEventListener('input', (e) => {
+      if (e.target === dom.newCarBodyStyle || e.target === dom.newCarGlbInput) return;
+      previewDesignerLive();
+    });
+    dom.createCarForm.addEventListener('change', (e) => {
+      if (e.target === dom.newCarBodyStyle || e.target === dom.newCarGlbInput) return;
+      previewDesignerLive();
+    });
+  }
+
+  async function attachGlbToCar(carId, file) {
+    if (!file) return null;
+    if (!file.name.toLowerCase().endsWith('.glb')) {
+      throw new Error('Seleciona um ficheiro .glb válido.');
+    }
+    window.__CAR_MODELS__ = window.__CAR_MODELS__ || {};
+    if (state.apiConnected) {
+      const res = await fetch(`/api/models/${encodeURIComponent(carId)}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'model/gltf-binary' },
+        body: file,
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data.error || 'Erro ao guardar ficheiro .glb no servidor.');
+      }
+      window.__CAR_MODELS__[carId] = { ...(data.model || { url: `models/${carId}.glb` }), _v: Date.now() };
+      return window.__CAR_MODELS__[carId];
+    }
+    const blobUrl = URL.createObjectURL(file);
+    window.__CAR_MODELS__[carId] = { url: blobUrl, _v: Date.now() };
+    return window.__CAR_MODELS__[carId];
+  }
+
+  if (dom.createCarForm) {
+    dom.createCarForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      setActionStatus(dom.createCarStatus, '');
+      const glbFile = dom.newCarGlbInput?.files?.[0] || null;
+      const payload = buildDesignerPayload();
+      const isEdit = Boolean(designerState.editingId);
+
+      if (dom.submitCreateCarBtn) dom.submitCreateCarBtn.disabled = true;
+      try {
+        let savedCar;
+        if (state.apiConnected) {
+          const url = isEdit ? `/api/cars/${encodeURIComponent(designerState.editingId)}` : '/api/cars';
+          const res = await fetch(url, {
+            method: isEdit ? 'PUT' : 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) {
+            throw new Error(data.error || 'Erro ao guardar veículo na base de dados.');
+          }
+          savedCar = data;
+          if (glbFile) {
+            await attachGlbToCar(savedCar.id, glbFile);
+          }
+          state.filters = { q: '', category: 'Todos', brand: 'Todas', drivetrain: 'Todas', sort: state.filters.sort };
+          if (dom.searchInput) dom.searchInput.value = '';
+          if (dom.brandFilter) dom.brandFilter.value = 'Todas';
+          if (dom.drivetrainFilter) dom.drivetrainFilter.value = 'Todas';
+          closeDesignerModal(false);
+          await loadDatabase(savedCar.id);
+        } else {
+          const localCustom = readLocalCustomCars();
+          const brandName = payload.brand || 'Protótipo';
+          const baseModelName = payload.model || 'Veículo Sem Nome';
+          let uniqueId = designerState.editingId;
+          let seq = 2;
+          if (!uniqueId) {
+            const slugBase = `${brandName}-${baseModelName}-${payload.year}`.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'custom-car';
+            uniqueId = slugBase;
+            const usedIds = new Set([...state.allCars, ...localCustom].map((c) => c.id));
+            while (usedIds.has(uniqueId)) {
+              uniqueId = `${slugBase}-${seq++}`;
+            }
+          }
+          savedCar = {
+            ...payload,
+            id: uniqueId,
+            brand: brandName,
+            model: !payload.model && seq > 2 ? `${baseModelName} #${seq - 1}` : baseModelName,
+            description: payload.description || `Projeto personalizado ${brandName} ${baseModelName} (${payload.year}).`,
+            palette: [
+              { name: 'Cor Principal', hex: payload.default_color, finish: payload.paint_finish },
+              { name: 'Preto Carbono', hex: '#181a20', finish: 'metallic' },
+              { name: 'Branco Pérola', hex: '#f1f4f8', finish: 'pearl' },
+            ],
+            is_custom: 1,
+          };
+          const filteredLocal = localCustom.filter((c) => c.id !== uniqueId);
+          filteredLocal.push(savedCar);
+          writeLocalCustomCars(filteredLocal);
+          if (glbFile) {
+            await attachGlbToCar(savedCar.id, glbFile);
+          }
+          state.filters = { q: '', category: 'Todos', brand: 'Todas', drivetrain: 'Todas', sort: state.filters.sort };
+          closeDesignerModal(false);
+          await loadDatabase(savedCar.id);
+        }
+
+        if (!state.apiConnected) {
+          setActionStatus(dom.carActionStatus, 'Guardado localmente (executa python3.14 app.py para gravar na BD SQLite).');
+        } else {
+          setActionStatus(dom.carActionStatus, isEdit ? 'Alterações guardadas na base de dados!' : 'Veículo guardado na base de dados SQLite!');
+        }
+      } catch (err) {
+        setActionStatus(dom.createCarStatus, err?.message || 'Erro ao guardar veículo.', true);
+      } finally {
+        if (dom.submitCreateCarBtn) dom.submitCreateCarBtn.disabled = false;
+      }
+    });
+  }
+
+  if (dom.attachGlbInput) {
+    dom.attachGlbInput.addEventListener('change', async (e) => {
+      const file = e.target.files?.[0];
+      const car = state.activeCar;
+      if (!file || !car) return;
+      setActionStatus(dom.carActionStatus, 'A carregar modelo .glb...');
+      try {
+        await attachGlbToCar(car.id, file);
+        loadRealModelIfAvailable(car);
+        setActionStatus(
+          dom.carActionStatus,
+          state.apiConnected
+            ? `Modelo guardado em models/${car.id}.glb!`
+            : 'Pré-visualização .glb ativa (inicia python3.14 app.py para guardar em disco).'
+        );
+      } catch (err) {
+        setActionStatus(dom.carActionStatus, err?.message || 'Falha ao anexar ficheiro .glb.', true);
+      } finally {
+        e.target.value = '';
+      }
+    });
+  }
+
+  if (dom.rotateRealModelBtn) {
+    dom.rotateRealModelBtn.addEventListener('click', async () => {
+      const car = state.activeCar;
+      if (!car) return;
+      window.__CAR_MODELS__ = window.__CAR_MODELS__ || {};
+      const cfg = window.__CAR_MODELS__[car.id];
+      if (!cfg) return;
+      const nextRot = ((Number(cfg.rotationY) || 0) + 90) % 360;
+      cfg.rotationY = nextRot;
+      cfg._v = Date.now();
+      if (state.apiConnected) {
+        try {
+          await fetch(`/api/models/${encodeURIComponent(car.id)}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ rotationY: nextRot }),
+          });
+        } catch (_) {}
+      }
+      loadRealModelIfAvailable(car);
+      setActionStatus(dom.carActionStatus, `Orientação .GLB atualizada: ${nextRot}°`);
+    });
+  }
+
+  if (dom.deleteCustomCarBtn) {
+    dom.deleteCustomCarBtn.addEventListener('click', async () => {
+      const car = state.activeCar;
+      if (!car || !car.is_custom) return;
+      try {
+        if (state.apiConnected) {
+          const res = await fetch(`/api/cars/${encodeURIComponent(car.id)}`, { method: 'DELETE' });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) {
+            throw new Error(data.error || 'Não foi possível eliminar o veículo.');
+          }
+        } else {
+          const next = readLocalCustomCars().filter((c) => c.id !== car.id);
+          writeLocalCustomCars(next);
+        }
+        if (window.__CAR_MODELS__?.[car.id]) {
+          delete window.__CAR_MODELS__[car.id];
+        }
+        await loadDatabase();
+      } catch (err) {
+        setActionStatus(dom.carActionStatus, err?.message || 'Erro ao eliminar veículo.', true);
+      }
+    });
+  }
 
   // 3D Raycast clicking on internal components in Autopsy mode
   const raycaster = new THREE.Raycaster();
