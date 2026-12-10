@@ -1,29 +1,20 @@
-# Auto3D Showroom — Base de Criação 3D & Base de Dados (Python + HTML)
+# Board Map — 2D Hardware Circuits, Components & Assemble (TypeScript)
 
-Plataforma automóvel interativa em **Python + HTML autónomo** com **base de dados inicialmente vazia** e **Estúdio de Criação 3D em tempo real** para desenhar carros, carrinhas/furgões, familiares, pick-ups, SUVs ou carregar modelos `.glb` reais.
+Interactive 2D PCB & hardware explorer written in **TypeScript** (`src/types.ts`, `src/data/`, `src/web/`, `src/build.ts`, `src/server.ts`) that compiles into a standalone zero-dependency HTML/SVG application (`index.html`) and Node HTTP server.
 
-## Arquitetura Base
+## Features
+- **Platform Start Menu**: Choose **PC Components**, **Mobile Devices**, or **Assemble**.
+- **Interactive 2D PCB Map**: Inspect copper signal/power traces, micro-vias, heatsinks (X-Ray mode), and IC pin specs.
+- **Per-Slot Assemble Builder**: Pick a motherboard, then click directly on any **CPU socket** (including dual-CPU server motherboards with 2 sockets), **RAM slot**, **GPU PCIe slot**, or **NVMe M.2 / UFS slot** on the 2D board (or in the wider 440px right-hand inspector) to mount compatible hardware and inspect each part's 2D PCB.
 
-- **`app.py`**: Gera `index.html` e `404.html` autónomos (CSS, Three.js r170 + GLTFLoader offline, shaders, oficina 3D), inicializa a base SQLite e serve a API REST (`/api/cars`, `/api/filters`, `/api/models`).
-- **`database/seed_db.py`**: Schema SQLite vazio (`cars.db` com 0 registos iniciais).
-- **`showroom_realism.py`**: Shaders PBR/GLSL (`DkmRealism`), softbox HDR, **Oficina 3D** (`__studioBg`), **Modo Leve** (`__perfMode`) e estilos do estúdio.
-- **`showroom_modules.py`**: Motor de carroçarias procedurais (17 estilos incluindo carrinhas furgão/passageiros, carrinhas familiares, pick-ups, SUVs e supercarros), estúdio de design ao vivo, carregador `.glb` e **Autópsia 3D / SVG**.
-- **`models/`**: Pasta para ficheiros `.glb`/`.gltf` reais carregados pela UI ou colocados por ID.
+## Hardware Catalog (54 Models)
+- **PC Components**: 7 Motherboards (ATX / Micro-ATX / ITX / Dual-CPU E-ATX / NVIDIA DGX Spark GB10), 8 GPUs (Blackwell RTX 5090 / 5080 / 5070 Ti / RTX PRO 6000 / GB10, Radeon RX 9070 XT / 7900 XTX, H100 SXM5), 11 CPUs (Ryzen 9 9950X3D / 9950X, Ryzen 7 9800X3D / 7800X3D / 5800X3D / 5700X3D, Core Ultra 9, Core i9-14900KS, EPYC Turin 9755 / Genoa 9654 / Threadripper PRO 7995WX, Grace GB10), 8 RAM modules (DDR3–DDR5 UDIMM/RDIMM & 128GB Unified LPDDR5X), 5 M.2 2280 NVMe SSDs (1TB–4TB PCIe 3.0–5.0).
+- **Mobile Devices**: 3 Logic Boards (Laptop, Smartphone, Handheld), 2 GPUs, 2 SoCs/CPUs, 4 RAM modules (8GB–32GB), 2 Storage modules (1TB M.2 2230 NVMe, 512GB UFS 4.0 BGA).
 
-## Como Executar
-
-```powershell
-python3.14 app.py --port 8080
-```
-
-Gerar apenas HTML estático:
+## Commands (TypeScript)
 
 ```powershell
-python3.14 app.py --build-only
-```
-
-## Testes
-
-```powershell
-python3.14 tests/verify_all.py
+npm run build   # Compile TypeScript (web + server) and generate standalone index.html & 404.html
+npm start       # Build and start HTTP server at http://127.0.0.1:8080
+npm test        # Run strict TypeScript typecheck + full verification suite
 ```

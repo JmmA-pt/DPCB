@@ -1,0 +1,25 @@
+{
+  "name": "board-map",
+  "version": "2.0.0",
+  "description": "Board Map — 2D Hardware Circuits, Components Explorer & Compatible PC/Mobile Motherboard Assembler in TypeScript.",
+  "main": "dist/src/server.js",
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.web.json",
+    "build:ts": "tsc -p tsconfig.web.json && tsc -p tsconfig.json",
+    "build": "tsc -p tsconfig.web.json && tsc -p tsconfig.json && node dist/src/build.js",
+    "start": "npm run build && node dist/src/server.js",
+    "test": "npm run typecheck && npm run build && node dist/tests/verify_all.js"
+  },
+  "keywords": [
+    "pcb",
+    "motherboard",
+    "hardware",
+    "typescript",
+    "svg"
+  ],
+  "license": "ISC",
+  "devDependencies": {
+    "@types/node": "^25.0.0",
+    "typescript": "^5.9.0"
+  }
+}
