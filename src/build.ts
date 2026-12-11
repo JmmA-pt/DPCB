@@ -123,7 +123,7 @@ export function buildBoardMapHtml(rootDir = resolveProjectRoot()): string {
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Board Map — 2D Hardware Circuits, Components &amp; Assemble</title>
+  <title>Dynamic PCB — beauty of Hardware</title>
   <style>
 ${BOARD_MAP_CSS}
   </style>

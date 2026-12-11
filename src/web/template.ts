@@ -117,9 +117,9 @@ export const BOARD_MAP_HTML_BODY = `
         <span class="secret-pad-reveal">Lithography &amp; Wafers</span>
       </button>
       <div class="start-menu-header">
-        <span class="badge accent">BOARD MAP • 2D CIRCUIT &amp; COMPONENT EXPLORER</span>
-        <h1 id="startMenuTitle">Choose Hardware Platform</h1>
-        <p>Select whether you want to inspect desktop/server PC components, mobile device architectures, or assemble a compatible motherboard build.</p>
+        <span class="badge accent cyber-hud-tag">SYS // 2D SILICON &amp; CIRCUIT ARCHITECTURE</span>
+        <h1 id="startMenuTitle" class="cyber-title">Dynamic PCB</h1>
+        <p class="cyber-subtitle">beauty of Hardware</p>
       </div>
 
       <div class="platform-grid">
@@ -129,12 +129,12 @@ export const BOARD_MAP_HTML_BODY = `
             <span id="pcBoardCount" class="platform-count">PC Hardware</span>
           </div>
           <h2>PC Components</h2>
-          <p>Desktop, Workstation, AI Supercomputer (DGX Spark) &amp; Server Motherboards, Blackwell / RDNA 4 GPUs, X3D / Turin CPUs, DDR3–DDR5 &amp; NVMe SSDs.</p>
+          <p>Explore precision Desktop &amp; Workstation architectures, high-speed copper traces, and core silicon subsystems.</p>
           <div class="platform-tags">
-            <span class="platform-tag">ATX / E-ATX / DGX Spark</span>
-            <span class="platform-tag">RTX 5090–5070 Ti · RX 9070 XT</span>
-            <span class="platform-tag">9950X3D · 7800X3D · EPYC</span>
-            <span class="platform-tag">DDR3–DDR5 · 4TB NVMe</span>
+            <span class="platform-tag">Motherboards</span>
+            <span class="platform-tag">Graphics Cards</span>
+            <span class="platform-tag">Processors</span>
+            <span class="platform-tag">Memory &amp; Storage</span>
           </div>
         </button>
 
@@ -144,12 +144,12 @@ export const BOARD_MAP_HTML_BODY = `
             <span id="mobileBoardCount" class="platform-count">Mobile Hardware</span>
           </div>
           <h2>Mobile Devices</h2>
-          <p>Smartphones, Ultrabooks &amp; Handhelds: Stacked Logic Boards, Mobile SoCs, TBDR/MXM GPUs, LPDDR5X PoP, CAMM2 &amp; UFS/2230 NVMe.</p>
+          <p>Inspect ultra-compact Smartphones, Ultrabooks &amp; Handhelds engineered in high-density layouts.</p>
           <div class="platform-tags">
-            <span class="platform-tag">Smartphone &amp; Laptop PCBs</span>
-            <span class="platform-tag">Mobile MXM &amp; TBDR GPU</span>
-            <span class="platform-tag">M4 Max &amp; Snapdragon SoC</span>
-            <span class="platform-tag">LPDDR5X · M.2 2230 · UFS 4.0</span>
+            <span class="platform-tag">Logic Boards</span>
+            <span class="platform-tag">Mobile SoCs</span>
+            <span class="platform-tag">Graphics Modules</span>
+            <span class="platform-tag">Compact Memory</span>
           </div>
         </button>
       </div>
@@ -157,10 +157,11 @@ export const BOARD_MAP_HTML_BODY = `
       <button id="openAssembleBtn" class="platform-card assemble-menu-card" type="button">
         <div class="assemble-menu-row">
           <div class="assemble-menu-main">
-            <span class="platform-icon">🔧</span>
+            <span class="platform-icon">⚡</span>
             <div>
-              <h2>Assemble</h2>
-              <p>Pick a Motherboard (including Dual-CPU &amp; DGX Spark), click any CPU, RAM, GPU, or NVMe slot on the 2D board, and inspect live RAM, Storage &amp; Power Totals.</p>
+              <div class="assemble-kicker"><span class="cyber-live-dot"></span> LIVE HARDWARE SANDBOX</div>
+              <h2>Assemble Your Rig</h2>
+              <p>Snap CPUs, GPUs, memory &amp; storage straight onto the live PCB — watch power rails, buses &amp; specs ignite in real time.</p>
             </div>
           </div>
           <span id="assembleMoboCount" class="platform-count">10 Motherboards</span>
@@ -175,8 +176,8 @@ export const BOARD_MAP_HTML_BODY = `
         <div class="brand-logo">
           <span class="logo-mark">⊞</span>
           <div>
-            <span class="logo-title">BOARD MAP</span>
-            <span class="logo-sub">2D HARDWARE CIRCUITS &amp; COMPONENTS</span>
+            <span class="logo-title">DYNAMIC PCB</span>
+            <span class="logo-sub">beauty of Hardware</span>
           </div>
         </div>
         <button id="platformSwitchBtn" class="platform-pill" title="Switch between PC Components, Mobile Devices, or Assemble">

@@ -51,7 +51,9 @@ function testStandaloneHtmlBuild(rootDir: string): void {
     'grid-template-columns: 1fr 440px',
     'mfg-backdrop',
     'UV PHOTOLITHOGRAPHY',
-    'BOARD MAP',
+    'DYNAMIC PCB',
+    'Dynamic PCB',
+    'beauty of Hardware',
     'secretLithoBtn',
     'secretLithoMenuBtn',
     'lithoModal',
@@ -208,7 +210,7 @@ async function testHttpServer(rootDir: string): Promise<void> {
 
     const rootRes = await httpGet(`${base}/`);
     assert.equal(rootRes.status, 200);
-    assert.ok(rootRes.body.includes('BOARD MAP'));
+    assert.ok(rootRes.body.includes('DYNAMIC PCB'));
 
     const healthRes = await httpGet(`${base}/api/health`);
     assert.equal(healthRes.status, 200);
