@@ -298,6 +298,7 @@ export const BOARD_MAP_HTML_BODY = `
       <div id="lithoTabBar" class="litho-tab-bar" role="tablist" aria-label="Lithography Lab Sections">
         <button class="litho-tab-btn active" data-litho-tab="process" type="button">⚡ How Lithography Works</button>
         <button class="litho-tab-btn" data-litho-tab="wafers" type="button">💿 Silicon Wafers (300mm)</button>
+        <button class="litho-tab-btn" data-litho-tab="forge" type="button">🔬 Make a Wafer</button>
         <button class="litho-tab-btn" data-litho-tab="components" type="button">🧩 Motherboard → CPU → GPU → RAM</button>
       </div>
 

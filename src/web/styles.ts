@@ -1549,6 +1549,101 @@ html, body {
   margin-top: 1px;
 }
 
+.asm-price-hero {
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.16), rgba(14, 165, 233, 0.14), rgba(168, 85, 247, 0.12));
+  border: 1px solid rgba(56, 189, 248, 0.36);
+  border-radius: 9px;
+  padding: 9px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.asm-price-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.asm-price-label {
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #a5f3fc;
+}
+
+.asm-price-main {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.asm-price-val {
+  font-size: 21px;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  color: #f8fafc;
+  text-shadow: 0 0 14px rgba(56, 189, 248, 0.38);
+}
+
+.asm-trend-badge {
+  font-size: 10px;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 999px;
+  letter-spacing: 0.03em;
+}
+
+.asm-trend-badge.up {
+  background: rgba(244, 63, 94, 0.18);
+  border: 1px solid rgba(251, 113, 133, 0.45);
+  color: #fda4af;
+}
+
+.asm-trend-badge.down {
+  background: rgba(16, 185, 129, 0.2);
+  border: 1px solid rgba(52, 211, 153, 0.45);
+  color: #6ee7b7;
+}
+
+.asm-trend-badge.flat {
+  background: rgba(56, 189, 248, 0.16);
+  border: 1px solid rgba(56, 189, 248, 0.4);
+  color: #7dd3fc;
+}
+
+.asm-trend-select {
+  background: rgba(2, 6, 23, 0.88);
+  color: #e2e8f0;
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  border-radius: 7px;
+  padding: 3px 7px;
+  font: inherit;
+  font-size: 10.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.asm-price-breakdown {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.asm-price-chip {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 5px;
+  background: rgba(2, 6, 23, 0.65);
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  color: #cbd5e1;
+}
+
 /* ======================== SECRET LITHOGRAPHY BUTTON & LAB MODAL ======================== */
 .secret-litho-btn {
   display: inline-flex;
@@ -2000,9 +2095,117 @@ html, body {
   animation: lithoBeamPulse 1.6s ease-in-out infinite;
 }
 
+/* Interactive Make-a-Wafer Foundry Lab */
+.wafer-forge-stations {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.wafer-forge-station {
+  border: 1px solid var(--border-subtle);
+  background: rgba(9, 13, 22, 0.72);
+  color: var(--text-secondary);
+  border-radius: 9px;
+  padding: 8px 9px;
+  text-align: left;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.16s ease;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.wafer-forge-station:hover {
+  border-color: rgba(56, 189, 248, 0.55);
+  color: var(--text-primary);
+}
+
+.wafer-forge-station.active {
+  background: linear-gradient(135deg, rgba(168, 85, 247, 0.28), rgba(56, 189, 248, 0.22));
+  border-color: rgba(192, 132, 252, 0.85);
+  color: #f8fafc;
+  box-shadow: 0 0 18px rgba(168, 85, 247, 0.25);
+}
+
+.wafer-forge-station.done {
+  border-color: rgba(52, 211, 153, 0.55);
+}
+
+.wafer-forge-station small {
+  font-size: 9.5px;
+  font-weight: 700;
+  color: #34d399;
+}
+
+.wafer-forge-progress {
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+
+.wafer-forge-progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #38bdf8, #a855f7, #34d399);
+  transition: width 0.28s ease;
+}
+
+.wafer-forge-cta {
+  border: 1px solid rgba(52, 211, 153, 0.72);
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.34), rgba(14, 165, 233, 0.28));
+  color: #f8fafc;
+  border-radius: 10px;
+  padding: 10px 14px;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.wafer-forge-cta:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 0 22px rgba(52, 211, 153, 0.36);
+}
+
+.wafer-grade-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  font-weight: 800;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(16, 185, 129, 0.2);
+  border: 1px solid rgba(52, 211, 153, 0.55);
+  color: #6ee7b7;
+}
+
+@keyframes waferBeamSweep {
+  0%, 100% {
+    transform: translateX(-85px);
+  }
+  50% {
+    transform: translateX(85px);
+  }
+}
+
+.wafer-scanner-sweep {
+  animation: waferBeamSweep 2.6s ease-in-out infinite;
+}
+
 @media (max-width: 900px) {
   .litho-grid-2 {
     grid-template-columns: 1fr;
+  }
+  .wafer-forge-stations {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 

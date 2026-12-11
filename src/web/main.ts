@@ -128,7 +128,156 @@ declare global {
     dragMoved: false,
   };
 
-  type LithoTab = 'process' | 'wafers' | 'components';
+  type MarketTrendMode = 'spot' | 'ai_boom' | 'holiday_dip' | 'msrp';
+
+  interface MarketPartQuote {
+    avgUsd: number;
+    msrpUsd: number;
+    trendPct: number;
+    driver: string;
+  }
+
+  const MARKET_TREND_PROFILES: Record<MarketTrendMode, {
+    label: string;
+    note: string;
+    multByType: Record<BoardType, number>;
+  }> = {
+    spot: {
+      label: 'Current Spot Avg (2025/26)',
+      note: 'Weighted retail/distributor averages with tight Blackwell & DDR5/Gen5 NAND supply.',
+      multByType: { motherboard: 1.0, gpu: 1.0, cpu: 1.0, ram: 1.0, nvme: 1.0 },
+    },
+    ai_boom: {
+      label: 'AI & Memory Boom (+Surge)',
+      note: 'Simulated AI cluster scarcity: GPUs +22%, DRAM +26%, Gen5 NVMe +18%, Flagship CPUs +10%.',
+      multByType: { motherboard: 1.06, gpu: 1.22, cpu: 1.10, ram: 1.26, nvme: 1.18 },
+    },
+    holiday_dip: {
+      label: 'Seasonal Promo / Oversupply (-Dip)',
+      note: 'Channel inventory clearance & bundle rebates pulling street prices ~14% lower.',
+      multByType: { motherboard: 0.86, gpu: 0.88, cpu: 0.85, ram: 0.84, nvme: 0.86 },
+    },
+    msrp: {
+      label: 'Launch MSRP Baseline',
+      note: 'Day-one manufacturer suggested retail baseline before street markups or depreciation.',
+      multByType: { motherboard: 1.0, gpu: 1.0, cpu: 1.0, ram: 1.0, nvme: 1.0 },
+    },
+  };
+
+  const MARKET_PART_PRICES: Record<string, MarketPartQuote> = {
+    // Motherboards
+    x870e_atx: { avgUsd: 479, msrpUsd: 499, trendPct: -4.0, driver: 'Steady AM5 Enthusiast Supply' },
+    b760m_matx: { avgUsd: 169, msrpUsd: 189, trendPct: -10.6, driver: 'LGA1700 Channel Discounts' },
+    b650i_itx: { avgUsd: 259, msrpUsd: 279, trendPct: -7.2, driver: 'ITX Niche Price Hold' },
+    b550_ddr4_atx: { avgUsd: 119, msrpUsd: 159, trendPct: -25.2, driver: 'Mature AM4 Value Clearance' },
+    z97_ddr3_atx: { avgUsd: 65, msrpUsd: 189, trendPct: -65.6, driver: 'Legacy Secondary Refurb' },
+    epyc_2p_eatx: { avgUsd: 1280, msrpUsd: 1350, trendPct: -5.2, driver: 'Enterprise OEM Lead Stable' },
+    dgx_spark_pcb: { avgUsd: 1299, msrpUsd: 1199, trendPct: 8.3, driver: 'Compact AI Workstation Demand' },
+    zenbook_mobile_pcb: { avgUsd: 540, msrpUsd: 590, trendPct: -8.5, driver: 'OEM Service Board Avg' },
+    smartphone_mainboard: { avgUsd: 310, msrpUsd: 340, trendPct: -8.8, driver: 'Flagship Mobile Logic BOM' },
+    handheld_tablet_pcb: { avgUsd: 290, msrpUsd: 320, trendPct: -9.4, driver: 'APU Handheld Mainboard Avg' },
+
+    // GPUs
+    rtx_5090_pcb: { avgUsd: 2450, msrpUsd: 1999, trendPct: 22.6, driver: 'AI / 32GB GDDR7 Scarcity Premium' },
+    rtx_pro_6000_blackwell: { avgUsd: 7950, msrpUsd: 7500, trendPct: 6.0, driver: 'Workstation 96GB ECC Demand' },
+    rtx_5080_blackwell: { avgUsd: 1120, msrpUsd: 999, trendPct: 12.1, driver: 'Tight Enthusiast Street Stock' },
+    rtx_5070_ti_pcb: { avgUsd: 810, msrpUsd: 749, trendPct: 8.1, driver: 'High 1440p/4K Retail Turnover' },
+    rx_9070_xt_pcb: { avgUsd: 615, msrpUsd: 599, trendPct: 2.7, driver: 'Strong RDNA 4 Price/Perf Demand' },
+    rx_7900_xtx_pcb: { avgUsd: 849, msrpUsd: 999, trendPct: -15.0, driver: 'Prev-Gen Flagship Price Drop' },
+    rtx_4070s_pcb: { avgUsd: 569, msrpUsd: 599, trendPct: -5.0, driver: 'Mid-Tier Inventory Softening' },
+    h100_sxm_gpu: { avgUsd: 26500, msrpUsd: 29999, trendPct: -11.7, driver: 'Data-Center Hopper Ease vs Blackwell' },
+    blackwell_gb10_gpu: { avgUsd: 900, msrpUsd: 800, trendPct: 12.5, driver: 'Co-Packaged AI Tensor Allocation' },
+    mobile_mxm_gpu: { avgUsd: 640, msrpUsd: 750, trendPct: -14.7, driver: 'Laptop MXM Replacement Market' },
+    mobile_tbdr_gpu: { avgUsd: 115, msrpUsd: 125, trendPct: -8.0, driver: 'Integrated SoC Silicon Allocation' },
+
+    // CPUs
+    ryzen9_9950x3d_cpu: { avgUsd: 699, msrpUsd: 699, trendPct: 0.0, driver: 'Balanced Flagship X3D Demand' },
+    ryzen7_9800x3d_cpu: { avgUsd: 489, msrpUsd: 479, trendPct: 2.1, driver: 'Top Gaming CPU Sell-Through' },
+    zen5_cpu_pkg: { avgUsd: 589, msrpUsd: 649, trendPct: -9.2, driver: 'Post-Launch Retailer Rebates' },
+    ryzen7_7800x3d_cpu: { avgUsd: 389, msrpUsd: 449, trendPct: -13.4, driver: 'Previous-Gen X3D Discounting' },
+    ryzen7_5700x3d_cpu: { avgUsd: 199, msrpUsd: 249, trendPct: -20.1, driver: 'AM4 Upgrade Best-Seller' },
+    r7_5800x3d_cpu: { avgUsd: 279, msrpUsd: 449, trendPct: -37.9, driver: 'End-of-Line Scarcity Stabilization' },
+    core_i9_14900ks_cpu: { avgUsd: 579, msrpUsd: 689, trendPct: -16.0, driver: 'LGA1700 Clearance Markdowns' },
+    arl_cpu_pkg: { avgUsd: 549, msrpUsd: 589, trendPct: -6.8, driver: 'Arrow Lake Street Normalization' },
+    i7_4790k_cpu: { avgUsd: 58, msrpUsd: 339, trendPct: -82.9, driver: 'Legacy Used Silicon Market' },
+    epyc_9755_turin_cpu: { avgUsd: 11200, msrpUsd: 10850, trendPct: 3.2, driver: 'Cloud Hyperscale 128C Ramp' },
+    epyc_9654_cpu: { avgUsd: 7850, msrpUsd: 11805, trendPct: -33.5, driver: 'Genoa Transition Pricing' },
+    tr_7995wx_cpu: { avgUsd: 9650, msrpUsd: 9999, trendPct: -3.5, driver: 'HEDT Workstation Contract Pricing' },
+    grace_gb10_soc: { avgUsd: 950, msrpUsd: 850, trendPct: 11.8, driver: 'Edge Supercomputer SoC Allocation' },
+    m4_max_cpu: { avgUsd: 690, msrpUsd: 690, trendPct: 0.0, driver: 'Captive 3nm SoC BOM Estimate' },
+    snapdragon_8_soc: { avgUsd: 210, msrpUsd: 200, trendPct: 5.0, driver: 'TSMC 3nm Mobile Wafer Inflation' },
+
+    // RAM
+    ddr5_64g_udimm: { avgUsd: 215, msrpUsd: 188, trendPct: 14.4, driver: 'DDR5 Spot Contract Uptrend' },
+    ddr5_udimm: { avgUsd: 168, msrpUsd: 154, trendPct: 9.1, driver: 'High-Clock 8000MT/s IC Binning' },
+    ddr5_rdimm: { avgUsd: 685, msrpUsd: 616, trendPct: 11.2, driver: 'AI Server RDIMM Supply Tightness' },
+    ddr4_32g_udimm: { avgUsd: 68, msrpUsd: 64, trendPct: 6.3, driver: 'DDR4 Fab Reallocation Tightening' },
+    ddr4_udimm: { avgUsd: 64, msrpUsd: 61, trendPct: 4.9, driver: 'Steady Legacy Kit Pricing' },
+    ddr4_rdimm: { avgUsd: 145, msrpUsd: 165, trendPct: -12.1, driver: 'Decommissioned Fleet Surplus' },
+    ddr3_udimm: { avgUsd: 18, msrpUsd: 50, trendPct: -64.0, driver: 'Legacy Refurbished Commodity' },
+    ddr3l_sodimm: { avgUsd: 16, msrpUsd: 45, trendPct: -64.4, driver: 'Legacy Laptop Pull Surplus' },
+    ddr5_camm2_mobile: { avgUsd: 185, msrpUsd: 170, trendPct: 8.8, driver: 'Early CAMM2 Low-Volume Premium' },
+    lpddr5x_pop_ram: { avgUsd: 78, msrpUsd: 72, trendPct: 8.3, driver: 'Mobile PoP DRAM Spot Rise' },
+    lpddr5x_128g_unified: { avgUsd: 380, msrpUsd: 330, trendPct: 15.2, driver: 'Wide Co-Packaged LPDDR5X Surge' },
+
+    // NVMe / Storage
+    pcie5_nvme_4tb_2280: { avgUsd: 529, msrpUsd: 445, trendPct: 18.9, driver: '3D NAND & Gen5 Controller Surge' },
+    pcie5_nvme_2280: { avgUsd: 269, msrpUsd: 240, trendPct: 12.1, driver: 'NAND Wafer Price Rebound' },
+    pcie4_nvme_4tb_2280: { avgUsd: 299, msrpUsd: 264, trendPct: 13.3, driver: 'High-Capacity TLC NAND Climb' },
+    pcie4_nvme_2280: { avgUsd: 149, msrpUsd: 130, trendPct: 14.6, driver: 'Mainstream SSD Spot Uptick' },
+    pcie3_nvme_2280: { avgUsd: 69, msrpUsd: 64, trendPct: 7.8, driver: 'Entry NAND Floor Rising' },
+    nvme_2230_mobile: { avgUsd: 109, msrpUsd: 100, trendPct: 9.0, driver: 'Compact 2230 Handheld Demand' },
+    ufs4_bga_mobile: { avgUsd: 74, msrpUsd: 69, trendPct: 7.2, driver: 'Mobile UFS 4.0 Contract Firming' },
+  };
+
+  let marketTrendMode: MarketTrendMode = 'spot';
+
+  function getPartMarketQuote(part: HardwareBoard, trendMode: MarketTrendMode = marketTrendMode): {
+    priceUsd: number;
+    msrpUsd: number;
+    effectiveTrendPct: number;
+    driver: string;
+  } {
+    const fallbackByType: Record<BoardType, MarketPartQuote> = {
+      motherboard: { avgUsd: 249, msrpUsd: 269, trendPct: -7.4, driver: 'Category Motherboard Avg' },
+      gpu: { avgUsd: 799, msrpUsd: 749, trendPct: 6.7, driver: 'Category GPU Avg' },
+      cpu: { avgUsd: 429, msrpUsd: 459, trendPct: -6.5, driver: 'Category CPU Avg' },
+      ram: { avgUsd: 149, msrpUsd: 139, trendPct: 7.2, driver: 'Category Memory Avg' },
+      nvme: { avgUsd: 159, msrpUsd: 145, trendPct: 9.7, driver: 'Category Storage Avg' },
+    };
+    const base = MARKET_PART_PRICES[part.id] || fallbackByType[part.boardType] || fallbackByType.motherboard;
+    if (trendMode === 'msrp') {
+      return {
+        priceUsd: base.msrpUsd,
+        msrpUsd: base.msrpUsd,
+        effectiveTrendPct: 0,
+        driver: 'Launch MSRP Reference',
+      };
+    }
+    const mult = MARKET_TREND_PROFILES[trendMode].multByType[part.boardType] ?? 1.0;
+    const priceUsd = Math.max(10, Math.round(base.avgUsd * mult));
+    const effectiveTrendPct = ((priceUsd - base.msrpUsd) / Math.max(1, base.msrpUsd)) * 100;
+    return {
+      priceUsd,
+      msrpUsd: base.msrpUsd,
+      effectiveTrendPct,
+      driver: base.driver,
+    };
+  }
+
+  function formatTrendBadge(trendPct: number): { text: string; cls: string } {
+    if (Math.abs(trendPct) < 0.8) {
+      return { text: '● Flat vs MSRP', cls: 'flat' };
+    }
+    const sign = trendPct > 0 ? '+' : '';
+    const arrow = trendPct > 0 ? '↗' : '↘';
+    return {
+      text: `${arrow} ${sign}${trendPct.toFixed(1)}% vs MSRP`,
+      cls: trendPct > 0 ? 'up' : 'down',
+    };
+  }
+
+  type LithoTab = 'process' | 'wafers' | 'forge' | 'components';
   type LithoWaveKey = 'pcb' | 'duv' | 'euv' | 'highna';
   type WaferDieKey = 'gpu_flagship' | 'cpu_ccd' | 'mobile_soc' | 'dram_die' | 'reticle_max';
   type LithoCompKey = 'motherboard' | 'cpu' | 'gpu' | 'ram' | 'nvme';
@@ -145,6 +294,20 @@ declare global {
     waferDefectRate: number;
     selectedWaferDieIdx: number | null;
     componentKey: LithoCompKey;
+    forge: {
+      stage: number;
+      completedMax: number;
+      crystalOrientation: '100' | '111';
+      cleanroomIso: 'iso1' | 'iso3' | 'iso5';
+      spinRpm: number;
+      waveKey: LithoWaveKey;
+      diePreset: WaferDieKey;
+      doseMj: number;
+      focusNm: number;
+      etchMode: 'cmos' | 'gaa' | 'dram_trench';
+      probed: boolean;
+      selectedDieIdx: number | null;
+    };
   } = {
     open: false,
     tab: 'process',
@@ -157,6 +320,20 @@ declare global {
     waferDefectRate: 0.05,
     selectedWaferDieIdx: null,
     componentKey: 'motherboard',
+    forge: {
+      stage: 0,
+      completedMax: 0,
+      crystalOrientation: '100',
+      cleanroomIso: 'iso1',
+      spinRpm: 3000,
+      waveKey: 'euv',
+      diePreset: 'cpu_ccd',
+      doseMj: 35,
+      focusNm: 0,
+      etchMode: 'gaa',
+      probed: false,
+      selectedDieIdx: null,
+    },
   };
 
   function mustEl<T extends HTMLElement | SVGSVGElement>(id: string): T {
@@ -257,7 +434,9 @@ declare global {
     if (part.tdpWatts && (part.boardType === 'cpu' || part.boardType === 'gpu')) {
       capParts.push(`${part.tdpWatts}W`);
     }
-    return capParts.length ? `${part.name} [${capParts.join(' • ')}]` : part.name;
+    const quote = getPartMarketQuote(part);
+    capParts.push(`~$${quote.priceUsd.toLocaleString()}`);
+    return `${part.name} [${capParts.join(' • ')}]`;
   }
 
   interface AssembleTotals {
@@ -273,6 +452,14 @@ declare global {
     gpuTotal: number;
     ramSlotsTotal: number;
     storageSlotsTotal: number;
+    totalMarketUsd: number;
+    totalMsrpUsd: number;
+    priceDeltaPct: number;
+    moboUsd: number;
+    cpuUsd: number;
+    gpuUsd: number;
+    ramUsd: number;
+    nvmeUsd: number;
   }
 
   function computeAssembleTotals(mobo: HardwareBoard, slots: SlotDescriptor[]): AssembleTotals {
@@ -288,6 +475,15 @@ declare global {
     let ramSlotsTotal = 0;
     let storageSlotsTotal = 0;
 
+    const moboQuote = getPartMarketQuote(mobo);
+    const moboUsd = moboQuote.priceUsd;
+    let totalMarketUsd = moboUsd;
+    let totalMsrpUsd = moboQuote.msrpUsd;
+    let cpuUsd = 0;
+    let gpuUsd = 0;
+    let ramUsd = 0;
+    let nvmeUsd = 0;
+
     for (const slot of slots) {
       if (slot.role === 'cpu') cpuTotal++;
       else if (slot.role === 'gpu') gpuTotal++;
@@ -297,17 +493,29 @@ declare global {
       const part = getBoardById(state.assemble.slots[slot.componentId]);
       if (!part) continue;
 
+      const partQuote = getPartMarketQuote(part);
+      totalMarketUsd += partQuote.priceUsd;
+      totalMsrpUsd += partQuote.msrpUsd;
+
       totalWatts += part.tdpWatts || 0;
-      if (slot.role === 'cpu') cpuCount++;
-      else if (slot.role === 'gpu') gpuCount++;
-      else if (slot.role === 'ram') {
+      if (slot.role === 'cpu') {
+        cpuCount++;
+        cpuUsd += partQuote.priceUsd;
+      } else if (slot.role === 'gpu') {
+        gpuCount++;
+        gpuUsd += partQuote.priceUsd;
+      } else if (slot.role === 'ram') {
         ramSticks++;
         totalRamGb += part.ramCapacityGb || 0;
+        ramUsd += partQuote.priceUsd;
       } else if (slot.role === 'nvme') {
         storageDrives++;
         totalStorageGb += part.storageCapacityGb || 0;
+        nvmeUsd += partQuote.priceUsd;
       }
     }
+
+    const priceDeltaPct = totalMsrpUsd > 0 ? ((totalMarketUsd - totalMsrpUsd) / totalMsrpUsd) * 100 : 0;
 
     let recommendedPsuLabel = '';
     if (mobo.platform === 'mobile') {
@@ -332,6 +540,14 @@ declare global {
       gpuTotal,
       ramSlotsTotal,
       storageSlotsTotal,
+      totalMarketUsd,
+      totalMsrpUsd,
+      priceDeltaPct,
+      moboUsd,
+      cpuUsd,
+      gpuUsd,
+      ramUsd,
+      nvmeUsd,
     };
   }
 
@@ -1551,6 +1767,8 @@ declare global {
       const gpuSlots = slots.filter((s) => s.role === 'gpu');
       const nvmeSlots = slots.filter((s) => s.role === 'nvme');
       const inspectingPart = state.assemble.inspectPartId ? getBoardById(state.assemble.inspectPartId) : null;
+      const rigTrend = formatTrendBadge(totals.priceDeltaPct);
+      const trendProfile = MARKET_TREND_PROFILES[marketTrendMode];
 
       el.inspectorHost.innerHTML = `
         <div class="inspector-card">
@@ -1565,9 +1783,33 @@ declare global {
 
           <div class="asm-totals-card" id="assembleTotalsCard">
             <div class="asm-totals-head">
-              <h4>Combined Output &amp; Totals</h4>
+              <h4>Combined Output &amp; Market Rig Price</h4>
               <span class="asm-psu-badge">${escapeHtml(totals.recommendedPsuLabel)}</span>
             </div>
+
+            <div class="asm-price-hero" id="assemblePriceBox">
+              <div class="asm-price-top">
+                <span class="asm-price-label">Est. Rig Price (Market Avg)</span>
+                <select class="asm-trend-select" data-asm-market-trend="1" aria-label="Market Trend Scenario">
+                  ${(Object.keys(MARKET_TREND_PROFILES) as MarketTrendMode[]).map((k) => `
+                    <option value="${k}"${marketTrendMode === k ? ' selected' : ''}>${escapeHtml(MARKET_TREND_PROFILES[k].label)}</option>
+                  `).join('')}
+                </select>
+              </div>
+              <div class="asm-price-main">
+                <strong class="asm-price-val">~$${totals.totalMarketUsd.toLocaleString()}</strong>
+                <span class="asm-trend-badge ${rigTrend.cls}">${escapeHtml(rigTrend.text)}</span>
+              </div>
+              <div class="asm-price-breakdown">
+                <span class="asm-price-chip">Board $${totals.moboUsd.toLocaleString()}</span>
+                <span class="asm-price-chip">CPU $${totals.cpuUsd.toLocaleString()}</span>
+                <span class="asm-price-chip">GPU $${totals.gpuUsd.toLocaleString()}</span>
+                <span class="asm-price-chip">RAM $${totals.ramUsd.toLocaleString()}</span>
+                <span class="asm-price-chip">SSD $${totals.nvmeUsd.toLocaleString()}</span>
+              </div>
+              <small style="color:var(--text-secondary);font-size:10px;line-height:1.35">${escapeHtml(trendProfile.note)} (MSRP sum: $${totals.totalMsrpUsd.toLocaleString()})</small>
+            </div>
+
             <div class="asm-totals-grid">
               <div class="asm-total-box">
                 <span>Total Power Output</span>
@@ -1662,6 +1904,12 @@ declare global {
         syncBoardUI();
       });
 
+      el.inspectorHost.querySelector('[data-asm-market-trend]')?.addEventListener('change', (ev) => {
+        const target = ev.target as HTMLSelectElement;
+        marketTrendMode = (target.value as MarketTrendMode) || 'spot';
+        syncBoardUI();
+      });
+
       el.inspectorHost.querySelectorAll('[data-asm-slot-select]').forEach((sel) => {
         sel.addEventListener('change', (ev) => {
           const slotId = sel.getAttribute('data-asm-slot-select');
@@ -1705,6 +1953,9 @@ declare global {
       return;
     }
 
+    const boardMarketQuote = getPartMarketQuote(board);
+    const boardMarketTrend = formatTrendBadge(boardMarketQuote.effectiveTrendPct);
+
     el.inspectorHost.innerHTML = `
       <div class="inspector-card">
         <div class="insp-badges">
@@ -1715,6 +1966,8 @@ declare global {
         <h3 class="insp-title">${escapeHtml(board.name)}</h3>
         <p class="insp-desc">${escapeHtml(board.essentialSummary || board.subtitle)}</p>
         <div class="stat-grid">
+          <div class="stat-box"><span class="stat-label">Avg Market Price</span><strong class="stat-val">~$${boardMarketQuote.priceUsd.toLocaleString()} <small style="font-weight:700;color:${boardMarketQuote.effectiveTrendPct > 0 ? '#fda4af' : '#6ee7b7'}">(${escapeHtml(boardMarketTrend.text)})</small></strong></div>
+          <div class="stat-box"><span class="stat-label">Market Trend Driver</span><strong class="stat-val">${escapeHtml(boardMarketQuote.driver)}</strong></div>
           <div class="stat-box"><span class="stat-label">Power / TDP</span><strong class="stat-val">${escapeHtml(board.tdpPower || '—')}${board.tdpWatts ? ` (${board.tdpWatts}W)` : ''}</strong></div>
           ${board.ramCapacityGb ? `<div class="stat-box"><span class="stat-label">RAM Capacity</span><strong class="stat-val">${escapeHtml(formatRamCapacity(board.ramCapacityGb))}</strong></div>` : ''}
           ${board.storageCapacityGb ? `<div class="stat-box"><span class="stat-label">Storage Capacity</span><strong class="stat-val">${escapeHtml(formatStorageCapacity(board.storageCapacityGb))}</strong></div>` : ''}
@@ -1858,7 +2111,7 @@ declare global {
       const slots = getMotherboardSlots(board);
       const totals = computeAssembleTotals(board, slots);
       el.overlaySubtitle.textContent =
-        `${totals.totalWatts}W Combined • ${formatRamCapacity(totals.totalRamGb)} RAM • ${formatStorageCapacity(totals.totalStorageGb)} Storage`;
+        `~$${totals.totalMarketUsd.toLocaleString()} Est. Rig • ${totals.totalWatts}W • ${formatRamCapacity(totals.totalRamGb)} RAM • ${formatStorageCapacity(totals.totalStorageGb)}`;
     } else if (board.ramCapacityGb) {
       el.overlaySubtitle.textContent = `${board.subtitle} • ${formatRamCapacity(board.ramCapacityGb)}`;
     } else if (board.storageCapacityGb) {
@@ -3037,6 +3290,376 @@ declare global {
     `;
   }
 
+  interface ForgeMetrics {
+    resistThicknessNm: number;
+    resistUniformityPct: number;
+    baseDefectRate: number;
+    doseStatus: 'optimal' | 'under' | 'over';
+    focusStatus: 'optimal' | 'blurred';
+    windowQualityPct: number;
+    effectiveCdNm: number;
+    sim: ReturnType<typeof simulateWaferDies>;
+    grade: string;
+    waferValueUsd: number;
+  }
+
+  function computeForgeMetrics(): ForgeMetrics {
+    const f = lithoState.forge;
+    const wave = LITHO_WAVES[f.waveKey];
+    const preset = WAFER_DIE_PRESETS[f.diePreset];
+    const resistThicknessNm = Math.round(510000 / Math.max(1200, f.spinRpm));
+    const rpmDelta = Math.abs(f.spinRpm - 3000);
+    const resistUniformityPct = Math.max(82, Math.min(99.6, 99.6 - rpmDelta / 190));
+
+    const isoDefect: Record<'iso1' | 'iso3' | 'iso5', number> = {
+      iso1: 0.02,
+      iso3: 0.06,
+      iso5: 0.16,
+    };
+    const baseDefectRate = isoDefect[f.cleanroomIso];
+
+    const optDose = f.waveKey === 'euv' || f.waveKey === 'highna' ? 35 : f.waveKey === 'duv' ? 32 : 40;
+    const doseErr = Math.abs(f.doseMj - optDose);
+    const doseStatus: 'optimal' | 'under' | 'over' =
+      f.doseMj < optDose - 6 ? 'under' : f.doseMj > optDose + 6 ? 'over' : 'optimal';
+    const focusAbs = Math.abs(f.focusNm);
+    const focusStatus: 'optimal' | 'blurred' = focusAbs <= 12 ? 'optimal' : 'blurred';
+
+    const dosePenalty = Math.max(0, (doseErr - 3) * 0.012);
+    const focusPenalty = Math.max(0, (focusAbs - 8) * 0.009);
+    const resistPenalty = Math.max(0, (98 - resistUniformityPct) * 0.008);
+    const effectiveDefectRate = Math.min(0.45, baseDefectRate + dosePenalty + focusPenalty + resistPenalty);
+    const windowQualityPct = Math.max(28, Math.min(100, Math.round(100 - doseErr * 1.6 - focusAbs * 0.95 - (99 - resistUniformityPct) * 1.4)));
+
+    const rayleighCd = (wave.k1 * wave.lambdaNm) / wave.naNum;
+    const effectiveCdNm = Number((rayleighCd * (1 + doseErr * 0.004 + focusAbs * 0.006)).toFixed(1));
+    const sim = simulateWaferDies(preset.dieW, preset.dieH, effectiveDefectRate);
+
+    const y = sim.murphyYieldPct;
+    const grade =
+      y >= 88 && windowQualityPct >= 90 ? 'S+ Golden Wafer'
+        : y >= 74 && windowQualityPct >= 75 ? 'A Production Ready'
+          : y >= 55 ? 'B Re-Bin Grade'
+            : y >= 35 ? 'C Marginal Yield'
+              : 'F Fab Scrap';
+
+    const valuePerDie: Record<WaferDieKey, number> = {
+      gpu_flagship: 720,
+      cpu_ccd: 95,
+      mobile_soc: 145,
+      dram_die: 11,
+      reticle_max: 1150,
+    };
+    const waferValueUsd = sim.goodDies * valuePerDie[f.diePreset];
+
+    return {
+      resistThicknessNm,
+      resistUniformityPct,
+      baseDefectRate,
+      doseStatus,
+      focusStatus,
+      windowQualityPct,
+      effectiveCdNm,
+      sim,
+      grade,
+      waferValueUsd,
+    };
+  }
+
+  function buildForgeVisualHtml(metrics: ForgeMetrics): string {
+    const f = lithoState.forge;
+    const wave = LITHO_WAVES[f.waveKey];
+    const preset = WAFER_DIE_PRESETS[f.diePreset];
+    const scale = 1.24;
+    const cx = 210;
+    const cy = 210;
+    const hasCoated = f.completedMax >= 1 || f.stage >= 1;
+    const hasExposed = f.completedMax >= 2 || f.stage >= 2;
+    const hasEtched = f.completedMax >= 3 || f.stage >= 3;
+    const hasMetal = f.completedMax >= 4 || f.stage >= 4;
+    const showProbed = f.probed;
+
+    const resistHue = f.waveKey === 'euv' || f.waveKey === 'highna' ? '#a855f7' : '#38bdf8';
+    const resistOpacity = Math.min(0.45, Math.max(0.14, metrics.resistThicknessNm / 650));
+
+    const stageLabels = [
+      '1/5 CZ CRYSTAL & 300mm SLICED BLANK',
+      '2/5 SPIN-COAT PHOTORESIST + 100°C SOFT BAKE',
+      `3/5 SCANNER EXPOSURE (${wave.wavelength})`,
+      '4/5 DEVELOP + PLASMA ETCH + ION IMPLANT',
+      showProbed ? '5/5 CU DAMASCENE + CMP + PROBE COMPLETE' : '5/5 CU DAMASCENE + CMP MIRROR FINISH',
+    ];
+
+    return `
+      <div class="litho-stage-box" style="padding:10px">
+        <svg viewBox="0 0 420 436" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Interactive Make a Wafer Foundry Canvas">
+          <defs>
+            <radialGradient id="forgeSiDisc" cx="42%" cy="38%" r="65%">
+              <stop offset="0%" stop-color="${hasMetal ? '#78350f' : hasEtched ? '#0f3a4a' : '#334155'}" />
+              <stop offset="55%" stop-color="${hasMetal ? '#1e293b' : '#111d33'}" />
+              <stop offset="100%" stop-color="#050914" />
+            </radialGradient>
+            <linearGradient id="forgeLaserSlit" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="${wave.beamColor}" stop-opacity="0" />
+              <stop offset="50%" stop-color="${wave.beamColor}" stop-opacity="0.88" />
+              <stop offset="100%" stop-color="${wave.beamColor}" stop-opacity="0" />
+            </linearGradient>
+            <clipPath id="forgeWaferClip">
+              <circle cx="${cx}" cy="${cy}" r="${150 * scale}" />
+            </clipPath>
+          </defs>
+          <rect width="420" height="436" fill="#05080f" />
+          <text x="${cx}" y="18" text-anchor="middle" fill="#7dd3fc" font-size="9.5" font-weight="800" letter-spacing="0.08em">${escapeHtml(stageLabels[f.stage] || stageLabels[0])}</text>
+
+          <!-- 300mm Monocrystalline Wafer Base -->
+          <circle cx="${cx}" cy="${cy}" r="${150 * scale}" fill="url(#forgeSiDisc)" stroke="${hasMetal ? '#fbbf24' : '#64748b'}" stroke-width="2" />
+          <circle cx="${cx}" cy="${cy}" r="${147 * scale}" fill="none" stroke="rgba(251,191,36,0.34)" stroke-width="1" stroke-dasharray="5 4" />
+          <!-- Crystal Notch (<100> bottom vs <111> twin edge cue) -->
+          <polygon points="${cx - 6},${cy + 150 * scale + 2} ${cx + 6},${cy + 150 * scale + 2} ${cx},${cy + 145 * scale}" fill="#05080f" stroke="#94a3b8" stroke-width="1.2" />
+
+          <!-- Resist Spin Coat Concentric Sheen (Stage 2-4) -->
+          ${hasCoated && !hasEtched ? `
+            <g clip-path="url(#forgeWaferClip)">
+              <circle cx="${cx}" cy="${cy}" r="${150 * scale}" fill="${resistHue}" opacity="${resistOpacity.toFixed(2)}" />
+              <circle cx="${cx}" cy="${cy}" r="142" fill="none" stroke="${resistHue}" stroke-width="1" opacity="0.45" stroke-dasharray="10 8" />
+              <circle cx="${cx}" cy="${cy}" r="96" fill="none" stroke="${resistHue}" stroke-width="1" opacity="0.38" stroke-dasharray="6 6" />
+              <circle cx="${cx}" cy="${cy}" r="48" fill="none" stroke="${resistHue}" stroke-width="1" opacity="0.32" />
+            </g>
+          ` : ''}
+
+          <!-- Patterned Die Grid (Visible from Expose onward) -->
+          ${hasExposed ? metrics.sim.cells.map((cell) => {
+            const x = cx + cell.xMm * scale;
+            const y = cy + cell.yMm * scale;
+            const w = preset.dieW * scale - 0.8;
+            const h = preset.dieH * scale - 0.8;
+            const isSel = f.selectedDieIdx === cell.idx;
+            let fill = 'rgba(56, 189, 248, 0.16)';
+            let stroke = 'rgba(125, 211, 252, 0.42)';
+            if (showProbed) {
+              fill = cell.status === 'good'
+                ? 'rgba(16, 185, 129, 0.45)'
+                : cell.status === 'defect'
+                  ? 'rgba(244, 63, 94, 0.58)'
+                  : 'rgba(245, 158, 11, 0.22)';
+              stroke = isSel ? '#ffffff' : cell.status === 'good' ? '#34d399' : cell.status === 'defect' ? '#fb7185' : 'rgba(251, 191, 36, 0.48)';
+            } else if (hasMetal) {
+              fill = cell.status === 'edge' ? 'rgba(245, 158, 11, 0.18)' : 'rgba(217, 119, 6, 0.34)';
+              stroke = isSel ? '#ffffff' : 'rgba(253, 224, 71, 0.65)';
+            } else if (hasEtched) {
+              fill = cell.status === 'edge' ? 'rgba(245, 158, 11, 0.15)' : 'rgba(14, 116, 144, 0.42)';
+              stroke = isSel ? '#ffffff' : 'rgba(34, 211, 238, 0.65)';
+            }
+            return `<rect class="litho-wafer-die" data-forge-die="${cell.idx}" x="${x.toFixed(2)}" y="${y.toFixed(2)}" width="${Math.max(2, w).toFixed(2)}" height="${Math.max(2, h).toFixed(2)}" rx="1" fill="${fill}" stroke="${stroke}" stroke-width="${isSel ? '1.8' : '0.75'}" />`;
+          }).join('') : `
+            <text x="${cx}" y="${cy - 4}" text-anchor="middle" fill="#cbd5e1" font-size="11" font-weight="800">&lt;${f.crystalOrientation}&gt; SILICON SUBSTRATE</text>
+            <text x="${cx}" y="${cy + 14}" text-anchor="middle" fill="#94a3b8" font-size="9.5">${hasCoated ? `Spin-Coated Resist: ${metrics.resistThicknessNm} nm @ ${f.spinRpm} RPM` : '300 mm CMP Mirror Blank • Ready for Photoresist'}</text>
+          `}
+
+          <!-- Live Scanning UV/EUV Laser Beam During Expose Stage -->
+          ${f.stage === 2 ? `
+            <g clip-path="url(#forgeWaferClip)">
+              <g class="wafer-scanner-sweep">
+                <rect x="${cx - 18}" y="22" width="36" height="376" fill="url(#forgeLaserSlit)" />
+                <line x1="${cx}" y1="22" x2="${cx}" y2="398" stroke="#f8fafc" stroke-width="1.4" opacity="0.82" />
+              </g>
+            </g>
+          ` : ''}
+
+          <!-- Bottom Live Micro-Cross-Section Strip -->
+          <rect x="24" y="404" width="372" height="24" rx="5" fill="#0b1220" stroke="#334155" stroke-width="1" />
+          <rect x="30" y="418" width="360" height="7" fill="#334155" />
+          ${hasCoated && !hasEtched ? `<rect x="30" y="412" width="360" height="6" fill="${resistHue}" opacity="0.82" />` : ''}
+          ${hasEtched && !hasMetal ? `<rect x="44" y="412" width="76" height="6" fill="#22d3ee" /><rect x="148" y="412" width="76" height="6" fill="#22d3ee" /><rect x="252" y="412" width="76" height="6" fill="#22d3ee" />` : ''}
+          ${hasMetal ? `<rect x="30" y="409" width="360" height="8" fill="#d97706" /><line x1="30" y1="409" x2="390" y2="409" stroke="#6ee7b7" stroke-width="1.6" />` : ''}
+          <text x="210" y="415" text-anchor="middle" fill="#e2e8f0" font-size="7.5" font-weight="800">
+            ${hasMetal ? 'STACK: Si + Oxide + Nanotransistors + Cu M1–M15 (CMP Flat)' : hasEtched ? 'STACK: Si + Etched Oxide + Doped Source/Drain Wells' : hasCoated ? `STACK: Si + ${metrics.resistThicknessNm}nm Photoresist Film` : 'STACK: Pure 11N Monocrystalline Si'}
+          </text>
+        </svg>
+      </div>
+    `;
+  }
+
+  function renderLithoForgeTab(): string {
+    const f = lithoState.forge;
+    const metrics = computeForgeMetrics();
+    const preset = WAFER_DIE_PRESETS[f.diePreset];
+    const wave = LITHO_WAVES[f.waveKey];
+    const progressPct = Math.round(((f.probed ? 5 : f.stage + 1) / 5) * 100);
+    const selectedCell = f.selectedDieIdx !== null
+      ? metrics.sim.cells.find((c) => c.idx === f.selectedDieIdx) || null
+      : null;
+
+    const stations = [
+      { id: 0, title: '1. Crystal', sub: f.completedMax >= 1 ? 'Sliced' : 'Ingot' },
+      { id: 1, title: '2. Coat', sub: f.completedMax >= 2 ? 'Baked' : `${metrics.resistThicknessNm}nm` },
+      { id: 2, title: '3. Expose', sub: f.completedMax >= 3 ? 'Exposed' : wave.wavelength.split(' ')[0] },
+      { id: 3, title: '4. Etch', sub: f.completedMax >= 4 ? 'Doped' : 'Plasma' },
+      { id: 4, title: '5. Probe', sub: f.probed ? metrics.grade.split(' ')[0] : 'Cu + Test' },
+    ];
+
+    const doseTag = metrics.doseStatus === 'optimal'
+      ? 'Sweet Spot (Sharp Walls)'
+      : metrics.doseStatus === 'under'
+        ? 'Underexposed (Resist Bridges!)'
+        : 'Overexposed (Feature Necking!)';
+
+    const focusTag = metrics.focusStatus === 'optimal'
+      ? 'Within Depth-of-Focus'
+      : 'Defocus Blur (Edges Soft!)';
+
+    return `
+      <div class="litho-card">
+        <div class="litho-transport">
+          <div>
+            <h3>Interactive Cleanroom Foundry: Make Your Own 300mm Wafer</h3>
+            <p>Configure each cleanroom tool, tune physics parameters, and fabricate working silicon dies from pure crystal to final probe.</p>
+          </div>
+          <div class="litho-pill-row">
+            <button class="litho-pill-btn euv" data-forge-optimize="1" type="button">⚡ Auto-Optimize Recipe</button>
+            <button class="litho-pill-btn" data-forge-reset="1" type="button">↺ New Blank Wafer</button>
+          </div>
+        </div>
+
+        <div class="wafer-forge-stations">
+          ${stations.map((st) => `
+            <button class="wafer-forge-station${f.stage === st.id ? ' active' : ''}${f.completedMax > st.id || (st.id === 4 && f.probed) ? ' done' : ''}" data-forge-stage="${st.id}" type="button">
+              <span>${st.title}</span>
+              <small>${escapeHtml(st.sub)}</small>
+            </button>
+          `).join('')}
+        </div>
+
+        <div class="wafer-forge-progress">
+          <div class="wafer-forge-progress-fill" style="width:${progressPct}%"></div>
+        </div>
+      </div>
+
+      <div class="litho-grid-2">
+        <div class="litho-card">
+          <div data-forge-visual-host="1">
+            ${buildForgeVisualHtml(metrics)}
+          </div>
+          ${f.probed && selectedCell ? `
+            <div class="litho-formula-box">
+              <strong>Probed Die #${selectedCell.idx} (Row ${selectedCell.row}, Col ${selectedCell.col}):</strong>
+              ${selectedCell.status === 'good'
+                ? 'PASSED electrical scan — Known Good Die ready for CoWoS / LGA packaging!'
+                : selectedCell.status === 'defect'
+                  ? 'FAILED probe — airborne particle or process defect bridged M0 gate lines.'
+                  : 'EDGE EXCLUSION SCRAP — incomplete reticle field on 3mm wafer rim.'}
+            </div>
+          ` : ''}
+        </div>
+
+        <div class="litho-card" style="gap:11px">
+          ${f.stage === 0 ? `
+            <span class="litho-secret-pill">STATION 1 • CZOCHRALSKI INGOT &amp; CLEANROOM</span>
+            <h3>Grow &amp; Slice 300mm Silicon Wafer</h3>
+            <p>Choose crystal lattice orientation and cleanroom particle class. Higher particle density dramatically increases defect hits later.</p>
+            <div>
+              <strong style="font-size:11.5px;color:#cbd5e1">Crystal Orientation:</strong>
+              <div class="litho-pill-row" style="margin-top:6px">
+                <button class="litho-pill-btn${f.crystalOrientation === '100' ? ' active' : ''}" data-forge-crystal="100" type="button">&lt;100&gt; MOSFET Logic</button>
+                <button class="litho-pill-btn${f.crystalOrientation === '111' ? ' active' : ''}" data-forge-crystal="111" type="button">&lt;111&gt; Analog / Power</button>
+              </div>
+            </div>
+            <div>
+              <strong style="font-size:11.5px;color:#cbd5e1">Cleanroom Class (Particle Control):</strong>
+              <div class="litho-pill-row" style="margin-top:6px">
+                <button class="litho-pill-btn euv${f.cleanroomIso === 'iso1' ? ' active' : ''}" data-forge-iso="iso1" type="button">ISO 1 Ultraclean (0.02/cm²)</button>
+                <button class="litho-pill-btn${f.cleanroomIso === 'iso3' ? ' active' : ''}" data-forge-iso="iso3" type="button">ISO 3 Standard (0.06/cm²)</button>
+                <button class="litho-pill-btn${f.cleanroomIso === 'iso5' ? ' active' : ''}" data-forge-iso="iso5" type="button">ISO 5 Dusty (0.16/cm²)</button>
+              </div>
+            </div>
+            <button class="wafer-forge-cta" data-forge-advance="1" type="button">Pull CZ Ingot &amp; Slice 300mm Wafer ▶</button>
+          ` : f.stage === 1 ? `
+            <span class="litho-secret-pill">STATION 2 • SPIN COATER &amp; SOFT BAKE</span>
+            <h3>Coat Uniform Photoresist Film</h3>
+            <p>A robotic pipette drops liquid photoresist onto the center while centrifugal force spreads it evenly. ~3000 RPM gives optimal film thickness &amp; uniformity.</p>
+            <div class="litho-slider-row">
+              <strong>Spin Speed:</strong>
+              <input data-forge-rpm="1" type="range" min="1500" max="4500" step="100" value="${f.spinRpm}" />
+              <span class="litho-formula-code" data-forge-rpm-val="1">${f.spinRpm} RPM</span>
+            </div>
+            <div class="litho-kv-grid" data-forge-live-readout="1">
+              <div class="litho-kv"><span>Resist Film Thickness</span><strong>${metrics.resistThicknessNm} nm</strong></div>
+              <div class="litho-kv"><span>Center-to-Edge Uniformity</span><strong>${metrics.resistUniformityPct.toFixed(1)}%</strong></div>
+            </div>
+            <button class="wafer-forge-cta" data-forge-advance="2" type="button">Spin-Coat &amp; Soft Bake (100°C) ▶</button>
+          ` : f.stage === 2 ? `
+            <span class="litho-secret-pill">STATION 3 • PHOTOLITHOGRAPHY SCANNER</span>
+            <h3>Project Photomask With UV / EUV Light</h3>
+            <p>Select scanner wavelength, target chip die, and tune laser Dose + Focus inside the narrow Process Window.</p>
+            <div class="litho-pill-row">
+              ${(Object.keys(LITHO_WAVES) as LithoWaveKey[]).map((k) => `
+                <button class="litho-pill-btn${k === 'euv' || k === 'highna' ? ' euv' : ''}${f.waveKey === k ? ' active' : ''}" data-forge-wave="${k}" type="button">${escapeHtml(LITHO_WAVES[k].label.split(' ')[0])} (${LITHO_WAVES[k].lambdaNm}nm)</button>
+              `).join('')}
+            </div>
+            <div class="litho-pill-row">
+              ${(Object.keys(WAFER_DIE_PRESETS) as WaferDieKey[]).map((k) => `
+                <button class="litho-pill-btn${f.diePreset === k ? ' active' : ''}" data-forge-preset="${k}" type="button">${escapeHtml(WAFER_DIE_PRESETS[k].label.split(' (')[0])}</button>
+              `).join('')}
+            </div>
+            <div class="litho-slider-row">
+              <strong>Laser Dose:</strong>
+              <input data-forge-dose="1" type="range" min="15" max="55" step="1" value="${f.doseMj}" />
+              <span class="litho-formula-code" data-forge-dose-val="1">${f.doseMj} mJ/cm²</span>
+            </div>
+            <div class="litho-slider-row">
+              <strong>Lens Focus:</strong>
+              <input data-forge-focus="1" type="range" min="-40" max="40" step="2" value="${f.focusNm}" />
+              <span class="litho-formula-code" data-forge-focus-val="1">${f.focusNm >= 0 ? '+' : ''}${f.focusNm} nm</span>
+            </div>
+            <div class="litho-kv-grid" data-forge-live-readout="1">
+              <div class="litho-kv"><span>Dose Status</span><strong>${escapeHtml(doseTag)}</strong></div>
+              <div class="litho-kv"><span>Focus Window (${metrics.windowQualityPct}%)</span><strong>${escapeHtml(focusTag)}</strong></div>
+            </div>
+            <button class="wafer-forge-cta" data-forge-advance="3" type="button">Fire Step-and-Scan Laser ▶</button>
+          ` : f.stage === 3 ? `
+            <span class="litho-secret-pill">STATION 4 • DEVELOP, PLASMA ETCH &amp; DOPING</span>
+            <h3>Carve Silicon Trenches &amp; Implant Ions</h3>
+            <p>Alkaline developer washes away exposed resist, anisotropic RIE plasma etches silicon channels, and Boron/Phosphorus beams dope transistor wells.</p>
+            <div class="litho-pill-row">
+              <button class="litho-pill-btn${f.etchMode === 'gaa' ? ' euv active' : ''}" data-forge-etch="gaa" type="button">GAA Nanosheet Logic</button>
+              <button class="litho-pill-btn${f.etchMode === 'cmos' ? ' active' : ''}" data-forge-etch="cmos" type="button">FinFET / Planar CMOS</button>
+              <button class="litho-pill-btn${f.etchMode === 'dram_trench' ? ' active' : ''}" data-forge-etch="dram_trench" type="button">Deep DRAM Capacitor Etch</button>
+            </div>
+            <div class="litho-kv-grid">
+              <div class="litho-kv"><span>Printed Gate Half-Pitch</span><strong>~${metrics.effectiveCdNm} nm</strong></div>
+              <div class="litho-kv"><span>Process Window Score</span><strong>${metrics.windowQualityPct}% Cleanliness</strong></div>
+            </div>
+            <button class="wafer-forge-cta" data-forge-advance="4" type="button">Develop, Plasma Etch &amp; Implant ▶</button>
+          ` : `
+            <span class="litho-secret-pill">STATION 5 • CU DAMASCENE, CMP &amp; WAFER PROBE</span>
+            <h3>Plate Interconnects &amp; Test Every Die</h3>
+            <p>Deposit 12–16 copper routing layers, mirror-polish with CMP, and touch every die with gold probe needles to map Known Good Dies.</p>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+              <span class="wafer-grade-badge">Grade: ${escapeHtml(f.probed ? metrics.grade : 'Ready to Probe')}</span>
+              <span class="litho-formula-code">CD ≈ ${metrics.effectiveCdNm} nm</span>
+            </div>
+            <div class="litho-kv-grid">
+              <div class="litho-kv"><span>Known Good Dies</span><strong>${metrics.sim.goodDies} / ${metrics.sim.grossFull} (${metrics.sim.murphyYieldPct.toFixed(1)}%)</strong></div>
+              <div class="litho-kv"><span>Defect / Edge Scrap</span><strong>${metrics.sim.defectDies} Defective • ${metrics.sim.edgePartial} Edge</strong></div>
+              <div class="litho-kv"><span>Chip Architecture</span><strong>${escapeHtml(preset.example)}</strong></div>
+              <div class="litho-kv"><span>Est. Wafer Silicon Value</span><strong>$${metrics.waferValueUsd.toLocaleString()}</strong></div>
+            </div>
+            <button class="wafer-forge-cta" data-forge-probe="1" type="button">${f.probed ? '↻ Re-Run Probe Test on Wafer' : '⚡ Plate Copper, CMP &amp; Run Wafer Probe'}</button>
+          `}
+
+          <div class="litho-formula-box" style="margin-top:auto">
+            <strong>Live Batch Telemetry:</strong>
+            Class <strong>${f.cleanroomIso.toUpperCase()}</strong> •
+            Light <strong>${escapeHtml(wave.wavelength.split(' ')[0])}</strong> •
+            CD <strong>~${metrics.effectiveCdNm} nm</strong> •
+            Window <strong>${metrics.windowQualityPct}%</strong> •
+            Projected Yield <strong>${metrics.sim.murphyYieldPct.toFixed(1)}%</strong> (${metrics.sim.goodDies} Good Dies).
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
   function renderLithoLab(): void {
     el.lithoTabBar.querySelectorAll('[data-litho-tab]').forEach((btn) => {
       const tab = btn.getAttribute('data-litho-tab') as LithoTab | null;
@@ -3047,6 +3670,8 @@ declare global {
       el.lithoBody.innerHTML = renderLithoProcessTab();
     } else if (lithoState.tab === 'wafers') {
       el.lithoBody.innerHTML = renderLithoWafersTab();
+    } else if (lithoState.tab === 'forge') {
+      el.lithoBody.innerHTML = renderLithoForgeTab();
     } else {
       el.lithoBody.innerHTML = renderLithoComponentsTab();
     }
@@ -3163,6 +3788,176 @@ declare global {
         lithoState.componentKey = key;
         renderLithoLab();
       });
+    });
+
+    function refreshForgeLiveView(): void {
+      const metrics = computeForgeMetrics();
+      const visHost = el.lithoBody.querySelector('[data-forge-visual-host]');
+      if (visHost) {
+        visHost.innerHTML = buildForgeVisualHtml(metrics);
+        bindForgeDieClicks();
+      }
+      const readoutEl = el.lithoBody.querySelector('[data-forge-live-readout]');
+      if (readoutEl) {
+        if (lithoState.forge.stage === 1) {
+          readoutEl.innerHTML = `
+            <div class="litho-kv"><span>Resist Film Thickness</span><strong>${metrics.resistThicknessNm} nm</strong></div>
+            <div class="litho-kv"><span>Center-to-Edge Uniformity</span><strong>${metrics.resistUniformityPct.toFixed(1)}%</strong></div>
+          `;
+        } else if (lithoState.forge.stage === 2) {
+          const doseTag = metrics.doseStatus === 'optimal'
+            ? 'Sweet Spot (Sharp Walls)'
+            : metrics.doseStatus === 'under'
+              ? 'Underexposed (Resist Bridges!)'
+              : 'Overexposed (Feature Necking!)';
+          const focusTag = metrics.focusStatus === 'optimal'
+            ? 'Within Depth-of-Focus'
+            : 'Defocus Blur (Edges Soft!)';
+          readoutEl.innerHTML = `
+            <div class="litho-kv"><span>Dose Status</span><strong>${escapeHtml(doseTag)}</strong></div>
+            <div class="litho-kv"><span>Focus Window (${metrics.windowQualityPct}%)</span><strong>${escapeHtml(focusTag)}</strong></div>
+          `;
+        }
+      }
+    }
+
+    function bindForgeDieClicks(): void {
+      el.lithoBody.querySelectorAll('[data-forge-die]').forEach((node) => {
+        node.addEventListener('click', () => {
+          const idx = Number(node.getAttribute('data-forge-die'));
+          if (Number.isFinite(idx)) {
+            lithoState.forge.selectedDieIdx = lithoState.forge.selectedDieIdx === idx ? null : idx;
+            renderLithoLab();
+          }
+        });
+      });
+    }
+    bindForgeDieClicks();
+
+    el.lithoBody.querySelectorAll('[data-forge-stage]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const st = Number(btn.getAttribute('data-forge-stage'));
+        if (Number.isFinite(st)) {
+          lithoState.forge.stage = st;
+          lithoState.forge.completedMax = Math.max(lithoState.forge.completedMax, st);
+          renderLithoLab();
+        }
+      });
+    });
+
+    el.lithoBody.querySelectorAll('[data-forge-advance]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const nextSt = Number(btn.getAttribute('data-forge-advance'));
+        if (Number.isFinite(nextSt)) {
+          lithoState.forge.stage = Math.min(4, nextSt);
+          lithoState.forge.completedMax = Math.max(lithoState.forge.completedMax, nextSt);
+          renderLithoLab();
+        }
+      });
+    });
+
+    el.lithoBody.querySelector('[data-forge-probe]')?.addEventListener('click', () => {
+      lithoState.forge.completedMax = 4;
+      lithoState.forge.probed = true;
+      renderLithoLab();
+    });
+
+    el.lithoBody.querySelector('[data-forge-optimize]')?.addEventListener('click', () => {
+      lithoState.forge.cleanroomIso = 'iso1';
+      lithoState.forge.spinRpm = 3000;
+      lithoState.forge.waveKey = 'highna';
+      lithoState.forge.doseMj = 35;
+      lithoState.forge.focusNm = 0;
+      lithoState.forge.completedMax = 4;
+      lithoState.forge.stage = 4;
+      lithoState.forge.probed = true;
+      renderLithoLab();
+    });
+
+    el.lithoBody.querySelector('[data-forge-reset]')?.addEventListener('click', () => {
+      lithoState.forge.stage = 0;
+      lithoState.forge.completedMax = 0;
+      lithoState.forge.probed = false;
+      lithoState.forge.selectedDieIdx = null;
+      renderLithoLab();
+    });
+
+    el.lithoBody.querySelectorAll('[data-forge-crystal]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const v = btn.getAttribute('data-forge-crystal') as '100' | '111' | null;
+        if (v) {
+          lithoState.forge.crystalOrientation = v;
+          renderLithoLab();
+        }
+      });
+    });
+
+    el.lithoBody.querySelectorAll('[data-forge-iso]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const v = btn.getAttribute('data-forge-iso') as 'iso1' | 'iso3' | 'iso5' | null;
+        if (v) {
+          lithoState.forge.cleanroomIso = v;
+          renderLithoLab();
+        }
+      });
+    });
+
+    el.lithoBody.querySelectorAll('[data-forge-wave]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const v = btn.getAttribute('data-forge-wave') as LithoWaveKey | null;
+        if (v) {
+          lithoState.forge.waveKey = v;
+          renderLithoLab();
+        }
+      });
+    });
+
+    el.lithoBody.querySelectorAll('[data-forge-preset]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const v = btn.getAttribute('data-forge-preset') as WaferDieKey | null;
+        if (v) {
+          lithoState.forge.diePreset = v;
+          lithoState.forge.selectedDieIdx = null;
+          renderLithoLab();
+        }
+      });
+    });
+
+    el.lithoBody.querySelectorAll('[data-forge-etch]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const v = btn.getAttribute('data-forge-etch') as 'cmos' | 'gaa' | 'dram_trench' | null;
+        if (v) {
+          lithoState.forge.etchMode = v;
+          renderLithoLab();
+        }
+      });
+    });
+
+    el.lithoBody.querySelector('[data-forge-rpm]')?.addEventListener('input', (ev) => {
+      const val = Number((ev.target as HTMLInputElement).value);
+      if (!Number.isFinite(val)) return;
+      lithoState.forge.spinRpm = val;
+      const lbl = el.lithoBody.querySelector('[data-forge-rpm-val]');
+      if (lbl) lbl.textContent = `${val} RPM`;
+      refreshForgeLiveView();
+    });
+
+    el.lithoBody.querySelector('[data-forge-dose]')?.addEventListener('input', (ev) => {
+      const val = Number((ev.target as HTMLInputElement).value);
+      if (!Number.isFinite(val)) return;
+      lithoState.forge.doseMj = val;
+      const lbl = el.lithoBody.querySelector('[data-forge-dose-val]');
+      if (lbl) lbl.textContent = `${val} mJ/cm²`;
+      refreshForgeLiveView();
+    });
+
+    el.lithoBody.querySelector('[data-forge-focus]')?.addEventListener('input', (ev) => {
+      const val = Number((ev.target as HTMLInputElement).value);
+      if (!Number.isFinite(val)) return;
+      lithoState.forge.focusNm = val;
+      const lbl = el.lithoBody.querySelector('[data-forge-focus-val]');
+      if (lbl) lbl.textContent = `${val >= 0 ? '+' : ''}${val} nm`;
+      refreshForgeLiveView();
     });
 
     el.lithoBody.querySelectorAll('[data-litho-jump-board]').forEach((btn) => {
