@@ -277,10 +277,11 @@ declare global {
     };
   }
 
-  type LithoTab = 'process' | 'wafers' | 'forge' | 'components';
+  type LithoTab = 'process' | 'wafers' | 'forge' | 'pcb' | 'components';
   type LithoWaveKey = 'pcb' | 'duv' | 'euv' | 'highna';
   type WaferDieKey = 'gpu_flagship' | 'cpu_ccd' | 'mobile_soc' | 'dram_die' | 'reticle_max';
   type LithoCompKey = 'motherboard' | 'cpu' | 'gpu' | 'ram' | 'nvme';
+  type PcbClassKey = 'std_4l' | 'mobo_8l' | 'gpu_14l';
 
   const lithoState: {
     open: boolean;
@@ -294,6 +295,9 @@ declare global {
     waferDefectRate: number;
     selectedWaferDieIdx: number | null;
     componentKey: LithoCompKey;
+    pcbStepIndex: number;
+    pcbClassKey: PcbClassKey;
+    pcbAutoPlay: boolean;
     forge: {
       stage: number;
       completedMax: number;
@@ -320,6 +324,9 @@ declare global {
     waferDefectRate: 0.05,
     selectedWaferDieIdx: null,
     componentKey: 'motherboard',
+    pcbStepIndex: 1,
+    pcbClassKey: 'mobo_8l',
+    pcbAutoPlay: false,
     forge: {
       stage: 0,
       completedMax: 0,
@@ -2512,6 +2519,7 @@ declare global {
 
   function stopLithoAutoPlay(): void {
     lithoState.autoPlay = false;
+    lithoState.pcbAutoPlay = false;
     if (lithoState.timerId !== null) {
       window.clearInterval(lithoState.timerId);
       lithoState.timerId = null;
@@ -3517,7 +3525,7 @@ declare global {
           </div>
           <div class="litho-pill-row">
             <button class="litho-pill-btn euv" data-forge-optimize="1" type="button">⚡ Auto-Optimize Recipe</button>
-            <button class="litho-pill-btn" data-forge-reset="1" type="button">↺ New Blank Wafer</button>
+            <button class="litho-pill-btn" data-forge-reset="1" type="button">↺ Redo Wafer Process</button>
           </div>
         </div>
 
@@ -3644,7 +3652,10 @@ declare global {
               <div class="litho-kv"><span>Chip Architecture</span><strong>${escapeHtml(preset.example)}</strong></div>
               <div class="litho-kv"><span>Est. Wafer Silicon Value</span><strong>$${metrics.waferValueUsd.toLocaleString()}</strong></div>
             </div>
-            <button class="wafer-forge-cta" data-forge-probe="1" type="button">${f.probed ? '↻ Re-Run Probe Test on Wafer' : '⚡ Plate Copper, CMP &amp; Run Wafer Probe'}</button>
+            <div class="litho-pill-row" style="gap:8px">
+              <button class="wafer-forge-cta" style="flex:1" data-forge-probe="1" type="button">${f.probed ? '↻ Re-Run Probe Test' : '⚡ Plate Copper, CMP &amp; Run Probe'}</button>
+              <button class="litho-pill-btn euv" style="padding:10px 14px;font-size:12px" data-forge-reset="1" type="button">↺ Redo Process</button>
+            </div>
           `}
 
           <div class="litho-formula-box" style="margin-top:auto">
@@ -3654,6 +3665,326 @@ declare global {
             CD <strong>~${metrics.effectiveCdNm} nm</strong> •
             Window <strong>${metrics.windowQualityPct}%</strong> •
             Projected Yield <strong>${metrics.sim.murphyYieldPct.toFixed(1)}%</strong> (${metrics.sim.goodDies} Good Dies).
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  const PCB_CLASSES: Record<PcbClassKey, {
+    label: string;
+    layers: string;
+    tracePitch: string;
+    dielectric: string;
+    copperWeight: string;
+    uses: string;
+    summary: string;
+  }> = {
+    std_4l: {
+      label: '4-Layer Standard PCB',
+      layers: '4 Copper Layers (Top / GND / PWR / Bottom)',
+      tracePitch: '100 µm (4 mil) trace / space',
+      dielectric: 'Standard Tg 140°C FR-4 Fiberglass',
+      copperWeight: '1 oz (35 µm) outer / 1 oz inner',
+      uses: 'Controllers, NVMe M.2 cards, USB hubs, simple DIMMs',
+      summary: 'Cost-effective 4-layer stackup with one central prepreg core, ideal for sub-10 Gbps signals and moderate power.',
+    },
+    mobo_8l: {
+      label: '8–12L ATX Motherboard',
+      layers: '8–12 Alternating Signal & Solid GND/PWR Planes',
+      tracePitch: '45–65 µm traces • 85 Ω PCIe / 40 Ω DDR5',
+      dielectric: 'Low-Loss Mid-Tg 170°C FR-4 (Low Dk/Df)',
+      copperWeight: '2 oz (70 µm) heavy copper power planes',
+      uses: 'X870E, B760M, EPYC 2P & Laptop Logic Boards',
+      summary: 'Strict impedance-controlled stripline pairs sandwich PCIe 5.0 (32 GT/s) and DDR5 serpentine buses between quiet ground reference planes.',
+    },
+    gpu_14l: {
+      label: '14+ Layer HDI / GPU Board',
+      layers: '14–16+ HDI Micro-Via + Blind/Buried Via Stack',
+      tracePitch: '25–35 µm fine pitch • Via-in-Pad (VIPPO)',
+      dielectric: 'Ultra-Low-Loss Megtron-6 / PTFE Blend',
+      copperWeight: '2–3 oz copper for 600W–1000W VRM rails',
+      uses: 'RTX 5090 PCB, H100 SXM, Smartphone SLP Logic Boards',
+      summary: 'High-Density Interconnect (HDI) uses UV-laser micro-vias stacked directly beneath 0.4mm BGA GPU/SoC balls to escape 2,000+ pins cleanly.',
+    },
+  };
+
+  const PCB_STEPS: Array<{
+    short: string;
+    badge: string;
+    title: string;
+    scale: string;
+    equipment: string;
+    chemistry: string;
+    summary: string;
+    detail: string;
+  }> = [
+    {
+      short: '1. FR-4 Core',
+      badge: 'STAGE 1 / 7 • SUBSTRATE PREP',
+      title: 'Cut Fiberglass FR-4 Core & Laminate Copper Foil',
+      scale: '18–70 µm Copper Foil + 0.1–0.8 mm FR-4',
+      equipment: 'Panel Shear + Chemical Scrubber',
+      chemistry: 'Woven glass cloth + Brominated epoxy resin + Electrodeposited Cu',
+      summary: 'Every motherboard starts as rigid woven fiberglass cloth cured with epoxy resin (FR-4), clad on both sides with ultra-pure copper foil.',
+      detail: 'Inner core panels are chemically micro-etched and brushed to remove oxides so photosensitive dry-film resist bonds tightly.',
+    },
+    {
+      short: '2. UV LDI Expose',
+      badge: 'STAGE 2 / 7 • PHOTOLITHOGRAPHY (LDI)',
+      title: 'Laminate Dry Film & Expose With 365nm UV Laser',
+      scale: '25–100 µm traces (1000× larger than CPU silicon)',
+      equipment: '365/405 nm UV Laser Direct Imaging (LDI)',
+      chemistry: 'Acrylate dry-film negative photoresist',
+      summary: 'Hot rollers laminate blue photosensitive dry-film over the copper sheet. Instead of an expensive glass mask, a UV DMD laser draws the CAD Gerber circuit directly.',
+      detail: 'Where the 365 nm UV laser strikes, polymers cross-link and harden over the copper traces we want to KEEP (negative resist).',
+    },
+    {
+      short: '3. Etch & AOI',
+      badge: 'STAGE 3 / 7 • CHEMICAL ETCHING & AOI',
+      title: 'Develop, Acid Etch Unwanted Copper & Inspect',
+      scale: '±5 µm trace width tolerance for 85 Ω impedance',
+      equipment: 'Conveyor Spray Etcher + AOI Camera Scanner',
+      chemistry: 'Na₂CO₃ developer + Cupric/Ferric Chloride etchant',
+      summary: 'Alkaline solution washes away unexposed film, then warm acidic spray dissolves bare copper foil, leaving pure DDR5 & PCIe copper traces protected under hardened resist.',
+      detail: 'After stripping the resist, Automated Optical Inspection (AOI) laser-scans every inner core for shorts, mouse-bites, or open traces before lamination.',
+    },
+    {
+      short: '4. Vacuum Press',
+      badge: 'STAGE 4 / 7 • MULTI-LAYER LAMINATION',
+      title: 'Stack Inner Cores + Prepreg Under Heat & Vacuum',
+      scale: '4 to 16+ layers aligned to ±15 µm',
+      equipment: 'X-Ray Layup + Hydraulic Vacuum Press (180°C)',
+      chemistry: 'Uncured B-stage Prepreg epoxy fiberglass sheets',
+      summary: 'Multiple etched copper cores are interleaved with uncured sticky prepreg sheets and outer copper foil, then squeezed in a heated vacuum press.',
+      detail: 'The prepreg melts and cures into solid insulation, permanently fusing 8–14 separate copper routing planes into a single rigid motherboard.',
+    },
+    {
+      short: '5. Drill & Plate',
+      badge: 'STAGE 5 / 7 • CNC DRILLING & VIA PLATING',
+      title: 'Drill Micro-Vias & Electroplate Copper Barrels',
+      scale: '75 µm laser micro-via • 250 µm CNC through-hole',
+      equipment: '160,000 RPM Carbide CNC + CO₂/UV Laser Drill',
+      chemistry: 'Desmear permanganate + Electroless & Acid Cu plating',
+      summary: 'High-speed carbide bits bore through-holes while UV lasers drill tiny blind micro-vias connecting adjacent layers beneath dense CPU/GPU sockets.',
+      detail: 'Electroless copper seeds the insulating fiberglass hole walls, then electroplating deposits 20–25 µm of solid copper inside every barrel to link layers electrically.',
+    },
+    {
+      short: '6. Mask & ENIG',
+      badge: 'STAGE 6 / 7 • SOLDER MASK & GOLD FINISH',
+      title: 'Apply Solder Mask (UV Cure) & ENIG Gold Pads',
+      scale: '15–25 µm epoxy mask • 0.05 µm Immersion Gold',
+      equipment: 'Spray Coater + UV Mask Exposure + Immersion Line',
+      chemistry: 'Green/Matte LPI Solder Mask + Electroless Nickel/Gold (ENIG)',
+      summary: 'Liquid Photoimageable (LPI) epoxy covers the entire PCB to prevent solder bridges and oxidation, with UV exposing openings only on pads & PCIe/RAM fingers.',
+      detail: 'Exposed copper pads receive Nickel + pure 24K Immersion Gold (ENIG) so SMD solder joints wet cleanly and contacts never corrode.',
+    },
+    {
+      short: '7. SMT & Test',
+      badge: 'STAGE 7 / 7 • SILKSCREEN, E-TEST & REFLOW SMT',
+      title: 'Print Silkscreen, E-Test & Solder Components',
+      scale: '0201 passives • 245°C Lead-Free Reflow Profile',
+      equipment: 'Flying-Probe / TDR Tester + Pick-and-Place + Reflow Oven',
+      chemistry: 'SAC305 Lead-Free Solder Paste (Sn-Ag-Cu)',
+      summary: 'Silkscreen legends ("CPU1", "PCIEX16_1") are inkjetted on, flying probes verify zero opens/shorts and 85 Ω impedance, and VRM/chipset silicon is placed and oven-reflowed.',
+      detail: 'Finally, boards are V-scored/routed from the manufacturing panel, flashed with UEFI firmware, and shipped as completed hardware!',
+    },
+  ];
+
+  function buildPcbProcessSvg(stepIdx: number, classKey: PcbClassKey): string {
+    const cls = PCB_CLASSES[classKey];
+    const hasCore = stepIdx >= 0;
+    const hasExpose = stepIdx === 1;
+    const hasEtchedInner = stepIdx >= 2;
+    const hasStack = stepIdx >= 3;
+    const hasVias = stepIdx >= 4;
+    const hasMaskEnig = stepIdx >= 5;
+    const hasSmt = stepIdx >= 6;
+    const maskColor = classKey === 'gpu_14l' ? '#1e293b' : classKey === 'mobo_8l' ? '#059669' : '#15803d';
+
+    return `
+      <svg viewBox="0 0 760 360" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="PCB Fabrication Cross Section">
+        <defs>
+          <linearGradient id="pcbLdiBeam" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#60a5fa" stop-opacity="0.92" />
+            <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.16" />
+          </linearGradient>
+        </defs>
+        <rect width="760" height="360" fill="#05080f" />
+        <text x="20" y="24" fill="#6ee7b7" font-size="11" font-weight="800">${escapeHtml(cls.label.toUpperCase())} • ${escapeHtml(PCB_STEPS[stepIdx].title.toUpperCase())}</text>
+
+        <!-- UV LDI Laser Head & Beams (Step 2) -->
+        ${hasExpose ? `
+          <rect x="260" y="34" width="240" height="26" rx="6" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5" />
+          <text x="380" y="51" text-anchor="middle" fill="#bae6fd" font-size="9.5" font-weight="800">365 nm UV LDI DMD LASER WRITER</text>
+          <g class="litho-beam-anim">
+            <polygon points="300,60 326,60 338,142 288,142" fill="url(#pcbLdiBeam)" />
+            <polygon points="434,60 460,60 472,142 422,142" fill="url(#pcbLdiBeam)" />
+          </g>
+        ` : ''}
+
+        <!-- Outer Stack layers added in Step 4+ -->
+        ${hasStack ? `
+          <!-- Top L1 Copper & Prepreg -->
+          <rect x="60" y="96" width="640" height="22" fill="#1e293b" stroke="#334155" />
+          <text x="380" y="111" text-anchor="middle" fill="#94a3b8" font-size="8.5">Prepreg Fiberglass Bonding Sheet</text>
+          <rect x="60" y="84" width="640" height="12" fill="#0f172a" />
+          <rect x="96" y="85" width="120" height="10" fill="#eab308" />
+          <rect x="260" y="85" width="180" height="10" fill="#eab308" />
+          <rect x="490" y="85" width="170" height="10" fill="#eab308" />
+          <text x="68" y="94" fill="#fef08a" font-size="8" font-weight="800">L1</text>
+
+          <!-- Bottom L8 Prepreg & Copper -->
+          <rect x="60" y="232" width="640" height="22" fill="#1e293b" stroke="#334155" />
+          <rect x="60" y="254" width="640" height="12" fill="#0f172a" />
+          <rect x="110" y="255" width="220" height="10" fill="#d97706" />
+          <rect x="390" y="255" width="250" height="10" fill="#d97706" />
+          <text x="68" y="264" fill="#fef08a" font-size="8" font-weight="800">L${classKey === 'std_4l' ? '4' : classKey === 'mobo_8l' ? '8' : '14'}</text>
+        ` : ''}
+
+        <!-- Solder Mask & ENIG Gold Pads (Step 6+) -->
+        ${hasMaskEnig ? `
+          <rect x="60" y="72" width="640" height="12" fill="${maskColor}" opacity="0.88" />
+          <rect x="120" y="72" width="52" height="12" fill="#facc15" stroke="#fef08a" stroke-width="1" />
+          <rect x="550" y="72" width="52" height="12" fill="#facc15" stroke="#fef08a" stroke-width="1" />
+          <text x="146" y="66" text-anchor="middle" fill="#fde047" font-size="8.5" font-weight="800">ENIG Gold Pad</text>
+          <rect x="60" y="266" width="640" height="12" fill="${maskColor}" opacity="0.88" />
+          <text x="380" y="81" text-anchor="middle" fill="#ecfdf5" font-size="8" font-weight="800">LPI EPOXY SOLDER MASK + SILKSCREEN</text>
+        ` : ''}
+
+        <!-- Central FR-4 Core Laminate (Always present) -->
+        ${hasCore ? `
+          <rect x="60" y="156" width="640" height="58" rx="3" fill="#0f172a" stroke="#475569" stroke-width="1.4" />
+          <text x="380" y="189" text-anchor="middle" fill="#94a3b8" font-size="10" font-weight="700">${escapeHtml(cls.dielectric)} Core</text>
+
+          <!-- Top Inner Cu Foil / Etched Traces -->
+          ${hasEtchedInner ? `
+            <rect x="100" y="144" width="140" height="12" fill="#38bdf8" />
+            <rect x="280" y="144" width="110" height="12" fill="#a78bfa" />
+            <rect x="424" y="144" width="110" height="12" fill="#a78bfa" />
+            <rect x="570" y="144" width="110" height="12" fill="#38bdf8" />
+            <text x="380" y="138" text-anchor="middle" fill="#bae6fd" font-size="8.5" font-weight="800">Etched Inner Signal Traces (85 Ω Diff Pairs)</text>
+          ` : `
+            <rect x="60" y="144" width="640" height="12" fill="#d97706" stroke="#fde68a" stroke-width="0.8" />
+            <text x="380" y="153" text-anchor="middle" fill="#fffbeb" font-size="8.5" font-weight="800">Raw Copper Foil Clad Sheet (${escapeHtml(cls.copperWeight)})</text>
+            ${hasExpose ? `
+              <rect x="60" y="134" width="640" height="10" fill="#2563eb" opacity="0.72" />
+              <rect x="288" y="134" width="50" height="10" fill="#60a5fa" />
+              <rect x="422" y="134" width="50" height="10" fill="#60a5fa" />
+            ` : ''}
+          `}
+
+          <!-- Bottom Inner Cu Plane -->
+          <rect x="60" y="214" width="640" height="18" fill="${hasEtchedInner ? '#b45309' : '#d97706'}" />
+          <text x="380" y="226" text-anchor="middle" fill="#fffbeb" font-size="8.5" font-weight="800">${hasEtchedInner ? 'Solid Reference Ground (GND) Copper Plane' : 'Bottom Core Copper Foil'}</text>
+        ` : ''}
+
+        <!-- Laser Micro-Vias & Plated Through-Holes (Step 5+) -->
+        ${hasVias ? `
+          <!-- Blind Laser Micro-Via L1 -> Inner -->
+          <rect x="190" y="84" width="14" height="72" fill="#eab308" stroke="#fef08a" stroke-width="1" />
+          <rect x="194" y="84" width="6" height="72" fill="#05080f" />
+          <text x="197" y="314" text-anchor="middle" fill="#7dd3fc" font-size="9" font-weight="800">Laser Micro-Via</text>
+
+          <!-- Plated Through-Hole (PTH) Barrel -->
+          <rect x="610" y="84" width="22" height="182" fill="#eab308" stroke="#fef08a" stroke-width="1.2" />
+          <rect x="616" y="84" width="10" height="182" fill="#05080f" />
+          <text x="621" y="314" text-anchor="middle" fill="#fbbf24" font-size="9" font-weight="800">Plated Through-Hole (PTH)</text>
+        ` : ''}
+
+        <!-- Reflowed SMD Component + Flying Probe (Step 7) -->
+        ${hasSmt ? `
+          <rect x="275" y="42" width="170" height="30" rx="5" fill="#1e293b" stroke="#94a3b8" stroke-width="1.4" />
+          <text x="360" y="61" text-anchor="middle" fill="#f8fafc" font-size="9.5" font-weight="800">Reflowed BGA Chipset / VRM</text>
+          <circle cx="295" cy="74" r="4" fill="#cbd5e1" />
+          <circle cx="325" cy="74" r="4" fill="#cbd5e1" />
+          <circle cx="360" cy="74" r="4" fill="#cbd5e1" />
+          <circle cx="395" cy="74" r="4" fill="#cbd5e1" />
+          <circle cx="425" cy="74" r="4" fill="#cbd5e1" />
+          <line x1="146" y1="36" x2="146" y2="72" stroke="#34d399" stroke-width="2" />
+          <text x="146" y="30" text-anchor="middle" fill="#6ee7b7" font-size="8.5" font-weight="800">E-Test Probe ✓</text>
+        ` : ''}
+
+        <text x="380" y="346" text-anchor="middle" fill="#64748b" font-size="9" font-weight="700">SUBSTRATE: ${escapeHtml(cls.layers)} • PITCH: ${escapeHtml(cls.tracePitch)}</text>
+      </svg>
+    `;
+  }
+
+  function renderLithoPcbTab(): string {
+    const cls = PCB_CLASSES[lithoState.pcbClassKey];
+    const step = PCB_STEPS[lithoState.pcbStepIndex];
+
+    return `
+      <div class="litho-card">
+        <div class="litho-transport">
+          <div>
+            <h3>1. Choose PCB Architecture &amp; Layer Class</h3>
+            <p>See how fiberglass FR-4 cores, 365 nm UV Laser Direct Imaging, vacuum lamination, and copper plating build modern circuit boards.</p>
+          </div>
+          <div class="litho-pill-row">
+            ${(Object.keys(PCB_CLASSES) as PcbClassKey[]).map((k) => `
+              <button class="litho-pill-btn${k === 'gpu_14l' ? ' euv' : ''}${lithoState.pcbClassKey === k ? ' active' : ''}" data-pcb-class="${k}" type="button">
+                ${escapeHtml(PCB_CLASSES[k].label)}
+              </button>
+            `).join('')}
+          </div>
+        </div>
+        <div class="litho-formula-box">
+          <strong>Stackup Spec:</strong>
+          <span class="litho-formula-code">${escapeHtml(cls.layers)} • ${escapeHtml(cls.tracePitch)}</span>
+          &nbsp;•&nbsp; ${escapeHtml(cls.summary)}
+        </div>
+      </div>
+
+      <div class="litho-grid-2">
+        <div class="litho-card">
+          <div class="litho-transport">
+            <h3>2. Interactive 7-Stage PCB Manufacturing Line</h3>
+            <div class="litho-pill-row">
+              <button class="litho-pill-btn" data-pcb-prev="1" type="button">◀ Prev</button>
+              <button class="litho-pill-btn euv${lithoState.pcbAutoPlay ? ' active' : ''}" data-pcb-play="1" type="button">${lithoState.pcbAutoPlay ? '⏸ Pause Cycle' : '▶ Auto-Play Line'}</button>
+              <button class="litho-pill-btn" data-pcb-next="1" type="button">Next ▶</button>
+            </div>
+          </div>
+
+          <div class="litho-pill-row">
+            ${PCB_STEPS.map((st, idx) => `
+              <button class="litho-pill-btn${lithoState.pcbStepIndex === idx ? ' active' : ''}" data-pcb-step="${idx}" type="button">
+                ${escapeHtml(st.short)}
+              </button>
+            `).join('')}
+          </div>
+
+          <div class="litho-stage-box">
+            ${buildPcbProcessSvg(lithoState.pcbStepIndex, lithoState.pcbClassKey)}
+          </div>
+
+          <div class="litho-jump-row">
+            <button class="litho-jump-btn" data-litho-jump-board="x870e_atx" type="button">Inspect Live X870E ATX Motherboard →</button>
+            <button class="litho-jump-btn" data-litho-jump-board="rtx_5090_pcb" type="button">Inspect Live RTX 5090 14L PCB →</button>
+          </div>
+        </div>
+
+        <div class="litho-card">
+          <span class="litho-secret-pill">${escapeHtml(step.badge)}</span>
+          <h3>${escapeHtml(step.title)}</h3>
+          <p>${escapeHtml(step.summary)}</p>
+          <p>${escapeHtml(step.detail)}</p>
+
+          <div class="litho-kv-grid">
+            <div class="litho-kv"><span>Feature / Thickness</span><strong>${escapeHtml(step.scale)}</strong></div>
+            <div class="litho-kv"><span>Factory Tooling</span><strong>${escapeHtml(step.equipment)}</strong></div>
+            <div class="litho-kv"><span>Copper Weight</span><strong>${escapeHtml(cls.copperWeight)}</strong></div>
+            <div class="litho-kv"><span>Dielectric</span><strong>${escapeHtml(cls.dielectric)}</strong></div>
+          </div>
+
+          <div class="litho-kv">
+            <span>Process Chemistry &amp; Materials</span>
+            <strong>${escapeHtml(step.chemistry)}</strong>
+          </div>
+          <div class="litho-kv">
+            <span>Target Hardware</span>
+            <strong>${escapeHtml(cls.uses)}</strong>
           </div>
         </div>
       </div>
@@ -3672,6 +4003,8 @@ declare global {
       el.lithoBody.innerHTML = renderLithoWafersTab();
     } else if (lithoState.tab === 'forge') {
       el.lithoBody.innerHTML = renderLithoForgeTab();
+    } else if (lithoState.tab === 'pcb') {
+      el.lithoBody.innerHTML = renderLithoPcbTab();
     } else {
       el.lithoBody.innerHTML = renderLithoComponentsTab();
     }
@@ -3874,11 +4207,65 @@ declare global {
       renderLithoLab();
     });
 
-    el.lithoBody.querySelector('[data-forge-reset]')?.addEventListener('click', () => {
-      lithoState.forge.stage = 0;
-      lithoState.forge.completedMax = 0;
-      lithoState.forge.probed = false;
-      lithoState.forge.selectedDieIdx = null;
+    el.lithoBody.querySelectorAll('[data-forge-reset]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        lithoState.forge.stage = 0;
+        lithoState.forge.completedMax = 0;
+        lithoState.forge.probed = false;
+        lithoState.forge.selectedDieIdx = null;
+        renderLithoLab();
+      });
+    });
+
+    el.lithoBody.querySelectorAll('[data-pcb-class]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const key = btn.getAttribute('data-pcb-class') as PcbClassKey | null;
+        if (key) {
+          lithoState.pcbClassKey = key;
+          renderLithoLab();
+        }
+      });
+    });
+
+    el.lithoBody.querySelectorAll('[data-pcb-step]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const idx = Number(btn.getAttribute('data-pcb-step'));
+        if (Number.isFinite(idx)) {
+          stopLithoAutoPlay();
+          lithoState.pcbStepIndex = idx;
+          renderLithoLab();
+        }
+      });
+    });
+
+    el.lithoBody.querySelector('[data-pcb-prev]')?.addEventListener('click', () => {
+      stopLithoAutoPlay();
+      lithoState.pcbStepIndex = (lithoState.pcbStepIndex + PCB_STEPS.length - 1) % PCB_STEPS.length;
+      renderLithoLab();
+    });
+
+    el.lithoBody.querySelector('[data-pcb-next]')?.addEventListener('click', () => {
+      stopLithoAutoPlay();
+      lithoState.pcbStepIndex = (lithoState.pcbStepIndex + 1) % PCB_STEPS.length;
+      renderLithoLab();
+    });
+
+    el.lithoBody.querySelector('[data-pcb-play]')?.addEventListener('click', () => {
+      if (lithoState.pcbAutoPlay) {
+        stopLithoAutoPlay();
+        renderLithoLab();
+        return;
+      }
+      stopLithoAutoPlay();
+      lithoState.pcbAutoPlay = true;
+      lithoState.timerId = window.setInterval(() => {
+        if (!lithoState.open || lithoState.tab !== 'pcb') {
+          stopLithoAutoPlay();
+          return;
+        }
+        lithoState.pcbStepIndex = (lithoState.pcbStepIndex + 1) % PCB_STEPS.length;
+        renderLithoLab();
+      }, 2200);
       renderLithoLab();
     });
 
@@ -4008,7 +4395,7 @@ declare global {
       btn.addEventListener('click', () => {
         const tab = btn.getAttribute('data-litho-tab') as LithoTab | null;
         if (!tab) return;
-        if (tab !== 'process') stopLithoAutoPlay();
+        if (tab !== lithoState.tab) stopLithoAutoPlay();
         lithoState.tab = tab;
         renderLithoLab();
       });

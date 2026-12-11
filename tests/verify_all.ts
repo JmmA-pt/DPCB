@@ -62,6 +62,8 @@ function testStandaloneHtmlBuild(rootDir: string): void {
     'lithoModal',
     'openLithoModal',
     'renderLithoForgeTab',
+    'renderLithoPcbTab',
+    'PCB_STEPS',
     'computeForgeMetrics',
     'simulateWaferDies',
     'LITHO_WAVES',
