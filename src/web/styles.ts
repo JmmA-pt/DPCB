@@ -1287,6 +1287,461 @@ html, body {
   margin-top: 1px;
 }
 
+/* ======================== SECRET LITHOGRAPHY BUTTON & LAB MODAL ======================== */
+.secret-litho-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 9px;
+  border-radius: 999px;
+  border: 1px dashed rgba(192, 132, 252, 0.34);
+  background: rgba(15, 23, 42, 0.56);
+  color: rgba(192, 132, 252, 0.72);
+  font: inherit;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  opacity: 0.48;
+  transition: opacity 0.22s ease, transform 0.2s ease, border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease, color 0.2s ease;
+  backdrop-filter: blur(10px);
+}
+
+.secret-litho-stage {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  z-index: 9;
+}
+
+.secret-litho-menu {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  z-index: 4;
+}
+
+.secret-pad-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #eab308;
+  box-shadow: 0 0 8px rgba(234, 179, 8, 0.7);
+  flex-shrink: 0;
+}
+
+.secret-pad-code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+.secret-pad-reveal {
+  max-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  opacity: 0;
+  transition: max-width 0.28s ease, opacity 0.22s ease;
+}
+
+.secret-litho-btn:hover,
+.secret-litho-btn:focus-visible {
+  opacity: 1;
+  transform: translateY(-1px);
+  border-style: solid;
+  border-color: rgba(192, 132, 252, 0.85);
+  background: linear-gradient(135deg, rgba(168, 85, 247, 0.24), rgba(56, 189, 248, 0.2));
+  color: #f5f3ff;
+  box-shadow: 0 0 22px rgba(168, 85, 247, 0.45), 0 0 0 1px rgba(56, 189, 248, 0.25);
+  outline: none;
+}
+
+.secret-litho-btn:hover .secret-pad-dot,
+.secret-litho-btn:focus-visible .secret-pad-dot {
+  background: #c084fc;
+  box-shadow: 0 0 10px #c084fc;
+}
+
+.secret-litho-btn:hover .secret-pad-reveal,
+.secret-litho-btn:focus-visible .secret-pad-reveal {
+  max-width: 170px;
+  opacity: 1;
+}
+
+.litho-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background: rgba(4, 7, 13, 0.86);
+  backdrop-filter: blur(16px);
+  display: grid;
+  place-items: center;
+  padding: 20px;
+}
+
+.litho-modal-backdrop[hidden] {
+  display: none !important;
+}
+
+.litho-modal-shell {
+  width: min(1360px, 96vw);
+  height: min(920px, calc(100vh - 28px));
+  background: radial-gradient(circle at 18% 0%, rgba(168, 85, 247, 0.14), transparent 44%),
+              radial-gradient(circle at 86% 0%, rgba(56, 189, 248, 0.12), transparent 46%),
+              rgba(10, 15, 25, 0.98);
+  border: 1px solid rgba(192, 132, 252, 0.36);
+  border-radius: 18px;
+  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.82), 0 0 0 1px rgba(56, 189, 248, 0.14);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.litho-modal-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px 22px 14px;
+  border-bottom: 1px solid var(--border-subtle);
+  background: rgba(9, 13, 22, 0.85);
+}
+
+.litho-secret-pill {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(168, 85, 247, 0.2);
+  border: 1px solid rgba(192, 132, 252, 0.45);
+  color: #e9d5ff;
+  margin-bottom: 6px;
+}
+
+.litho-modal-header h2 {
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.litho-header-sub {
+  font-size: 12.5px;
+  color: var(--text-secondary);
+  margin-top: 3px;
+}
+
+.litho-close-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  border: 1px solid var(--border-subtle);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text-primary);
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.litho-close-btn:hover {
+  border-color: #c084fc;
+  background: rgba(168, 85, 247, 0.22);
+}
+
+.litho-tab-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px 22px;
+  background: rgba(15, 23, 42, 0.6);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.litho-tab-btn {
+  border: 1px solid var(--border-subtle);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text-secondary);
+  border-radius: 9px;
+  padding: 7px 14px;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.litho-tab-btn:hover {
+  color: var(--text-primary);
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.litho-tab-btn.active {
+  background: linear-gradient(135deg, rgba(168, 85, 247, 0.34), rgba(14, 165, 233, 0.3));
+  border-color: rgba(192, 132, 252, 0.72);
+  color: #f8fafc;
+}
+
+.litho-modal-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 18px 22px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.litho-grid-2 {
+  display: grid;
+  grid-template-columns: 1.75fr 1fr;
+  gap: 18px;
+  align-items: start;
+}
+
+.litho-card {
+  background: rgba(15, 23, 42, 0.72);
+  border: 1px solid var(--border-subtle);
+  border-radius: 14px;
+  padding: 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.litho-card h3 {
+  font-size: 14.5px;
+  font-weight: 800;
+  color: #f8fafc;
+}
+
+.litho-card p {
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--text-secondary);
+}
+
+.litho-stage-box {
+  background: radial-gradient(circle at 50% 0%, rgba(168, 85, 247, 0.14), rgba(5, 8, 14, 0.96) 72%);
+  border: 1px solid rgba(129, 140, 248, 0.28);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.litho-stage-box svg {
+  width: 100%;
+  height: auto;
+  max-height: 560px;
+  display: block;
+}
+
+.litho-pill-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.litho-pill-btn {
+  border: 1px solid var(--border-subtle);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text-secondary);
+  border-radius: 8px;
+  padding: 6px 10px;
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.litho-pill-btn:hover {
+  color: var(--text-primary);
+  border-color: rgba(56, 189, 248, 0.45);
+}
+
+.litho-pill-btn.active {
+  background: rgba(56, 189, 248, 0.18);
+  border-color: rgba(56, 189, 248, 0.72);
+  color: #e0f2fe;
+}
+
+.litho-pill-btn.euv.active {
+  background: rgba(168, 85, 247, 0.24);
+  border-color: rgba(192, 132, 252, 0.78);
+  color: #f3e8ff;
+}
+
+.litho-transport {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.litho-kv-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.litho-kv {
+  background: rgba(9, 13, 22, 0.76);
+  border: 1px solid var(--border-subtle);
+  border-radius: 9px;
+  padding: 8px 10px;
+}
+
+.litho-kv span {
+  display: block;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+}
+
+.litho-kv strong {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #f1f5f9;
+  margin-top: 2px;
+}
+
+.litho-formula-box {
+  background: rgba(30, 27, 75, 0.42);
+  border: 1px solid rgba(168, 85, 247, 0.35);
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 12px;
+  color: #e9d5ff;
+  line-height: 1.5;
+}
+
+.litho-formula-code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-weight: 800;
+  color: #7dd3fc;
+}
+
+.litho-wafer-die {
+  cursor: pointer;
+  transition: opacity 0.14s ease, stroke-width 0.14s ease;
+}
+
+.litho-wafer-die:hover {
+  opacity: 0.92;
+  stroke: #ffffff;
+  stroke-width: 1.4;
+}
+
+.litho-wafer-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+
+.litho-wafer-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.litho-swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  display: inline-block;
+}
+
+.litho-slider-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+}
+
+.litho-slider-row input[type="range"] {
+  flex: 1;
+  accent-color: #a855f7;
+}
+
+.litho-steps-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.litho-step-item {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 8px 10px;
+  border-radius: 9px;
+  background: rgba(9, 13, 22, 0.65);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--text-secondary);
+}
+
+.litho-step-num {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: rgba(56, 189, 248, 0.18);
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  color: #7dd3fc;
+  display: grid;
+  place-items: center;
+  font-size: 11px;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.litho-jump-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.litho-jump-btn {
+  border: 1px solid rgba(16, 185, 129, 0.42);
+  background: rgba(16, 185, 129, 0.14);
+  color: #6ee7b7;
+  border-radius: 8px;
+  padding: 6px 10px;
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.litho-jump-btn:hover {
+  background: rgba(16, 185, 129, 0.25);
+  color: #fff;
+}
+
+@keyframes lithoBeamPulse {
+  0%, 100% {
+    opacity: 0.42;
+  }
+  50% {
+    opacity: 0.92;
+  }
+}
+
+.litho-beam-anim {
+  animation: lithoBeamPulse 1.6s ease-in-out infinite;
+}
+
+@media (max-width: 900px) {
+  .litho-grid-2 {
+    grid-template-columns: 1fr;
+  }
+}
+
 @media (max-width: 720px) {
   .platform-grid {
     grid-template-columns: 1fr;
@@ -1315,6 +1770,9 @@ html, body {
   }
   .bus-legend-pill {
     display: none;
+  }
+  .secret-litho-stage {
+    bottom: 72px;
   }
 }
 `;

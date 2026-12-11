@@ -111,6 +111,11 @@ export const BOARD_MAP_HTML_BODY = `
   <div id="startMenuOverlay" class="start-menu-backdrop" role="dialog" aria-modal="true" aria-labelledby="startMenuTitle">
     ${renderMfgBackdropSvg('menu')}
     <div class="start-menu-shell">
+      <button id="secretLithoMenuBtn" class="secret-litho-btn secret-litho-menu" type="button" title="Secret Fab Lab: How Lithography, Wafers &amp; Components Work (Shortcut: L)">
+        <span class="secret-pad-dot"></span>
+        <span class="secret-pad-code">◈ λ</span>
+        <span class="secret-pad-reveal">Lithography &amp; Wafers</span>
+      </button>
       <div class="start-menu-header">
         <span class="badge accent">BOARD MAP • 2D CIRCUIT &amp; COMPONENT EXPLORER</span>
         <h1 id="startMenuTitle">Choose Hardware Platform</h1>
@@ -202,7 +207,6 @@ export const BOARD_MAP_HTML_BODY = `
 
     <div id="workspaceShell" class="workspace">
       <main class="viewport-area">
-        ${renderMfgBackdropSvg('stage')}
         <div id="pcbStage" class="pcb-stage">
           <svg id="pcbSvg" class="pcb-svg-root" xmlns="http://www.w3.org/2000/svg"></svg>
         </div>
@@ -229,6 +233,12 @@ export const BOARD_MAP_HTML_BODY = `
 
         <div id="pcbTooltip" class="pcb-tooltip" hidden></div>
         <div id="slotQuickPicker" class="slot-quick-picker" hidden></div>
+
+        <button id="secretLithoBtn" class="secret-litho-btn secret-litho-stage" type="button" title="Secret Fab Lab: How Lithography, Wafers &amp; Components Work (Shortcut: L)">
+          <span class="secret-pad-dot"></span>
+          <span class="secret-pad-code">TP_λ</span>
+          <span class="secret-pad-reveal">Fab &amp; Wafer Lab</span>
+        </button>
 
         <div class="controls-dock">
           <div class="dock-section">
@@ -269,6 +279,28 @@ export const BOARD_MAP_HTML_BODY = `
         </div>
         <div id="inspectorHost"></div>
       </aside>
+    </div>
+  </div>
+
+  <!-- Secret Lithography, Wafers & Component Fabrication Lab Modal -->
+  <div id="lithoModal" class="litho-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="lithoModalTitle" hidden>
+    <div class="litho-modal-shell">
+      <div class="litho-modal-header">
+        <div class="litho-header-left">
+          <span class="litho-secret-pill">SECRET FAB LAB • PHOTOLITHOGRAPHY, 300MM WAFERS &amp; SILICON STACK</span>
+          <h2 id="lithoModalTitle">How Lithography &amp; Hardware Fabrication Work</h2>
+          <p class="litho-header-sub">Explore how UV/EUV light patterns silicon wafers and builds Motherboards, CPUs, GPUs, RAM, and NVMe SSDs.</p>
+        </div>
+        <button id="closeLithoModalBtn" class="litho-close-btn" type="button" title="Close Fab Lab (Esc)">✕</button>
+      </div>
+
+      <div id="lithoTabBar" class="litho-tab-bar" role="tablist" aria-label="Lithography Lab Sections">
+        <button class="litho-tab-btn active" data-litho-tab="process" type="button">⚡ How Lithography Works</button>
+        <button class="litho-tab-btn" data-litho-tab="wafers" type="button">💿 Silicon Wafers (300mm)</button>
+        <button class="litho-tab-btn" data-litho-tab="components" type="button">🧩 Motherboard → CPU → GPU → RAM</button>
+      </div>
+
+      <div id="lithoBody" class="litho-modal-body"></div>
     </div>
   </div>
 `;

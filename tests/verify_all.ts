@@ -52,6 +52,13 @@ function testStandaloneHtmlBuild(rootDir: string): void {
     'mfg-backdrop',
     'UV PHOTOLITHOGRAPHY',
     'BOARD MAP',
+    'secretLithoBtn',
+    'secretLithoMenuBtn',
+    'lithoModal',
+    'openLithoModal',
+    'simulateWaferDies',
+    'LITHO_WAVES',
+    'LITHO_COMPONENTS',
   ]) {
     assert.ok(html.includes(required), `Expected '${required}' in generated index.html`);
   }

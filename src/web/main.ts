@@ -128,6 +128,37 @@ declare global {
     dragMoved: false,
   };
 
+  type LithoTab = 'process' | 'wafers' | 'components';
+  type LithoWaveKey = 'pcb' | 'duv' | 'euv' | 'highna';
+  type WaferDieKey = 'gpu_flagship' | 'cpu_ccd' | 'mobile_soc' | 'dram_die' | 'reticle_max';
+  type LithoCompKey = 'motherboard' | 'cpu' | 'gpu' | 'ram' | 'nvme';
+
+  const lithoState: {
+    open: boolean;
+    tab: LithoTab;
+    stepIndex: number;
+    wavelengthKey: LithoWaveKey;
+    autoPlay: boolean;
+    timerId: number | null;
+    waferStageIndex: number;
+    waferDiePreset: WaferDieKey;
+    waferDefectRate: number;
+    selectedWaferDieIdx: number | null;
+    componentKey: LithoCompKey;
+  } = {
+    open: false,
+    tab: 'process',
+    stepIndex: 3,
+    wavelengthKey: 'euv',
+    autoPlay: false,
+    timerId: null,
+    waferStageIndex: 1,
+    waferDiePreset: 'gpu_flagship',
+    waferDefectRate: 0.05,
+    selectedWaferDieIdx: null,
+    componentKey: 'motherboard',
+  };
+
   function mustEl<T extends HTMLElement | SVGSVGElement>(id: string): T {
     const node = document.getElementById(id);
     if (!node) {
@@ -172,6 +203,12 @@ declare global {
     pcbThemeSelect: mustEl<HTMLSelectElement>('pcbThemeSelect'),
     clearSelectionBtn: mustEl<HTMLButtonElement>('clearSelectionBtn'),
     inspectorHost: mustEl<HTMLDivElement>('inspectorHost'),
+    secretLithoBtn: mustEl<HTMLButtonElement>('secretLithoBtn'),
+    secretLithoMenuBtn: mustEl<HTMLButtonElement>('secretLithoMenuBtn'),
+    lithoModal: mustEl<HTMLDivElement>('lithoModal'),
+    closeLithoModalBtn: mustEl<HTMLButtonElement>('closeLithoModalBtn'),
+    lithoTabBar: mustEl<HTMLDivElement>('lithoTabBar'),
+    lithoBody: mustEl<HTMLDivElement>('lithoBody'),
   };
 
   function svgEl(tag: string, attrs?: Record<string, string | number | undefined>, children?: Array<Element | null>): SVGElement {
@@ -1834,6 +1871,1319 @@ declare global {
     renderInspector();
   }
 
+  /* ======================== SECRET LITHOGRAPHY & WAFER LAB ======================== */
+  const LITHO_WAVES: Record<LithoWaveKey, {
+    label: string;
+    wavelength: string;
+    na: string;
+    k1: number;
+    lambdaNm: number;
+    naNum: number;
+    cdText: string;
+    optics: string;
+    maskType: string;
+    beamColor: string;
+    uses: string;
+    summary: string;
+  }> = {
+    pcb: {
+      label: 'PCB UV LDI (365 nm)',
+      wavelength: '365 nm (i-Line / UV LED)',
+      na: '0.12',
+      k1: 0.8,
+      lambdaNm: 365,
+      naNum: 0.12,
+      cdText: '~25–50 µm traces',
+      optics: 'Direct-write DMD laser or quartz glass lens in air',
+      maskType: 'Direct digital DMD pattern or Mylar/glass photomask',
+      beamColor: '#60a5fa',
+      uses: 'Motherboards, GPU PCBs, RAM DIMMs, NVMe PCBs',
+      summary: 'Motherboards do not need nanometer resolution. UV Laser Direct Imaging (LDI) exposes dry-film photoresist laminated onto copper foil to etch 25–50 µm traces.',
+    },
+    duv: {
+      label: 'ArF DUV Immersion (193 nm)',
+      wavelength: '193 nm (Deep UV ArF Excimer)',
+      na: '1.35 (Water Immersion)',
+      k1: 0.30,
+      lambdaNm: 193,
+      naNum: 1.35,
+      cdText: '~38 nm single / ~10 nm SAQP',
+      optics: 'Ultrapure water film (n=1.44) between lens & wafer',
+      maskType: 'Transmissive Chrome/MoSi on Fused Quartz Reticle (4×)',
+      beamColor: '#38bdf8',
+      uses: 'DDR4/DDR5 DRAM, PCIe controllers, I/O dies, 28nm–7nm logic',
+      summary: '193 nm ArF lasers shine through fused quartz masks and purified water to boost numerical aperture above 1.0, printing dense DRAM capacitors and I/O logic.',
+    },
+    euv: {
+      label: 'EUV Scanner (13.5 nm)',
+      wavelength: '13.5 nm (Extreme UV Plasma)',
+      na: '0.33',
+      k1: 0.32,
+      lambdaNm: 13.5,
+      naNum: 0.33,
+      cdText: '~13 nm half-pitch (5nm/3nm class)',
+      optics: 'All-reflective Mo/Si Bragg multilayer mirrors in vacuum',
+      maskType: 'Reflective TaBN absorber on 40-layer Mo/Si Bragg mirror',
+      beamColor: '#c084fc',
+      uses: 'Ryzen 9950X3D, RTX 5090 Blackwell, Apple M4 Max, HBM logic',
+      summary: '50,000 tin droplets/sec are blasted by CO₂ lasers to emit 13.5 nm EUV photons. Because air and glass absorb EUV, the entire scanner operates in vacuum with ultra-flat mirrors.',
+    },
+    highna: {
+      label: 'High-NA EUV (0.55 NA)',
+      wavelength: '13.5 nm (Anamorphic High-NA)',
+      na: '0.55',
+      k1: 0.32,
+      lambdaNm: 13.5,
+      naNum: 0.55,
+      cdText: '~8 nm single-exposure (2nm / 14A)',
+      optics: 'Anamorphic 4×/8× Zeiss central-obscuration Bragg mirrors',
+      maskType: 'Reflective EUV mask (half-field 26 × 16.5 mm stitching)',
+      beamColor: '#e879f9',
+      uses: 'Next-gen 2nm & 1.4nm GAA Nanosheet CPUs, AI accelerators',
+      summary: 'Raising Numerical Aperture from 0.33 to 0.55 collects steeper diffraction angles, cutting minimum feature size by 1.7× in a single exposure without multi-patterning.',
+    },
+  };
+
+  const LITHO_STEPS: Array<{
+    short: string;
+    title: string;
+    badge: string;
+    summary: string;
+    detail: string;
+    scale: string;
+    equipment: string;
+  }> = [
+    {
+      short: '1. Oxidize',
+      title: 'Wafer Prep & Thermal Oxidation',
+      badge: 'SUBSTRATE',
+      summary: 'A mirror-polished 300 mm monocrystalline <100> silicon wafer enters the furnace. Oxygen or steam at 900–1100 °C grows a thin, uniform silicon dioxide (SiO₂) insulator.',
+      detail: 'Cleanroom air is ISO Class 1–3 (<10 particles/m³) because a single 20 nm speck of dust can short-circuit thousands of transistors.',
+      scale: 'SiO₂ dielectric: 2–50 nm thick',
+      equipment: 'Vertical Diffusion Furnace / Wet Clean Bench',
+    },
+    {
+      short: '2. Spin-Coat',
+      title: 'Photoresist Spin-Coating',
+      badge: 'CHEMICALLY AMPLIFIED RESIST',
+      summary: 'Drops of light-sensitive polymer (photoresist) are dispensed at the center while the wafer spins at 1,500–4,000 RPM, spreading an ultra-uniform film.',
+      detail: 'A soft-bake at ~110 °C drives off solvent so the resist adheres tightly and stays uniform within ±1 nm across the entire 300 mm disc.',
+      scale: 'Resist thickness: 25–150 nm (EUV) | 25 µm (PCB)',
+      equipment: 'Lithography Track (Coater / Baker)',
+    },
+    {
+      short: '3. Align',
+      title: 'Photomask Alignment & Focusing',
+      badge: 'RETICLE STAGE',
+      summary: 'Laser interferometers align the photomask (reticle) with existing alignment marks on the wafer down to sub-nanometer overlay accuracy (±0.8 nm).',
+      detail: 'Each reticle contains the blueprint for 1 of 60–100+ layers, magnified 4× larger than the final chip pattern so optics can shrink and sharpen it.',
+      scale: 'Overlay accuracy: < 1.1 nm (3σ)',
+      equipment: 'Twin-Stage Interferometer & Reticle Handler',
+    },
+    {
+      short: '4. Expose',
+      title: 'UV / EUV Photolithography Exposure',
+      badge: 'PHOTON PATTERNING',
+      summary: 'Collimated UV or 13.5 nm EUV photons pass through (or reflect off) the reticle slits and reduction optics, scanning across each die field in milliseconds.',
+      detail: 'In positive photoresist, photons trigger photo-acid generators that break polymer bonds in illuminated regions, making them soluble in developer.',
+      scale: 'Scan speed: ~150+ wafers/hour',
+      equipment: 'ASML Step-and-Scan Lithography Scanner',
+    },
+    {
+      short: '5. Develop',
+      title: 'Chemical Development (3D Stencil)',
+      badge: 'PATTERN REVEAL',
+      summary: 'Alkaline TMAH developer washes away the UV-exposed photoresist while unexposed resist remains intact, revealing a crisp 3D stencil on the wafer.',
+      detail: 'On a motherboard PCB, unexposed dry-film resist washes away instead (negative resist) before etching away unwanted copper foil.',
+      scale: 'Line-edge roughness: < 1.5 nm',
+      equipment: 'Spin Developer & Post-Exposure Bake',
+    },
+    {
+      short: '6. Etch & Dope',
+      title: 'Plasma Etching & Ion Implantation',
+      badge: 'TRANSISTOR CREATION',
+      summary: 'Reactive-Ion Etching (RIE) blasts fluorine/chlorine plasma to carve nanoscale fins or nanosheets where resist is open. Ion implanters then fire Boron (p+) or Phosphorus (n+) atoms into silicon.',
+      detail: 'This creates the p-n junctions, channels, and high-κ metal gates (HfO₂ + TiN/W) of billions of FinFET or Gate-All-Around (GAA) transistors.',
+      scale: 'Gate length: ~12–16 nm | Fin pitch: ~21–24 nm',
+      equipment: 'ICP/CCP Plasma Etcher & High-Current Ion Implanter',
+    },
+    {
+      short: '7. Metallize',
+      title: 'Copper Damascene Wiring & CMP Polish',
+      badge: 'M0–M15 INTERCONNECTS',
+      summary: 'Dielectric trenches are etched, lined with TaN barrier, filled with electroplated Copper/Cobalt, and polished flat via Chemical-Mechanical Planarization (CMP).',
+      detail: 'Modern CPUs & GPUs repeat Steps 1–7 up to 80–100 times to build 12–18 stacked metal wiring highways connecting 100+ billion transistors.',
+      scale: 'M0 pitch: 18–24 nm → M15 power grid: > 1 µm',
+      equipment: 'ECD Electroplater, PVD/ALD & CMP Polisher',
+    },
+  ];
+
+  const WAFER_STAGES: Array<{
+    title: string;
+    short: string;
+    tempOrPrecision: string;
+    summary: string;
+    bullets: string[];
+  }> = [
+    {
+      short: '1. Quartzite → 11N Si',
+      title: 'Quartzite Sand to 99.999999999% (11N) Silicon',
+      tempOrPrecision: '11N Purity (1 impurity per 100B atoms)',
+      summary: 'Silicon starts as ordinary quartzite rock (SiO₂). Carbon arc furnaces reduce it to 98% metallurgical silicon, then the Siemens process turns it into trichlorosilane gas (HSiCl₃), distills it, and deposits hyper-pure 11N polysilicon rods.',
+      bullets: [
+        'Reaction: SiO₂ + 2C → Si + 2CO at ~1900 °C',
+        'Fractional distillation removes boron, phosphorus, and metals down to parts-per-trillion',
+        'Even 1 part-per-million impurity ruins semiconductor carrier mobility',
+      ],
+    },
+    {
+      short: '2. Czochralski Ingot',
+      title: 'Czochralski (CZ) Single-Crystal Boule Pulling',
+      tempOrPrecision: '1425 °C Molten Pool • <100> Lattice',
+      summary: '11N polysilicon chunks are melted in an ultrapure quartz crucible at 1425 °C. A tiny single-crystal seed dipped into the melt is slowly rotated and pulled upward over ~48 hours to grow a 300 mm × 2 m monocrystalline ingot (boule).',
+      bullets: [
+        'Every atom aligns into one continuous diamond-cubic crystal lattice (<100> plane)',
+        'A 200 kg boule yields roughly 1,500–2,000 raw 300 mm wafers',
+        'A small laser-cut notch marks crystal orientation for robotic wafer handlers',
+      ],
+    },
+    {
+      short: '3. Wire Sawing',
+      title: 'Diamond Wire Slicing & Edge Profiling',
+      tempOrPrecision: '775 µm Thickness • Zero Micro-Cracks',
+      summary: 'A multi-wire diamond-coated saw slices the cylindrical silicon ingot into hundreds of thin discs simultaneously. Edges are chamfered into a smooth rounded bevel so wafers do not chip in robotic vacuum tools.',
+      bullets: [
+        'Standard 300 mm wafer thickness: 775 µm (0.775 mm)',
+        'Laser marking engraves a unique tracking ID on each wafer',
+        'Thermal donor anneal stabilizes bulk electrical resistivity',
+      ],
+    },
+    {
+      short: '4. CMP Mirror Polish',
+      title: 'Lapping & Chemical-Mechanical Planarization (CMP)',
+      tempOrPrecision: '< 0.1 nm Surface Roughness (Ra)',
+      summary: 'Because EUV depth-of-focus is less than ~50 nm, the wafer must be flatter than a mirror scaled up to the size of a continent. Colloidal silica slurry + rotating polyurethane pads polish the surface to atomic smoothness.',
+      bullets: [
+        'Flatness variation < 15 nm across each 26 × 33 mm scanner field',
+        'RCA chemical cleaning strips all organic and metallic residues',
+        'Optional epitaxial (epi) silicon layer grown for ultra-low-defect logic',
+      ],
+    },
+    {
+      short: '5. Fab, KGD & Dicing',
+      title: '3 Months in the Fab → Wafer Probe → Dicing',
+      tempOrPrecision: '1,000+ Steps • Known Good Die (KGD)',
+      summary: 'After 60–100+ lithography layers, microscopic needle probe cards test every die electrically right on the wafer. Defective dies are mapped, then diamond/laser saws cut along 60 µm scribe streets to release bare dies for packaging.',
+      bullets: [
+        'Good dies (KGD) are picked and flip-chip bonded onto ABF substrates or CoWoS interposers',
+        'Partially defective GPU/CPU dies get fused off and binned as lower-tier SKUs (e.g., RTX 5080 vs 5090)',
+        'Backside grinding thins wafers down to 50–150 µm for stacked HBM & mobile PoP packages',
+      ],
+    },
+  ];
+
+  const WAFER_DIE_PRESETS: Record<WaferDieKey, {
+    label: string;
+    dieW: number;
+    dieH: number;
+    example: string;
+    node: string;
+    transistors: string;
+    packaging: string;
+  }> = {
+    gpu_flagship: {
+      label: 'GPU Flagship (600 mm²)',
+      dieW: 24,
+      dieH: 25,
+      example: 'RTX 5090 GB202 / Flagship GPU class',
+      node: '4nm / 3nm EUV + DUV',
+      transistors: '~92 Billion',
+      packaging: 'Flip-Chip BGA or Dual-Die CoWoS-L',
+    },
+    cpu_ccd: {
+      label: 'CPU Chiplet CCD (71 mm²)',
+      dieW: 8.4,
+      dieH: 8.5,
+      example: 'Ryzen 9 9950X3D Compute Chiplet (CCD)',
+      node: '4nm / 3nm EUV',
+      transistors: '~8.3 Billion per CCD',
+      packaging: '2× CCD + 6nm IOD on AM5 LGA1718 + 3D V-Cache',
+    },
+    mobile_soc: {
+      label: 'Mobile SoC (105 mm²)',
+      dieW: 10,
+      dieH: 10.5,
+      example: 'Snapdragon 8 Elite / Smartphone SoC',
+      node: '3nm EUV GAA / FinFET',
+      transistors: '~25–30 Billion',
+      packaging: 'InFO-PoP with LPDDR5X stacked on top',
+    },
+    dram_die: {
+      label: 'DDR5 DRAM Die (52 mm²)',
+      dieW: 6.5,
+      dieH: 8.0,
+      example: '16Gb DDR5 SDRAM / HBM3e Base Die',
+      node: '1β / 1γ DRAM (EUV + DUV)',
+      transistors: '~17 Billion 1T1C cells',
+      packaging: 'FBGA on DIMM PCB or 12-Hi TSV HBM stack',
+    },
+    reticle_max: {
+      label: 'ASML Reticle Limit (858 mm²)',
+      dieW: 26,
+      dieH: 33,
+      example: 'Max Single-Shot EUV Scanner Field (H100/GB100 tile)',
+      node: '4nm / 3nm EUV',
+      transistors: '~80–104 Billion',
+      packaging: 'CoWoS-S/L Silicon Interposer + HBM3e',
+    },
+  };
+
+  const LITHO_COMPONENTS: Record<LithoCompKey, {
+    label: string;
+    subtitle: string;
+    lithoNode: string;
+    featureScale: string;
+    materialStack: string;
+    keyChallenge: string;
+    howItWorks: string;
+    steps: string[];
+    jumpBoards: Array<{ id: string; label: string }>;
+  }> = {
+    motherboard: {
+      label: '🖥 Motherboard (Multi-Layer PCB)',
+      subtitle: 'Macro-Scale UV Laser Direct Imaging (LDI) on Copper-Clad FR-4',
+      lithoNode: '365 nm / 405 nm UV LDI (No EUV needed)',
+      featureScale: '25–50 µm traces • 100 µm laser micro-vias',
+      materialStack: '8 to 16+ Copper foil layers + FR-4 fiberglass prepreg + Solder mask',
+      keyChallenge: 'Matching 85 Ω / 100 Ω differential impedance across PCIe 5.0 (32 GT/s) and DDR5 traces without crosstalk.',
+      howItWorks: 'Unlike silicon chips, motherboards are built from stacked fiberglass sheets clad in 18–35 µm copper foil. UV Laser Direct Imaging exposes dry-film photoresist on each inner copper sheet, acid etches away unwanted copper, and hydraulic presses laminate 8–16 layers together before drilling & plating thousands of vertical vias.',
+      steps: [
+        'Laminate dry-film photoresist onto copper-clad FR-4 core sheets.',
+        'UV LDI (365/405 nm) writes circuit traces directly onto resist; alkaline developer washes unexposed areas.',
+        'Ferric/cupric chloride etches exposed copper, leaving precision power planes and differential signal pairs.',
+        'Press prepreg + etched cores under heat & vacuum into an 8–16 layer board; laser-drill micro-vias and electroplate copper barrels.',
+        'Coat with green/matte epoxy solder mask, expose pad openings with UV, plate ENIG gold on LGA/PCIe fingers, and print silkscreen.',
+      ],
+      jumpBoards: [
+        { id: 'x870e_atx', label: 'Inspect X870E ATX Motherboard' },
+        { id: 'epyc_2p_eatx', label: 'Inspect Dual-CPU EPYC 2P E-ATX' },
+      ],
+    },
+    cpu: {
+      label: '🧠 CPU (Logic & Chiplets)',
+      subtitle: 'Sub-Nanometer EUV Logic + Copper Damascene + Chiplet Packaging',
+      lithoNode: '13.5 nm EUV (3nm / 4nm class FinFET & GAA Nanosheets)',
+      featureScale: '12–16 nm gate length • 18–24 nm M0 metal pitch',
+      materialStack: '300mm Si wafer + HfO₂ high-κ gate + 12–16 Cu/Co metal layers + ABF substrate',
+      keyChallenge: 'Packing dense 6T SRAM caches and 5.7 GHz switching logic while routing 170–500W cleanly through nanoscale wires.',
+      howItWorks: 'CPUs push EUV photolithography to print 3D FinFET or Gate-All-Around (GAA) nanosheet transistors with ~20 nm pitches. To avoid low yield on massive monolithic dies, modern desktop/server CPUs split compute cores into small 71 mm² CCD chiplets + a 6nm I/O die, bonded onto an ABF package substrate (or copper-to-copper 3D V-Cache!).',
+      steps: [
+        'Pattern 3D silicon fins / Si-SiGe nanosheet stacks using 13.5 nm EUV + Spacer-Assisted Quadruple Patterning.',
+        'Grow atomic-layer HfO₂ high-κ dielectric and tungsten/TiN replacement metal gates.',
+        'Deposit 12–16 Copper Dual-Damascene metal layers (M0–M15), thickening upward from 20 nm signal lines to >1 µm power grids.',
+        'For X3D CPUs, directly hybrid-bond (Cu-to-Cu, ~9 µm pitch) an extra 64 MB L3 SRAM die atop the compute CCD.',
+        'Flip-chip solder micro-bumps connect the dies to a multi-layer ABF organic substrate with 1,718+ LGA gold pads.',
+      ],
+      jumpBoards: [
+        { id: 'ryzen9_9950x3d_cpu', label: 'Inspect Ryzen 9 9950X3D' },
+        { id: 'epyc_9755_turin_cpu', label: 'Inspect EPYC 9755 Turin' },
+      ],
+    },
+    gpu: {
+      label: '🎮 GPU (Massive Parallel Silicon)',
+      subtitle: 'Reticle-Limit EUV/DUV Arrays, CoWoS Interposers & Wide Memory PHYs',
+      lithoNode: '13.5 nm EUV + 193 nm DUV (4nm / 3nm class)',
+      featureScale: 'Up to 858 mm² single reticle (26 × 33 mm) or dual-die stitched',
+      materialStack: 'Massive Si die + Silicon CoWoS Interposer + HBM3e / GDDR7 + 14-layer PCB',
+      keyChallenge: 'Feeding 20,000+ CUDA/Shader cores & Tensor units without hitting memory bottlenecks or defect yield collapse.',
+      howItWorks: 'GPUs maximize parallel throughput by filling the entire 26 × 33 mm scanner exposure field (reticle limit = 858 mm²) with repetitive Streaming Multiprocessors (SMs), Tensor matrix engines, Ray-Tracing cores, and a huge L2 cache spine. Data-center GPUs even stitch two reticle dies together via a CoWoS-L silicon bridge at 10 TB/s.',
+      steps: [
+        'Expose massive repetitive SM/GPC compute grids across the full 26 × 33 mm EUV reticle field.',
+        'Route ultra-wide 384-bit/512-bit GDDR7 or 8192-bit HBM3e PHYs along the die perimeter.',
+        'On AI GPUs, bond compute dies + HBM3e stacks onto a passive 65nm silicon interposer (CoWoS) with micrometer wiring.',
+        'Bin defective SMs via laser/e-fuse so partially flawed dies still ship as RTX 5080 / 5070 Ti instead of scrap.',
+        'Mount packaged GPU onto a 12–14 layer PCB surrounded by 16–24 GDDR7 chips and 20+ phase DrMOS VRMs.',
+      ],
+      jumpBoards: [
+        { id: 'rtx_5090_pcb', label: 'Inspect RTX 5090 GPU PCB' },
+        { id: 'blackwell_gb10_gpu', label: 'Inspect Blackwell GB10 GPU' },
+      ],
+    },
+    ram: {
+      label: '⚡ RAM (DRAM & HBM3e)',
+      subtitle: 'High-Aspect-Ratio 1T1C Deep-Cylinder Capacitors & 3D TSV Stacking',
+      lithoNode: '1β / 1γ DRAM (13.5 nm EUV + 193 nm DUV Immersion)',
+      featureScale: '~12 nm cell pitch • >40:1 capacitor trench aspect ratio',
+      materialStack: '1T1C buried wordline Si + High-κ ZrO₂/Al₂O₃ capacitor + Cu TSVs + DIMM PCB',
+      keyChallenge: 'Etching microscopic vertical capacitors 40× deeper than they are wide so each cell holds enough electrons for 32–64 ms.',
+      howItWorks: 'Unlike CPU 6-transistor SRAM, DRAM stores each bit in just 1 Transistor + 1 Capacitor (1T1C). DRAM fabs combine EUV patterning for tight bitline/wordline pitches with extreme deep reactive-ion etching to carve towering microscopic capacitor cylinders coated in Zirconium Oxide dielectric.',
+      steps: [
+        'Pattern buried wordline access transistors using EUV / DUV multi-patterning at ~12 nm half-pitch.',
+        'Etch ultra-deep (>1.5 µm tall, <35 nm wide) cylindrical holes into sacrificial mold oxide.',
+        'Deposit Atomic-Layer Deposition (ALD) electrode + high-κ ZrO₂ insulator + top plate to create each bit capacitor.',
+        'For DDR5, mount 8–16 FBGA DRAM dies + on-die ECC + local 12V→1.1V PMIC chip onto a 10-layer DIMM PCB.',
+        'For HBM3e, thin 12 DRAM wafers to ~30 µm, drill thousands of Through-Silicon Vias (TSVs), and stack them vertically via micro-bumps.',
+      ],
+      jumpBoards: [
+        { id: 'ddr5_6400_dimm', label: 'Inspect DDR5 UDIMM Module' },
+        { id: 'lpddr5x_128g_unified', label: 'Inspect LPDDR5X Unified Array' },
+      ],
+    },
+    nvme: {
+      label: '💾 NVMe SSD (3D V-NAND)',
+      subtitle: '200+ Layer Alternating Oxide/Nitride Deposition & Single Deep Channel Etch',
+      lithoNode: '193 nm DUV (NAND array) + EUV/FinFET (PCIe 5.0 Controller)',
+      featureScale: '~80 nm vertical memory holes through >8 µm tall 232+ layer stack',
+      materialStack: 'Alternating SiO₂/Si₃N₄ 200+ layer deck + Polysilicon channel + Tungsten gates',
+      keyChallenge: 'Etching a straight, uniform microscopic hole straight down through 200+ stacked layers without bowing or tilting.',
+      howItWorks: 'Modern NVMe SSDs stopped shrinking NAND cells laterally because electrons leaked out. Instead, fabs stack 200+ alternating insulation and control-gate layers like a skyscraper, then use high-energy plasma lithography to drill billions of vertical memory holes straight through all floors in one shot!',
+      steps: [
+        'Deposit 200+ alternating blanket layers of Silicon Dioxide (SiO₂) and Silicon Nitride (Si₃N₄) via CVD.',
+        'Use 193 nm DUV lithography to pattern a dense honeycomb of ~80 nm circular holes.',
+        'Blast ultra-high-energy Cryogenic RIE plasma to bore vertical holes straight down through all 200+ layers.',
+        'Line the walls with Charge-Trap Nitride (ONO) and fill the center with a vertical polysilicon channel.',
+        'Pair 4–8 stacked 16-die NAND packages with a FinFET PCIe 5.0 controller SoC + LPDDR4/DDR4 DRAM cache on an M.2 2280 PCB.',
+      ],
+      jumpBoards: [
+        { id: 'pcie5_nvme_4tb_2280', label: 'Inspect PCIe 5.0 4TB NVMe SSD' },
+      ],
+    },
+  };
+
+  function openLithoModal(tab?: LithoTab): void {
+    if (tab) lithoState.tab = tab;
+    lithoState.open = true;
+    el.lithoModal.hidden = false;
+    renderLithoLab();
+  }
+
+  function stopLithoAutoPlay(): void {
+    lithoState.autoPlay = false;
+    if (lithoState.timerId !== null) {
+      window.clearInterval(lithoState.timerId);
+      lithoState.timerId = null;
+    }
+  }
+
+  function closeLithoModal(): void {
+    stopLithoAutoPlay();
+    lithoState.open = false;
+    el.lithoModal.hidden = true;
+  }
+
+  function buildProcessCrossSectionSvg(stepIdx: number, waveKey: LithoWaveKey): string {
+    const wave = LITHO_WAVES[waveKey];
+    const hasOxide = stepIdx >= 0;
+    const hasResist = stepIdx >= 1;
+    const showReticle = stepIdx >= 2 && stepIdx <= 4;
+    const isExposing = stepIdx === 3;
+    const isExposedResist = stepIdx === 3;
+    const isDeveloped = stepIdx >= 4 && stepIdx <= 5;
+    const isEtched = stepIdx >= 5;
+    const isMetallized = stepIdx >= 6;
+    const activeStep = LITHO_STEPS[stepIdx];
+
+    const beamOpacity = isExposing ? '0.82' : '0';
+    const resistColor = '#a855f7';
+    const exposedColor = '#38bdf8';
+
+    return `
+      <svg viewBox="0 0 760 365" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Photolithography cross section diagram">
+        <defs>
+          <linearGradient id="lithoBeamGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="${wave.beamColor}" stop-opacity="0.92" />
+            <stop offset="100%" stop-color="${wave.beamColor}" stop-opacity="0.18" />
+          </linearGradient>
+          <linearGradient id="lithoSiGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#1e293b" />
+            <stop offset="100%" stop-color="#0f172a" />
+          </linearGradient>
+        </defs>
+
+        <!-- Background Frame -->
+        <rect x="0" y="0" width="760" height="365" fill="#05080f" />
+        <text x="18" y="24" fill="${wave.beamColor}" font-size="11" font-weight="800" letter-spacing="0.12em">STEP ${stepIdx + 1}/7 • ${escapeHtml(activeStep.badge)}</text>
+        <text x="742" y="24" text-anchor="end" fill="#94a3b8" font-size="10.5" font-weight="700">${escapeHtml(wave.label)}</text>
+
+        <!-- Light Source Housing -->
+        <g opacity="${showReticle ? '1' : '0.35'}">
+          <rect x="270" y="36" width="220" height="32" rx="8" fill="#1e1b4b" stroke="${wave.beamColor}" stroke-width="1.6" />
+          <text x="380" y="56" text-anchor="middle" fill="#f8fafc" font-size="11" font-weight="800">${waveKey === 'euv' || waveKey === 'highna' ? '13.5nm EUV Sn-Plasma Source' : waveKey === 'duv' ? '193nm ArF Excimer Laser' : '365nm UV LDI Source'}</text>
+        </g>
+
+        <!-- Photomask / Reticle -->
+        <g opacity="${showReticle ? '1' : '0.28'}">
+          <rect x="135" y="96" width="490" height="22" rx="4" fill="rgba(148, 163, 184, 0.16)" stroke="#94a3b8" stroke-width="1.3" />
+          <!-- Opaque Chrome / TaBN Absorber Pattern with 3 Open Slits -->
+          <rect x="145" y="110" width="90" height="8" fill="#475569" />
+          <rect x="295" y="110" width="55" height="8" fill="#475569" />
+          <rect x="410" y="110" width="55" height="8" fill="#475569" />
+          <rect x="525" y="110" width="90" height="8" fill="#475569" />
+          <text x="380" y="90" text-anchor="middle" fill="#cbd5e1" font-size="10" font-weight="700">PHOTOMASK RETICLE (4× Scale Circuit Pattern)</text>
+        </g>
+
+        <!-- Reduction Lens / Mirror Optics -->
+        <g opacity="${showReticle ? '1' : '0.28'}">
+          <ellipse cx="380" cy="158" rx="185" ry="16" fill="rgba(56, 189, 248, 0.12)" stroke="#38bdf8" stroke-width="1.5" />
+          <text x="580" y="162" fill="#7dd3fc" font-size="9.5" font-weight="700">${waveKey === 'euv' || waveKey === 'highna' ? 'Bragg Mirrors (NA ' + wave.naNum + ')' : 'Reduction Lens (NA ' + wave.naNum + ')'}</text>
+        </g>
+
+        <!-- Animated UV / EUV Exposure Photon Beams -->
+        <g class="${isExposing ? 'litho-beam-anim' : ''}" opacity="${beamOpacity}">
+          <!-- Upper collimated beam -->
+          <rect x="235" y="68" width="290" height="28" fill="url(#lithoBeamGrad)" />
+          <!-- Slit beams passing mask -> lens -> wafer -->
+          <polygon points="235,118 295,118 282,232 248,232" fill="url(#lithoBeamGrad)" />
+          <polygon points="350,118 410,118 397,232 363,232" fill="url(#lithoBeamGrad)" />
+          <polygon points="465,118 525,118 512,232 478,232" fill="url(#lithoBeamGrad)" />
+        </g>
+
+        <!-- Base Silicon Wafer Substrate -->
+        <rect x="70" y="274" width="620" height="72" rx="4" fill="url(#lithoSiGrad)" stroke="#475569" stroke-width="1.5" />
+        <text x="380" y="330" text-anchor="middle" fill="#94a3b8" font-size="11" font-weight="800" letter-spacing="0.08em">MONOCRYSTALLINE &lt;100&gt; SILICON WAFER SUBSTRATE</text>
+
+        <!-- Doped n+ / p+ Transistor Wells (Step 6 & 7) -->
+        ${isEtched ? `
+          <rect x="244" y="274" width="42" height="22" rx="4" fill="#10b981" opacity="0.45" stroke="#34d399" stroke-width="1" />
+          <rect x="359" y="274" width="42" height="22" rx="4" fill="#f59e0b" opacity="0.45" stroke="#fbbf24" stroke-width="1" />
+          <rect x="474" y="274" width="42" height="22" rx="4" fill="#10b981" opacity="0.45" stroke="#34d399" stroke-width="1" />
+          <text x="265" y="289" text-anchor="middle" fill="#d1fae5" font-size="9" font-weight="800">n+ S</text>
+          <text x="380" y="289" text-anchor="middle" fill="#fef3c7" font-size="9" font-weight="800">Gate</text>
+          <text x="495" y="289" text-anchor="middle" fill="#d1fae5" font-size="9" font-weight="800">n+ D</text>
+        ` : ''}
+
+        <!-- Thermal SiO2 Insulator Layer -->
+        ${hasOxide ? (isEtched ? `
+          <rect x="70" y="250" width="178" height="24" fill="#0e7490" stroke="#22d3ee" stroke-width="1" />
+          <rect x="282" y="250" width="81" height="24" fill="#0e7490" stroke="#22d3ee" stroke-width="1" />
+          <rect x="397" y="250" width="81" height="24" fill="#0e7490" stroke="#22d3ee" stroke-width="1" />
+          <rect x="512" y="250" width="178" height="24" fill="#0e7490" stroke="#22d3ee" stroke-width="1" />
+        ` : `
+          <rect x="70" y="250" width="620" height="24" fill="#0e7490" stroke="#22d3ee" stroke-width="1" />
+        `) : ''}
+        <text x="84" y="266" fill="#cffafe" font-size="9.5" font-weight="700">SiO₂ Dielectric</text>
+
+        <!-- Photoresist Layer (Steps 2-6, stripped in Step 7) -->
+        ${hasResist && !isMetallized ? (isDeveloped ? `
+          <rect x="70" y="226" width="178" height="24" fill="${resistColor}" opacity="0.78" stroke="#e9d5ff" stroke-width="1" />
+          <rect x="282" y="226" width="81" height="24" fill="${resistColor}" opacity="0.78" stroke="#e9d5ff" stroke-width="1" />
+          <rect x="397" y="226" width="81" height="24" fill="${resistColor}" opacity="0.78" stroke="#e9d5ff" stroke-width="1" />
+          <rect x="512" y="226" width="178" height="24" fill="${resistColor}" opacity="0.78" stroke="#e9d5ff" stroke-width="1" />
+          <text x="155" y="242" text-anchor="middle" fill="#faf5ff" font-size="9.5" font-weight="700">Developed Resist Stencil</text>
+        ` : `
+          <rect x="70" y="226" width="620" height="24" fill="${resistColor}" opacity="0.78" stroke="#e9d5ff" stroke-width="1" />
+          ${isExposedResist ? `
+            <rect x="248" y="226" width="34" height="24" fill="${exposedColor}" opacity="0.92" />
+            <rect x="363" y="226" width="34" height="24" fill="${exposedColor}" opacity="0.92" />
+            <rect x="478" y="226" width="34" height="24" fill="${exposedColor}" opacity="0.92" />
+          ` : ''}
+          <text x="155" y="242" text-anchor="middle" fill="#faf5ff" font-size="9.5" font-weight="700">${isExposedResist ? 'Exposed Resist (Acid Triggered)' : 'Photoresist Polymer Film'}</text>
+        `) : ''}
+
+        <!-- Copper Metallization & CMP (Step 7) -->
+        ${isMetallized ? `
+          <!-- Filled Copper Vias in Etched Trenches -->
+          <rect x="248" y="250" width="34" height="24" fill="#d97706" stroke="#fde68a" stroke-width="1.2" />
+          <rect x="363" y="250" width="34" height="24" fill="#d97706" stroke="#fde68a" stroke-width="1.2" />
+          <rect x="478" y="250" width="34" height="24" fill="#d97706" stroke="#fde68a" stroke-width="1.2" />
+          <!-- M1 Copper Routing Bus & ILD -->
+          <rect x="70" y="224" width="620" height="26" fill="rgba(14, 116, 144, 0.35)" stroke="#38bdf8" stroke-width="1" />
+          <rect x="210" y="224" width="104" height="26" fill="#d97706" stroke="#fef08a" stroke-width="1.2" />
+          <rect x="346" y="224" width="68" height="26" fill="#d97706" stroke="#fef08a" stroke-width="1.2" />
+          <rect x="448" y="224" width="104" height="26" fill="#d97706" stroke="#fef08a" stroke-width="1.2" />
+          <text x="262" y="241" text-anchor="middle" fill="#fffbeb" font-size="9" font-weight="800">Cu M1 Source</text>
+          <text x="380" y="241" text-anchor="middle" fill="#fffbeb" font-size="9" font-weight="800">Cu Gate</text>
+          <text x="500" y="241" text-anchor="middle" fill="#fffbeb" font-size="9" font-weight="800">Cu M1 Drain</text>
+          <line x1="65" y1="224" x2="695" y2="224" stroke="#6ee7b7" stroke-width="1.8" stroke-dasharray="6 4" />
+          <text x="692" y="216" text-anchor="end" fill="#6ee7b7" font-size="9.5" font-weight="800">CMP MIRROR-FLAT SURFACE (Ready for Layer ${stepIdx + 2}...)</text>
+        ` : ''}
+
+        <!-- Plasma Etch / Ion Arrows (Step 6) -->
+        ${stepIdx === 5 ? `
+          <g stroke="#34d399" stroke-width="2" fill="#34d399">
+            <line x1="265" y1="186" x2="265" y2="244" />
+            <polygon points="265,248 260,238 270,238" />
+            <line x1="380" y1="186" x2="380" y2="244" />
+            <polygon points="380,248 375,238 385,238" />
+            <line x1="495" y1="186" x2="495" y2="244" />
+            <polygon points="495,248 490,238 500,238" />
+          </g>
+          <text x="380" y="180" text-anchor="middle" fill="#6ee7b7" font-size="10" font-weight="800">PLASMA ETCH + B⁺ / P⁺ ION IMPLANTATION</text>
+        ` : ''}
+      </svg>
+    `;
+  }
+
+  function renderLithoProcessTab(): string {
+    const wave = LITHO_WAVES[lithoState.wavelengthKey];
+    const step = LITHO_STEPS[lithoState.stepIndex];
+    const rayleighCd = ((wave.k1 * wave.lambdaNm) / wave.naNum).toFixed(1);
+
+    return `
+      <div class="litho-card">
+        <div class="litho-transport">
+          <div>
+            <h3>1. Choose Light Wavelength &amp; Lithography Era</h3>
+            <p>Smaller light wavelengths (λ) and larger optics (NA) print exponentially smaller circuits.</p>
+          </div>
+          <div class="litho-pill-row">
+            ${(Object.keys(LITHO_WAVES) as LithoWaveKey[]).map((k) => `
+              <button class="litho-pill-btn${k === 'euv' || k === 'highna' ? ' euv' : ''}${lithoState.wavelengthKey === k ? ' active' : ''}" data-litho-wave="${k}" type="button">
+                ${escapeHtml(LITHO_WAVES[k].label)}
+              </button>
+            `).join('')}
+          </div>
+        </div>
+        <div class="litho-formula-box">
+          <strong>Rayleigh Resolution Law:</strong>
+          <span class="litho-formula-code">CD = k₁ · λ / NA = ${wave.k1} × ${wave.lambdaNm} nm / ${wave.naNum} ≈ ${rayleighCd} nm half-pitch</span>
+          &nbsp;•&nbsp; ${escapeHtml(wave.summary)}
+        </div>
+      </div>
+
+      <div class="litho-grid-2">
+        <div class="litho-card">
+          <div class="litho-transport">
+            <h3>2. Interactive 7-Step Fab Cycle</h3>
+            <div class="litho-pill-row">
+              <button class="litho-pill-btn" data-litho-prev="1" type="button">◀ Prev</button>
+              <button class="litho-pill-btn euv${lithoState.autoPlay ? ' active' : ''}" data-litho-play="1" type="button">${lithoState.autoPlay ? '⏸ Pause Cycle' : '▶ Auto-Play Cycle'}</button>
+              <button class="litho-pill-btn" data-litho-next="1" type="button">Next ▶</button>
+            </div>
+          </div>
+
+          <div class="litho-pill-row">
+            ${LITHO_STEPS.map((st, idx) => `
+              <button class="litho-pill-btn${lithoState.stepIndex === idx ? ' active' : ''}" data-litho-step="${idx}" type="button">
+                ${escapeHtml(st.short)}
+              </button>
+            `).join('')}
+          </div>
+
+          <div class="litho-stage-box">
+            ${buildProcessCrossSectionSvg(lithoState.stepIndex, lithoState.wavelengthKey)}
+          </div>
+        </div>
+
+        <div class="litho-card">
+          <span class="litho-secret-pill">${escapeHtml(step.badge)}</span>
+          <h3>${escapeHtml(step.title)}</h3>
+          <p>${escapeHtml(step.summary)}</p>
+          <p>${escapeHtml(step.detail)}</p>
+
+          <div class="litho-kv-grid">
+            <div class="litho-kv"><span>Feature / Thickness</span><strong>${escapeHtml(step.scale)}</strong></div>
+            <div class="litho-kv"><span>Fab Tooling</span><strong>${escapeHtml(step.equipment)}</strong></div>
+            <div class="litho-kv"><span>Scanner Wavelength</span><strong>${escapeHtml(wave.wavelength)}</strong></div>
+            <div class="litho-kv"><span>Printed Resolution</span><strong>${escapeHtml(wave.cdText)}</strong></div>
+            <div class="litho-kv"><span>Optics Medium</span><strong>${escapeHtml(wave.optics)}</strong></div>
+            <div class="litho-kv"><span>Mask Technology</span><strong>${escapeHtml(wave.maskType)}</strong></div>
+          </div>
+
+          <div class="litho-kv">
+            <span>Hardware Built With This Node</span>
+            <strong>${escapeHtml(wave.uses)}</strong>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  interface WaferDieCell {
+    idx: number;
+    row: number;
+    col: number;
+    xMm: number;
+    yMm: number;
+    status: 'good' | 'defect' | 'edge';
+  }
+
+  function simulateWaferDies(dieW: number, dieH: number, defectRatePerCm2: number): {
+    cells: WaferDieCell[];
+    grossFull: number;
+    goodDies: number;
+    defectDies: number;
+    edgePartial: number;
+    murphyYieldPct: number;
+    waferRadiusMm: number;
+  } {
+    const waferRadiusMm = 150;
+    const usableRadiusMm = 147; // 3mm edge exclusion
+    const scribeMm = 0.08;
+    const stepX = dieW + scribeMm;
+    const stepY = dieH + scribeMm;
+
+    const maxCols = Math.ceil((waferRadiusMm * 2) / stepX) + 2;
+    const maxRows = Math.ceil((waferRadiusMm * 2) / stepY) + 2;
+    const startX = -((maxCols * stepX) / 2);
+    const startY = -((maxRows * stepY) / 2);
+
+    const areaCm2 = (dieW * dieH) / 100;
+    const probGood = Math.pow((1 - Math.exp(-areaCm2 * defectRatePerCm2)) / Math.max(0.0001, areaCm2 * defectRatePerCm2), 2);
+    const murphyYieldPct = Math.max(1, Math.min(99.9, probGood * 100));
+
+    const cells: WaferDieCell[] = [];
+    let grossFull = 0;
+    let goodDies = 0;
+    let defectDies = 0;
+    let edgePartial = 0;
+    let idx = 0;
+
+    for (let r = 0; r < maxRows; r++) {
+      for (let c = 0; c < maxCols; c++) {
+        const x0 = startX + c * stepX;
+        const y0 = startY + r * stepY;
+        const corners: Array<[number, number]> = [
+          [x0, y0],
+          [x0 + dieW, y0],
+          [x0, y0 + dieH],
+          [x0 + dieW, y0 + dieH],
+        ];
+        const insideAll = corners.every(([cx, cy]) => Math.hypot(cx, cy) <= usableRadiusMm);
+        const insideAny = corners.some(([cx, cy]) => Math.hypot(cx, cy) <= waferRadiusMm - 0.5);
+        if (!insideAny) continue;
+
+        if (!insideAll) {
+          edgePartial++;
+          cells.push({ idx: idx++, row: r, col: c, xMm: x0, yMm: y0, status: 'edge' });
+          continue;
+        }
+
+        grossFull++;
+        // Deterministic spatial hash so defect count smoothly mirrors defectRatePerCm2
+        const hash = Math.abs(Math.sin((r + 1) * 12.9898 + (c + 1) * 78.233) * 43758.5453) % 1;
+        const isDefect = hash > probGood;
+        if (isDefect) defectDies++;
+        else goodDies++;
+
+        cells.push({
+          idx: idx++,
+          row: r,
+          col: c,
+          xMm: x0,
+          yMm: y0,
+          status: isDefect ? 'defect' : 'good',
+        });
+      }
+    }
+
+    return { cells, grossFull, goodDies, defectDies, edgePartial, murphyYieldPct, waferRadiusMm };
+  }
+
+  function buildWaferStageSvg(stageIdx: number): string {
+    if (stageIdx === 0) {
+      return `
+        <svg viewBox="0 0 640 190" xmlns="http://www.w3.org/2000/svg">
+          <rect width="640" height="190" fill="#060a13" />
+          <rect x="24" y="42" width="150" height="106" rx="10" fill="#1e293b" stroke="#94a3b8" stroke-width="1.4" />
+          <text x="99" y="88" text-anchor="middle" fill="#f8fafc" font-size="12" font-weight="800">Quartzite (SiO₂)</text>
+          <text x="99" y="108" text-anchor="middle" fill="#94a3b8" font-size="10">Arc Furnace 1900°C</text>
+          <path d="M 182,95 L 228,95" stroke="#38bdf8" stroke-width="2.4" />
+          <polygon points="234,95 224,89 224,101" fill="#38bdf8" />
+          <rect x="242" y="42" width="160" height="106" rx="10" fill="#0f172a" stroke="#38bdf8" stroke-width="1.4" />
+          <text x="322" y="86" text-anchor="middle" fill="#7dd3fc" font-size="12" font-weight="800">Siemens Distillation</text>
+          <text x="322" y="106" text-anchor="middle" fill="#94a3b8" font-size="10">HSiCl₃ Gas → CVD Rods</text>
+          <path d="M 410,95 L 456,95" stroke="#c084fc" stroke-width="2.4" />
+          <polygon points="462,95 452,89 452,101" fill="#c084fc" />
+          <rect x="470" y="42" width="146" height="106" rx="10" fill="#1e1b4b" stroke="#c084fc" stroke-width="1.6" />
+          <text x="543" y="86" text-anchor="middle" fill="#e9d5ff" font-size="12" font-weight="800">11N Poly-Si</text>
+          <text x="543" y="106" text-anchor="middle" fill="#c4b5fd" font-size="10">99.999999999% Pure</text>
+        </svg>
+      `;
+    }
+    if (stageIdx === 1) {
+      return `
+        <svg viewBox="0 0 640 190" xmlns="http://www.w3.org/2000/svg">
+          <rect width="640" height="190" fill="#060a13" />
+          <!-- Crucible -->
+          <path d="M 180,95 L 180,164 Q 320,180 460,164 L 460,95" fill="rgba(245,158,11,0.16)" stroke="#f59e0b" stroke-width="2" />
+          <ellipse cx="320" cy="118" rx="134" ry="20" fill="rgba(249,115,22,0.55)" stroke="#fb923c" stroke-width="1.4" />
+          <text x="320" y="156" text-anchor="middle" fill="#fcd34d" font-size="10.5" font-weight="800">1425 °C MOLTEN SILICON CRUCIBLE</text>
+          <!-- Pulled Single Crystal Ingot -->
+          <rect x="266" y="34" width="108" height="84" rx="22" fill="#475569" stroke="#cbd5e1" stroke-width="1.8" />
+          <line x1="320" y1="8" x2="320" y2="34" stroke="#94a3b8" stroke-width="3" />
+          <text x="320" y="76" text-anchor="middle" fill="#f8fafc" font-size="11" font-weight="800">300mm &lt;100&gt;</text>
+          <text x="320" y="92" text-anchor="middle" fill="#bae6fd" font-size="9.5" font-weight="700">Crystal Boule</text>
+          <text x="488" y="64" fill="#cbd5e1" font-size="10.5" font-weight="700">↻ Slow Pull + Rotation</text>
+          <text x="488" y="82" fill="#94a3b8" font-size="9.5">1–2 mm/min growth</text>
+        </svg>
+      `;
+    }
+    if (stageIdx === 2) {
+      return `
+        <svg viewBox="0 0 640 190" xmlns="http://www.w3.org/2000/svg">
+          <rect width="640" height="190" fill="#060a13" />
+          <rect x="130" y="48" width="260" height="94" rx="18" fill="#334155" stroke="#94a3b8" stroke-width="1.8" />
+          ${[165, 185, 205, 225, 245, 265, 285, 305, 325, 345].map((x) => `
+            <line x1="${x}" y1="24" x2="${x}" y2="166" stroke="#38bdf8" stroke-width="1.4" stroke-dasharray="4 3" />
+          `).join('')}
+          <text x="415" y="82" fill="#7dd3fc" font-size="11.5" font-weight="800">Multi-Wire Diamond Saw</text>
+          <text x="415" y="102" fill="#94a3b8" font-size="10">Slices 775 µm thick wafers</text>
+          <text x="415" y="120" fill="#94a3b8" font-size="10">+ Edge bevel chamfering</text>
+        </svg>
+      `;
+    }
+    if (stageIdx === 3) {
+      return `
+        <svg viewBox="0 0 640 190" xmlns="http://www.w3.org/2000/svg">
+          <rect width="640" height="190" fill="#060a13" />
+          <rect x="90" y="114" width="460" height="32" rx="6" fill="#1e293b" stroke="#64748b" stroke-width="1.4" />
+          <rect x="140" y="96" width="360" height="18" rx="4" fill="#0f766e" stroke="#2dd4bf" stroke-width="1.5" />
+          <rect x="200" y="42" width="240" height="44" rx="8" fill="#334155" stroke="#c084fc" stroke-width="1.6" />
+          <text x="320" y="68" text-anchor="middle" fill="#e9d5ff" font-size="11" font-weight="800">CMP POLISHING HEAD + SILICA SLURRY</text>
+          <text x="320" y="135" text-anchor="middle" fill="#cbd5e1" font-size="10.5" font-weight="700">MIRROR-FLAT 300mm WAFER (Ra &lt; 0.1 nm)</text>
+        </svg>
+      `;
+    }
+    return `
+      <svg viewBox="0 0 640 190" xmlns="http://www.w3.org/2000/svg">
+        <rect width="640" height="190" fill="#060a13" />
+        <rect x="60" y="42" width="120" height="106" rx="10" fill="#064e3b" stroke="#34d399" stroke-width="1.5" />
+        <text x="120" y="90" text-anchor="middle" fill="#d1fae5" font-size="11" font-weight="800">Wafer Probe</text>
+        <text x="120" y="108" text-anchor="middle" fill="#6ee7b7" font-size="9.5">KGD Binning</text>
+        <path d="M 188,95 L 236,95" stroke="#38bdf8" stroke-width="2" />
+        <rect x="244" y="42" width="144" height="106" rx="10" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5" />
+        <text x="316" y="90" text-anchor="middle" fill="#e0f2fe" font-size="11" font-weight="800">Laser Dicing</text>
+        <text x="316" y="108" text-anchor="middle" fill="#7dd3fc" font-size="9.5">60 µm Scribe Cuts</text>
+        <path d="M 396,95 L 444,95" stroke="#c084fc" stroke-width="2" />
+        <rect x="452" y="42" width="136" height="106" rx="10" fill="#1e1b4b" stroke="#c084fc" stroke-width="1.5" />
+        <text x="520" y="90" text-anchor="middle" fill="#f3e8ff" font-size="11" font-weight="800">CoWoS / BGA</text>
+        <text x="520" y="108" text-anchor="middle" fill="#d8b4fe" font-size="9.5">Flip-Chip Package</text>
+      </svg>
+    `;
+  }
+
+  function renderLithoWafersTab(): string {
+    const stage = WAFER_STAGES[lithoState.waferStageIndex];
+    const preset = WAFER_DIE_PRESETS[lithoState.waferDiePreset];
+    const sim = simulateWaferDies(preset.dieW, preset.dieH, lithoState.waferDefectRate);
+    const dieAreaMm2 = preset.dieW * preset.dieH;
+    const selectedCell = lithoState.selectedWaferDieIdx !== null
+      ? sim.cells.find((c) => c.idx === lithoState.selectedWaferDieIdx) || null
+      : null;
+
+    // Approximate $16,000 processed 300mm EUV wafer cost for relative comparison
+    const estWaferCost = preset.node.includes('DRAM') ? 4500 : 16500;
+    const costPerGoodDie = sim.goodDies > 0 ? Math.round(estWaferCost / sim.goodDies) : estWaferCost;
+
+    const scale = 1.24; // maps ±150mm onto 420x420 viewBox centered at (210, 210)
+    const cx = 210;
+    const cy = 210;
+
+    return `
+      <div class="litho-card">
+        <div class="litho-transport">
+          <div>
+            <h3>1. How Pure Silicon Wafers Are Made (Sand → 300mm Mirror Disc)</h3>
+            <p>Click each stage to see how ordinary quartzite becomes the flattest, purest material on Earth.</p>
+          </div>
+          <div class="litho-pill-row">
+            ${WAFER_STAGES.map((st, idx) => `
+              <button class="litho-pill-btn${lithoState.waferStageIndex === idx ? ' active' : ''}" data-wafer-stage="${idx}" type="button">
+                ${escapeHtml(st.short)}
+              </button>
+            `).join('')}
+          </div>
+        </div>
+
+        <div class="litho-grid-2">
+          <div class="litho-stage-box">
+            ${buildWaferStageSvg(lithoState.waferStageIndex)}
+          </div>
+          <div>
+            <span class="litho-secret-pill">${escapeHtml(stage.tempOrPrecision)}</span>
+            <h3>${escapeHtml(stage.title)}</h3>
+            <p style="margin-top:6px">${escapeHtml(stage.summary)}</p>
+            <div class="litho-steps-list" style="margin-top:10px">
+              ${stage.bullets.map((b, i) => `
+                <div class="litho-step-item"><span class="litho-step-num">${i + 1}</span><span>${escapeHtml(b)}</span></div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="litho-card">
+        <div class="litho-transport">
+          <div>
+            <h3>2. Interactive 300mm Wafer Die-Map &amp; Yield Simulator</h3>
+            <p>Compare how chip area dramatically changes dies-per-wafer and defect yield — and click any die on the wafer.</p>
+          </div>
+          <div class="litho-pill-row">
+            ${(Object.keys(WAFER_DIE_PRESETS) as WaferDieKey[]).map((k) => `
+              <button class="litho-pill-btn${k === 'gpu_flagship' || k === 'reticle_max' ? ' euv' : ''}${lithoState.waferDiePreset === k ? ' active' : ''}" data-wafer-preset="${k}" type="button">
+                ${escapeHtml(WAFER_DIE_PRESETS[k].label)}
+              </button>
+            `).join('')}
+          </div>
+        </div>
+
+        <div class="litho-slider-row">
+          <strong>Defect Density (D₀):</strong>
+          <input data-wafer-defect="1" type="range" min="0.01" max="0.25" step="0.01" value="${lithoState.waferDefectRate.toFixed(2)}" />
+          <span class="litho-formula-code" data-wafer-defect-val="1">${lithoState.waferDefectRate.toFixed(2)} / cm²</span>
+        </div>
+
+        <div data-wafer-sim-host="1">
+          ${renderWaferSimGrid(preset, sim, dieAreaMm2, selectedCell, costPerGoodDie, scale, cx, cy)}
+        </div>
+      </div>
+    `;
+  }
+
+  function renderWaferSimGrid(
+    preset: { dieW: number; dieH: number; example: string; transistors: string; packaging: string },
+    sim: ReturnType<typeof simulateWaferDies>,
+    dieAreaMm2: number,
+    selectedCell: WaferDieCell | null,
+    costPerGoodDie: number,
+    scale: number,
+    cx: number,
+    cy: number
+  ): string {
+    return `
+        <div class="litho-grid-2">
+          <div class="litho-stage-box" style="padding:10px">
+            <svg viewBox="0 0 420 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Interactive 300mm Silicon Wafer Map">
+              <defs>
+                <radialGradient id="waferDiscGrad" cx="42%" cy="38%" r="65%">
+                  <stop offset="0%" stop-color="#1e3a5f" />
+                  <stop offset="48%" stop-color="#0f2544" />
+                  <stop offset="85%" stop-color="#091529" />
+                  <stop offset="100%" stop-color="#040812" />
+                </radialGradient>
+              </defs>
+              <rect width="420" height="420" fill="#05080f" />
+              <!-- 300mm Silicon Disc -->
+              <circle cx="${cx}" cy="${cy}" r="${150 * scale}" fill="url(#waferDiscGrad)" stroke="#64748b" stroke-width="2" />
+              <!-- 3mm Edge Exclusion Ring -->
+              <circle cx="${cx}" cy="${cy}" r="${147 * scale}" fill="none" stroke="rgba(251, 191, 36, 0.35)" stroke-width="1" stroke-dasharray="5 4" />
+              <!-- Orientation Notch at Bottom -->
+              <polygon points="${cx - 6},${cy + 150 * scale + 2} ${cx + 6},${cy + 150 * scale + 2} ${cx},${cy + 145 * scale}" fill="#05080f" stroke="#94a3b8" stroke-width="1.2" />
+
+              <!-- Die Grid -->
+              ${sim.cells.map((cell) => {
+                const x = cx + cell.xMm * scale;
+                const y = cy + cell.yMm * scale;
+                const w = preset.dieW * scale - 0.8;
+                const h = preset.dieH * scale - 0.8;
+                const isSel = lithoState.selectedWaferDieIdx === cell.idx;
+                const fill = cell.status === 'good'
+                  ? 'rgba(16, 185, 129, 0.42)'
+                  : cell.status === 'defect'
+                    ? 'rgba(244, 63, 94, 0.56)'
+                    : 'rgba(245, 158, 11, 0.22)';
+                const stroke = isSel
+                  ? '#ffffff'
+                  : cell.status === 'good'
+                    ? '#34d399'
+                    : cell.status === 'defect'
+                      ? '#fb7185'
+                      : 'rgba(251, 191, 36, 0.48)';
+                return `
+                  <rect class="litho-wafer-die" data-wafer-die="${cell.idx}" x="${x.toFixed(2)}" y="${y.toFixed(2)}" width="${Math.max(2, w).toFixed(2)}" height="${Math.max(2, h).toFixed(2)}" rx="1" fill="${fill}" stroke="${stroke}" stroke-width="${isSel ? '1.8' : '0.75'}" />
+                `;
+              }).join('')}
+
+              <text x="${cx}" y="18" text-anchor="middle" fill="#cbd5e1" font-size="10.5" font-weight="800">300 mm WAFER (Ø 30 cm • 70,686 mm² Area)</text>
+              <text x="${cx}" y="412" text-anchor="middle" fill="#94a3b8" font-size="9.5" font-weight="700">▲ &lt;100&gt; CRYSTAL ORIENTATION NOTCH</text>
+            </svg>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:12px">
+            <div class="litho-wafer-legend">
+              <span><i class="litho-swatch" style="background:#10b981"></i> Good Die (${sim.goodDies})</span>
+              <span><i class="litho-swatch" style="background:#f43f5e"></i> Defect Hit (${sim.defectDies})</span>
+              <span><i class="litho-swatch" style="background:#f59e0b"></i> Partial Edge Scrap (${sim.edgePartial})</span>
+            </div>
+
+            <div class="litho-kv-grid">
+              <div class="litho-kv"><span>Example Chip</span><strong>${escapeHtml(preset.example)}</strong></div>
+              <div class="litho-kv"><span>Die Dimensions</span><strong>${preset.dieW} × ${preset.dieH} mm (${dieAreaMm2.toFixed(0)} mm²)</strong></div>
+              <div class="litho-kv"><span>Gross Full Dies / Wafer</span><strong>${sim.grossFull} Dies</strong></div>
+              <div class="litho-kv"><span>Murphy Yield / Good Dies</span><strong>${sim.murphyYieldPct.toFixed(1)}% (${sim.goodDies} Good)</strong></div>
+              <div class="litho-kv"><span>Transistor Count</span><strong>${escapeHtml(preset.transistors)}</strong></div>
+              <div class="litho-kv"><span>Est. Raw Silicon / Good Die</span><strong>~$${costPerGoodDie.toLocaleString()}</strong></div>
+            </div>
+
+            <div class="litho-formula-box">
+              ${selectedCell ? `
+                <strong>Selected Die #${selectedCell.idx} (Row ${selectedCell.row}, Col ${selectedCell.col}):</strong>
+                Status = <strong>${selectedCell.status === 'good' ? 'KNOWN GOOD DIE (Pass Probe)' : selectedCell.status === 'defect' ? 'DEFECTIVE DIE (Binned / Scrapped)' : 'EDGE EXCLUSION SCRAP'}</strong>
+                • Area: ${dieAreaMm2.toFixed(0)} mm² • Packaging: ${escapeHtml(preset.packaging)}.
+              ` : `
+                <strong>Why Chiplets Exist:</strong> A tiny 71 mm² Ryzen CCD gets <strong>~10× more good dies</strong> per wafer than a 600 mm² monolithic GPU and suffers far lower defect scrap! Click any die on the wafer to inspect it.
+              `}
+            </div>
+          </div>
+        </div>
+    `;
+  }
+
+  function buildComponentLithoSvg(compKey: LithoCompKey): string {
+    if (compKey === 'motherboard') {
+      return `
+        <svg viewBox="0 0 680 260" xmlns="http://www.w3.org/2000/svg">
+          <rect width="680" height="260" fill="#05080f" />
+          <text x="20" y="24" fill="#6ee7b7" font-size="11" font-weight="800">8-LAYER MOTHERBOARD PCB CROSS-SECTION (UV LDI ~25–50 µm)</text>
+          <!-- PCB Layers -->
+          <rect x="40" y="44" width="600" height="14" fill="#059669" opacity="0.8" />
+          <text x="52" y="55" fill="#ecfdf5" font-size="8.5" font-weight="800">TOP SOLDER MASK + SILKSCREEN</text>
+          <rect x="40" y="58" width="600" height="14" fill="#0f172a" />
+          <rect x="80" y="60" width="120" height="10" fill="#eab308" />
+          <rect x="240" y="60" width="160" height="10" fill="#eab308" />
+          <rect x="440" y="60" width="150" height="10" fill="#eab308" />
+          <text x="52" y="68" fill="#fef08a" font-size="8" font-weight="800">L1</text>
+
+          <rect x="40" y="72" width="600" height="22" fill="#1e293b" stroke="#334155" />
+          <text x="340" y="87" text-anchor="middle" fill="#94a3b8" font-size="9">FR-4 Fiberglass Prepreg Dielectric</text>
+
+          <rect x="40" y="94" width="600" height="14" fill="#b45309" />
+          <text x="52" y="104" fill="#fffbeb" font-size="8.5" font-weight="800">L2 SOLID GROUND (GND) REFERENCE PLANE</text>
+
+          <rect x="40" y="108" width="600" height="24" fill="#1e293b" />
+          <rect x="90" y="115" width="210" height="10" fill="#38bdf8" />
+          <rect x="360" y="115" width="220" height="10" fill="#a78bfa" />
+          <text x="195" y="123" text-anchor="middle" fill="#082f49" font-size="8" font-weight="800">L3 DDR5 STRIPLINE</text>
+          <text x="470" y="123" text-anchor="middle" fill="#1e1b4b" font-size="8" font-weight="800">L3 PCIe 5.0 85Ω PAIR</text>
+
+          <rect x="40" y="132" width="600" height="26" fill="#0f172a" stroke="#334155" />
+          <text x="340" y="149" text-anchor="middle" fill="#94a3b8" font-size="9">Thick FR-4 Core Laminate</text>
+
+          <rect x="40" y="158" width="600" height="16" fill="#d97706" />
+          <text x="52" y="169" fill="#fffbeb" font-size="8.5" font-weight="800">L4–L5 12V / VRM POWER PLANES (2 oz Heavy Copper)</text>
+
+          <rect x="40" y="174" width="600" height="28" fill="#1e293b" />
+          <rect x="40" y="202" width="600" height="14" fill="#059669" opacity="0.8" />
+          <text x="52" y="213" fill="#ecfdf5" font-size="8.5" font-weight="800">BOTTOM COPPER + SOLDER MASK</text>
+
+          <!-- Laser Micro-Via & Plated Through-Hole -->
+          <rect x="132" y="58" width="14" height="50" fill="#eab308" stroke="#fef08a" stroke-width="1" />
+          <text x="139" y="238" text-anchor="middle" fill="#7dd3fc" font-size="9.5" font-weight="800">Laser Micro-Via</text>
+          <rect x="520" y="44" width="18" height="172" fill="#eab308" stroke="#fef08a" stroke-width="1.2" />
+          <rect x="525" y="44" width="8" height="172" fill="#05080f" />
+          <text x="529" y="238" text-anchor="middle" fill="#fbbf24" font-size="9.5" font-weight="800">Plated Through-Hole (PTH)</text>
+        </svg>
+      `;
+    }
+    if (compKey === 'cpu') {
+      return `
+        <svg viewBox="0 0 680 260" xmlns="http://www.w3.org/2000/svg">
+          <rect width="680" height="260" fill="#05080f" />
+          <text x="20" y="24" fill="#7dd3fc" font-size="11" font-weight="800">CPU CHIPLET PACKAGE + 15-LAYER EUV COPPER INTERCONNECT STACK</text>
+          <!-- ABF Package Substrate -->
+          <rect x="40" y="190" width="600" height="36" rx="4" fill="#064e3b" stroke="#34d399" stroke-width="1.4" />
+          <text x="340" y="212" text-anchor="middle" fill="#d1fae5" font-size="10.5" font-weight="800">ORGANIC ABF SUBSTRATE (LGA1718 / AM5 Gold Pads Below)</text>
+          <!-- C4 Micro-bumps -->
+          ${Array.from({ length: 24 }, (_, i) => `<circle cx="${70 + i * 23}" cy="184" r="3.5" fill="#eab308" />`).join('')}
+          <!-- CCD 0 + 3D V-Cache -->
+          <rect x="70" y="96" width="160" height="82" rx="6" fill="#0c4a6e" stroke="#38bdf8" stroke-width="1.6" />
+          <text x="150" y="132" text-anchor="middle" fill="#f8fafc" font-size="11" font-weight="800">CCD 0 (4nm EUV)</text>
+          <text x="150" y="150" text-anchor="middle" fill="#7dd3fc" font-size="9">8 Cores + L1/L2/L3 SRAM</text>
+          <rect x="78" y="64" width="144" height="28" rx="4" fill="#4c1d95" stroke="#c084fc" stroke-width="1.4" />
+          <text x="150" y="82" text-anchor="middle" fill="#f3e8ff" font-size="9.5" font-weight="800">3D V-Cache (Cu-Cu Bond)</text>
+          <!-- CCD 1 -->
+          <rect x="255" y="96" width="150" height="82" rx="6" fill="#0c4a6e" stroke="#38bdf8" stroke-width="1.6" />
+          <text x="330" y="132" text-anchor="middle" fill="#f8fafc" font-size="11" font-weight="800">CCD 1 (4nm EUV)</text>
+          <text x="330" y="150" text-anchor="middle" fill="#7dd3fc" font-size="9">8 Cores + 32MB L3</text>
+          <!-- I/O Die -->
+          <rect x="430" y="88" width="180" height="90" rx="6" fill="#1e293b" stroke="#10b981" stroke-width="1.6" />
+          <text x="520" y="124" text-anchor="middle" fill="#f8fafc" font-size="11" font-weight="800">I/O Die (6nm DUV)</text>
+          <text x="520" y="142" text-anchor="middle" fill="#6ee7b7" font-size="9">DDR5 + PCIe 5.0 + USB4</text>
+          <!-- Metal stack badge -->
+          <rect x="255" y="54" width="355" height="22" rx="4" fill="rgba(217, 119, 6, 0.2)" stroke="#f59e0b" />
+          <text x="432" y="69" text-anchor="middle" fill="#fcd34d" font-size="9.5" font-weight="800">15-Layer Copper Damascene Stack: M0 (20nm) → M15 (Power Grid)</text>
+        </svg>
+      `;
+    }
+    if (compKey === 'gpu') {
+      return `
+        <svg viewBox="0 0 680 260" xmlns="http://www.w3.org/2000/svg">
+          <rect width="680" height="260" fill="#05080f" />
+          <text x="20" y="24" fill="#e9d5ff" font-size="11" font-weight="800">GPU RETICLE-LIMIT DIE FLOORPLAN (26 × 33 mm = 858 mm²) + MEMORY PHYs</text>
+          <!-- Die Frame -->
+          <rect x="85" y="42" width="510" height="196" rx="8" fill="#0f172a" stroke="#c084fc" stroke-width="2" />
+          <!-- Top & Bottom Memory PHYs -->
+          <rect x="115" y="48" width="450" height="20" rx="3" fill="#0e7490" />
+          <text x="340" y="62" text-anchor="middle" fill="#cffafe" font-size="9" font-weight="800">GDDR7 / HBM3e MEMORY CONTROLLERS &amp; PHYs (LEFT/TOP/BOTTOM)</text>
+          <rect x="115" y="212" width="450" height="20" rx="3" fill="#0e7490" />
+          <text x="340" y="226" text-anchor="middle" fill="#cffafe" font-size="9" font-weight="800">PCIe 5.0 x16 HOST INTERFACE • NVLINK / DISPLAY / NVENC</text>
+          <!-- GPC / SM Compute Grids -->
+          ${[0, 1, 2, 3, 4, 5].map((i) => {
+            const x = 104 + i * 79;
+            return `
+              <rect x="${x}" y="76" width="72" height="52" rx="4" fill="#1e1b4b" stroke="#818cf8" stroke-width="1.2" />
+              <text x="${x + 36}" y="99" text-anchor="middle" fill="#e0e7ff" font-size="9" font-weight="800">GPC ${i + 1}</text>
+              <text x="${x + 36}" y="114" text-anchor="middle" fill="#a5b4fc" font-size="8">SM + Tensor</text>
+              <rect x="${x}" y="152" width="72" height="52" rx="4" fill="#1e1b4b" stroke="#818cf8" stroke-width="1.2" />
+              <text x="${x + 36}" y="175" text-anchor="middle" fill="#e0e7ff" font-size="9" font-weight="800">GPC ${i + 7}</text>
+              <text x="${x + 36}" y="190" text-anchor="middle" fill="#a5b4fc" font-size="8">SM + RT</text>
+            `;
+          }).join('')}
+          <!-- Shared L2 Cache Spine -->
+          <rect x="104" y="132" width="467" height="16" rx="3" fill="#065f46" stroke="#34d399" />
+          <text x="340" y="143" text-anchor="middle" fill="#d1fae5" font-size="8.5" font-weight="800">SHARED 96 MB+ L2 CACHE &amp; CROSSBAR COHERENCE SPINE</text>
+        </svg>
+      `;
+    }
+    if (compKey === 'ram') {
+      return `
+        <svg viewBox="0 0 680 260" xmlns="http://www.w3.org/2000/svg">
+          <rect width="680" height="260" fill="#05080f" />
+          <text x="20" y="24" fill="#7dd3fc" font-size="11" font-weight="800">DRAM 1T1C DEEP-CYLINDER CAPACITOR CELL (LEFT) vs HBM3e 12-HI TSV STACK (RIGHT)</text>
+          <!-- Left: 1T1C Cell -->
+          <rect x="30" y="42" width="300" height="196" rx="8" fill="#09111e" stroke="#38bdf8" stroke-width="1.4" />
+          <rect x="55" y="186" width="250" height="36" fill="#1e293b" stroke="#475569" />
+          <text x="180" y="208" text-anchor="middle" fill="#cbd5e1" font-size="9.5" font-weight="800">Si Substrate • Buried Wordline (Access Transistor)</text>
+          <rect x="95" y="160" width="170" height="10" fill="#f59e0b" />
+          <text x="180" y="154" text-anchor="middle" fill="#fcd34d" font-size="8.5" font-weight="800">Bitline (Read/Write Sense Amp)</text>
+          <!-- Tall Cylinder Capacitors -->
+          ${[110, 160, 210, 250].map((cx) => `
+            <rect x="${cx - 12}" y="72" width="24" height="86" rx="3" fill="#0e7490" stroke="#38bdf8" stroke-width="1.5" />
+            <rect x="${cx - 6}" y="78" width="12" height="76" fill="#082f49" />
+          `).join('')}
+          <text x="180" y="62" text-anchor="middle" fill="#7dd3fc" font-size="9.5" font-weight="800">40:1 Aspect-Ratio ZrO₂ Charge Capacitors</text>
+
+          <!-- Right: HBM3e TSV Stack -->
+          <rect x="352" y="42" width="298" height="196" rx="8" fill="#09111e" stroke="#a855f7" stroke-width="1.4" />
+          <rect x="380" y="196" width="242" height="24" rx="3" fill="#065f46" stroke="#34d399" />
+          <text x="501" y="212" text-anchor="middle" fill="#d1fae5" font-size="9" font-weight="800">HBM Logic Base Die (1024-bit PHY)</text>
+          ${[0, 1, 2, 3, 4, 5].map((layer) => {
+            const y = 172 - layer * 19;
+            return `<rect x="394" y="${y}" width="214" height="14" rx="2" fill="#1e1b4b" stroke="#818cf8" stroke-width="1" />`;
+          }).join('')}
+          ${[428, 464, 501, 538, 574].map((vx) => `<line x1="${vx}" y1="74" x2="${vx}" y2="196" stroke="#eab308" stroke-width="2.2" />`).join('')}
+          <text x="501" y="64" text-anchor="middle" fill="#e9d5ff" font-size="9.5" font-weight="800">12-Hi Thinned DRAM Dies + Cu TSVs</text>
+        </svg>
+      `;
+    }
+    return `
+      <svg viewBox="0 0 680 260" xmlns="http://www.w3.org/2000/svg">
+        <rect width="680" height="260" fill="#05080f" />
+        <text x="20" y="24" fill="#fda4af" font-size="11" font-weight="800">3D V-NAND FLASH: 232+ ALTERNATING OXIDE/GATE LAYERS + VERTICAL CHANNEL HOLES</text>
+        <rect x="50" y="44" width="580" height="194" rx="8" fill="#09111e" stroke="#fb7185" stroke-width="1.4" />
+        <!-- Stacked Gate / Oxide Layers -->
+        ${Array.from({ length: 10 }, (_, i) => {
+          const y = 64 + i * 14;
+          return `
+            <rect x="85" y="${y}" width="510" height="6" fill="${i % 2 === 0 ? '#64748b' : '#0e7490'}" />
+          `;
+        }).join('')}
+        <!-- Vertical Channel Pillars -->
+        ${[150, 245, 340, 435, 530].map((px) => `
+          <rect x="${px - 10}" y="58" width="20" height="156" rx="3" fill="#be123c" stroke="#fda4af" stroke-width="1.4" />
+          <rect x="${px - 4}" y="58" width="8" height="156" fill="#fde047" opacity="0.82" />
+        `).join('')}
+        <text x="340" y="226" text-anchor="middle" fill="#fecdd3" font-size="9.5" font-weight="800">Single Cryogenic Etch bores 200+ floors • Charge-Trap Nitride stores 3–4 bits/cell (TLC/QLC)</text>
+      </svg>
+    `;
+  }
+
+  function renderLithoComponentsTab(): string {
+    const comp = LITHO_COMPONENTS[lithoState.componentKey];
+    return `
+      <div class="litho-card">
+        <div class="litho-transport">
+          <div>
+            <h3>Component Fabrication Stack: Macro PCB → Atomic Silicon</h3>
+            <p>Each hardware component uses a distinct lithography regime, material stack, and packaging technology.</p>
+          </div>
+          <div class="litho-pill-row">
+            ${(Object.keys(LITHO_COMPONENTS) as LithoCompKey[]).map((k) => `
+              <button class="litho-pill-btn${k === 'cpu' || k === 'gpu' ? ' euv' : ''}${lithoState.componentKey === k ? ' active' : ''}" data-litho-comp="${k}" type="button">
+                ${escapeHtml(LITHO_COMPONENTS[k].label)}
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      </div>
+
+      <div class="litho-grid-2">
+        <div class="litho-card">
+          <span class="litho-secret-pill">${escapeHtml(comp.lithoNode)}</span>
+          <h3>${escapeHtml(comp.label)}</h3>
+          <p>${escapeHtml(comp.howItWorks)}</p>
+          <div class="litho-stage-box">
+            ${buildComponentLithoSvg(lithoState.componentKey)}
+          </div>
+          <div class="litho-jump-row">
+            ${comp.jumpBoards.map((jb) => `
+              <button class="litho-jump-btn" data-litho-jump-board="${escapeHtml(jb.id)}" type="button">
+                ${escapeHtml(jb.label)} →
+              </button>
+            `).join('')}
+          </div>
+        </div>
+
+        <div class="litho-card">
+          <h3>Engineering Breakdown</h3>
+          <p>${escapeHtml(comp.subtitle)}</p>
+
+          <div class="litho-kv-grid">
+            <div class="litho-kv"><span>Feature Scale</span><strong>${escapeHtml(comp.featureScale)}</strong></div>
+            <div class="litho-kv"><span>Lithography Light</span><strong>${escapeHtml(comp.lithoNode)}</strong></div>
+          </div>
+          <div class="litho-kv"><span>Material Stack</span><strong>${escapeHtml(comp.materialStack)}</strong></div>
+          <div class="litho-kv"><span>Primary Physics Challenge</span><strong>${escapeHtml(comp.keyChallenge)}</strong></div>
+
+          <h3 style="margin-top:4px">Fabrication Sequence</h3>
+          <div class="litho-steps-list">
+            ${comp.steps.map((s, idx) => `
+              <div class="litho-step-item"><span class="litho-step-num">${idx + 1}</span><span>${escapeHtml(s)}</span></div>
+            `).join('')}
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderLithoLab(): void {
+    el.lithoTabBar.querySelectorAll('[data-litho-tab]').forEach((btn) => {
+      const tab = btn.getAttribute('data-litho-tab') as LithoTab | null;
+      btn.classList.toggle('active', tab === lithoState.tab);
+    });
+
+    if (lithoState.tab === 'process') {
+      el.lithoBody.innerHTML = renderLithoProcessTab();
+    } else if (lithoState.tab === 'wafers') {
+      el.lithoBody.innerHTML = renderLithoWafersTab();
+    } else {
+      el.lithoBody.innerHTML = renderLithoComponentsTab();
+    }
+
+    el.lithoBody.querySelectorAll('[data-litho-wave]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const key = btn.getAttribute('data-litho-wave') as LithoWaveKey | null;
+        if (!key) return;
+        lithoState.wavelengthKey = key;
+        renderLithoLab();
+      });
+    });
+
+    el.lithoBody.querySelectorAll('[data-litho-step]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const idx = Number(btn.getAttribute('data-litho-step'));
+        if (Number.isFinite(idx)) {
+          stopLithoAutoPlay();
+          lithoState.stepIndex = idx;
+          renderLithoLab();
+        }
+      });
+    });
+
+    el.lithoBody.querySelector('[data-litho-prev]')?.addEventListener('click', () => {
+      stopLithoAutoPlay();
+      lithoState.stepIndex = (lithoState.stepIndex + LITHO_STEPS.length - 1) % LITHO_STEPS.length;
+      renderLithoLab();
+    });
+
+    el.lithoBody.querySelector('[data-litho-next]')?.addEventListener('click', () => {
+      stopLithoAutoPlay();
+      lithoState.stepIndex = (lithoState.stepIndex + 1) % LITHO_STEPS.length;
+      renderLithoLab();
+    });
+
+    el.lithoBody.querySelector('[data-litho-play]')?.addEventListener('click', () => {
+      if (lithoState.autoPlay) {
+        stopLithoAutoPlay();
+        renderLithoLab();
+        return;
+      }
+      lithoState.autoPlay = true;
+      lithoState.timerId = window.setInterval(() => {
+        if (!lithoState.open || lithoState.tab !== 'process') {
+          stopLithoAutoPlay();
+          return;
+        }
+        lithoState.stepIndex = (lithoState.stepIndex + 1) % LITHO_STEPS.length;
+        renderLithoLab();
+      }, 2200);
+      renderLithoLab();
+    });
+
+    el.lithoBody.querySelectorAll('[data-wafer-stage]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const idx = Number(btn.getAttribute('data-wafer-stage'));
+        if (Number.isFinite(idx)) {
+          lithoState.waferStageIndex = idx;
+          renderLithoLab();
+        }
+      });
+    });
+
+    el.lithoBody.querySelectorAll('[data-wafer-preset]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const key = btn.getAttribute('data-wafer-preset') as WaferDieKey | null;
+        if (!key) return;
+        lithoState.waferDiePreset = key;
+        lithoState.selectedWaferDieIdx = null;
+        renderLithoLab();
+      });
+    });
+
+    el.lithoBody.querySelector('[data-wafer-defect]')?.addEventListener('input', (ev) => {
+      const target = ev.target as HTMLInputElement;
+      const val = Number(target.value);
+      if (!Number.isFinite(val)) return;
+      lithoState.waferDefectRate = val;
+      const valEl = el.lithoBody.querySelector('[data-wafer-defect-val]');
+      if (valEl) valEl.textContent = `${val.toFixed(2)} / cm²`;
+      const simHost = el.lithoBody.querySelector('[data-wafer-sim-host]');
+      if (simHost) {
+        const preset = WAFER_DIE_PRESETS[lithoState.waferDiePreset];
+        const sim = simulateWaferDies(preset.dieW, preset.dieH, lithoState.waferDefectRate);
+        const dieAreaMm2 = preset.dieW * preset.dieH;
+        const selectedCell = lithoState.selectedWaferDieIdx !== null
+          ? sim.cells.find((c) => c.idx === lithoState.selectedWaferDieIdx) || null
+          : null;
+        const estWaferCost = preset.node.includes('DRAM') ? 4500 : 16500;
+        const costPerGoodDie = sim.goodDies > 0 ? Math.round(estWaferCost / sim.goodDies) : estWaferCost;
+        simHost.innerHTML = renderWaferSimGrid(preset, sim, dieAreaMm2, selectedCell, costPerGoodDie, 1.24, 210, 210);
+        bindWaferDieClicks();
+      }
+    });
+
+    function bindWaferDieClicks(): void {
+      el.lithoBody.querySelectorAll('[data-wafer-die]').forEach((node) => {
+        node.addEventListener('click', () => {
+          const idx = Number(node.getAttribute('data-wafer-die'));
+          if (Number.isFinite(idx)) {
+            lithoState.selectedWaferDieIdx = lithoState.selectedWaferDieIdx === idx ? null : idx;
+            renderLithoLab();
+          }
+        });
+      });
+    }
+    bindWaferDieClicks();
+
+    el.lithoBody.querySelectorAll('[data-litho-comp]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const key = btn.getAttribute('data-litho-comp') as LithoCompKey | null;
+        if (!key) return;
+        lithoState.componentKey = key;
+        renderLithoLab();
+      });
+    });
+
+    el.lithoBody.querySelectorAll('[data-litho-jump-board]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const id = btn.getAttribute('data-litho-jump-board');
+        const targetBoard = getBoardById(id);
+        if (!targetBoard) return;
+        closeLithoModal();
+        state.mode = 'browse';
+        state.platform = targetBoard.platform || 'pc';
+        state.boardType = targetBoard.boardType;
+        state.boardId = targetBoard.id;
+        state.selectedKind = null;
+        state.selectedId = null;
+        el.startMenuOverlay.hidden = true;
+        fitBoardToView();
+        syncBoardUI();
+      });
+    });
+  }
+
   /* ======================== CONTROLS & PAN/ZOOM ======================== */
   function bindControls(): void {
     updateStartMenuCounts();
@@ -1851,6 +3201,22 @@ declare global {
       updateStartMenuCounts();
       hideSlotQuickPicker();
       el.startMenuOverlay.hidden = false;
+    });
+
+    el.secretLithoBtn.addEventListener('click', () => openLithoModal());
+    el.secretLithoMenuBtn.addEventListener('click', () => openLithoModal());
+    el.closeLithoModalBtn.addEventListener('click', closeLithoModal);
+    el.lithoModal.addEventListener('click', (ev) => {
+      if (ev.target === el.lithoModal) closeLithoModal();
+    });
+    el.lithoTabBar.querySelectorAll('[data-litho-tab]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const tab = btn.getAttribute('data-litho-tab') as LithoTab | null;
+        if (!tab) return;
+        if (tab !== 'process') stopLithoAutoPlay();
+        lithoState.tab = tab;
+        renderLithoLab();
+      });
     });
 
     el.toggleSpecsBtn.addEventListener('click', () => el.workspace.classList.toggle('hide-right'));
@@ -1932,6 +3298,16 @@ declare global {
 
     window.addEventListener('keydown', (ev) => {
       if (document.activeElement && ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
+      if (ev.key === 'Escape' && lithoState.open) {
+        closeLithoModal();
+        return;
+      }
+      if (ev.key.toLowerCase() === 'l') {
+        if (lithoState.open) closeLithoModal();
+        else openLithoModal();
+        return;
+      }
+      if (lithoState.open) return;
       if (ev.key === '+' || ev.key === '=') zoomAt(1.2);
       else if (ev.key === '-') zoomAt(1 / 1.2);
       else if (ev.key.toLowerCase() === 'f') fitBoardToView();
