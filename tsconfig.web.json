@@ -11,5 +11,5 @@
     "skipLibCheck": true,
     "forceConsistentCasingInFileNames": true
   },
-  "files": ["src/web/main.ts"]
+  "files": ["src/web/main.ts", "src/web/entry.ts"]
 }

@@ -920,7 +920,8 @@ html, body {
   display: grid;
   place-items: center;
   padding: 24px;
-  overflow: hidden;
+  overflow-x: hidden;
+  overflow-y: auto;
 }
 
 .start-menu-backdrop::before {

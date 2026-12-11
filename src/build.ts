@@ -107,7 +107,12 @@ export function build404Html(): string {
 `;
 }
 
-export function buildBoardMapHtml(rootDir = resolveProjectRoot()): string {
+export function buildBoardMapParts(rootDir = resolveProjectRoot()): {
+  css: string;
+  body: string;
+  boardsJs: string;
+  appJs: string;
+} {
   const webJsPath = path.join(rootDir, 'dist', 'web', 'web', 'main.js');
   if (!fs.existsSync(webJsPath)) {
     throw new Error(`Compiled TypeScript web bundle not found at ${webJsPath}. Run tsc -p tsconfig.web.json first.`);
@@ -118,6 +123,17 @@ export function buildBoardMapHtml(rootDir = resolveProjectRoot()): string {
     .replace(/<\/script/gi, '<\\/script');
   const boardsJson = JSON.stringify(getBoardsCatalog()).replace(/<\//g, '<\\/');
 
+  return {
+    css: BOARD_MAP_CSS,
+    body: BOARD_MAP_HTML_BODY,
+    boardsJs: `window.__BOARDS__ = ${boardsJson};\n`,
+    appJs: `${compiledAppJs}\n`,
+  };
+}
+
+export function buildBoardMapHtml(rootDir = resolveProjectRoot()): string {
+  const parts = buildBoardMapParts(rootDir);
+
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -125,25 +141,50 @@ export function buildBoardMapHtml(rootDir = resolveProjectRoot()): string {
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Dynamic PCB — beauty of Hardware</title>
   <style>
-${BOARD_MAP_CSS}
+${parts.css}
   </style>
 </head>
 <body>
-${BOARD_MAP_HTML_BODY}
+${parts.body}
   <script>
-    window.__BOARDS__ = ${boardsJson};
+${parts.boardsJs}
   </script>
   <script>
-${compiledAppJs}
+${parts.appJs}
   </script>
 </body>
 </html>
 `;
 }
 
+export function buildModularIndexHtml(): string {
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dynamic PCB — beauty of Hardware</title>
+  <link rel="stylesheet" href="./assets/styles.css" />
+</head>
+<body>
+${BOARD_MAP_HTML_BODY}
+  <script src="./assets/boards.js"></script>
+  <script src="./assets/app.js"></script>
+</body>
+</html>
+`;
+}
+
 export function saveStaticPages(rootDir = resolveProjectRoot()): string {
+  const parts = buildBoardMapParts(rootDir);
+  const assetsDir = path.join(rootDir, 'assets');
+  fs.mkdirSync(assetsDir, { recursive: true });
+  fs.writeFileSync(path.join(assetsDir, 'styles.css'), parts.css, 'utf-8');
+  fs.writeFileSync(path.join(assetsDir, 'boards.js'), parts.boardsJs, 'utf-8');
+  fs.writeFileSync(path.join(assetsDir, 'app.js'), parts.appJs, 'utf-8');
+
   const indexPath = path.join(rootDir, 'index.html');
-  fs.writeFileSync(indexPath, buildBoardMapHtml(rootDir), 'utf-8');
+  fs.writeFileSync(indexPath, buildModularIndexHtml(), 'utf-8');
   fs.writeFileSync(path.join(rootDir, '404.html'), build404Html(), 'utf-8');
   return indexPath;
 }

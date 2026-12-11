@@ -11,26 +11,30 @@ import type { BoardType, HardwareBoard, Platform } from '../src/types';
 function testStandaloneHtmlBuild(rootDir: string): void {
   const indexPath = saveStaticPages(rootDir);
   const html = fs.readFileSync(indexPath, 'utf-8');
+  const css = fs.readFileSync(path.join(rootDir, 'assets', 'styles.css'), 'utf-8');
+  const boardsJs = fs.readFileSync(path.join(rootDir, 'assets', 'boards.js'), 'utf-8');
+  const appJs = fs.readFileSync(path.join(rootDir, 'assets', 'app.js'), 'utf-8');
+  const bundleText = `${html}\n${css}\n${boardsJs}\n${appJs}`;
   const page404 = fs.readFileSync(path.join(rootDir, '404.html'), 'utf-8');
 
-  assert.ok(!html.includes('cdn.jsdelivr.net'), 'Expected zero external CDN scripts');
+  assert.ok(!bundleText.includes('cdn.jsdelivr.net'), 'Expected zero external CDN scripts');
   assert.ok(!html.includes('<script type="importmap">'), 'Expected no importmap');
+  assert.ok(html.includes('./assets/styles.css'), 'Expected external styles.css reference');
+  assert.ok(html.includes('./assets/boards.js'), 'Expected external boards.js reference');
+  assert.ok(html.includes('./assets/app.js'), 'Expected external app.js reference');
 
   const htmlIds = new Set(Array.from(html.matchAll(/id=["']([^"']+)["']/g), (m) => String(m[1])));
-  const getByIdMatches = Array.from(html.matchAll(/getElementById\(["']([^"']+)["']\)/g), (m) => String(m[1]));
-  const mustElMatches = Array.from(html.matchAll(/mustEl(?:<[^>]+>)?\(["']([^"']+)["']\)/g), (m) => String(m[1]));
+  const getByIdMatches = Array.from(appJs.matchAll(/getElementById\(["']([^"']+)["']\)/g), (m) => String(m[1]));
+  const mustElMatches = Array.from(appJs.matchAll(/mustEl(?:<[^>]+>)?\(["']([^"']+)["']\)/g), (m) => String(m[1]));
   const jsIds = new Set([...getByIdMatches, ...mustElMatches]);
   const dynamicSafe = new Set(['pcbWorldGroup']);
   const missing = Array.from(jsIds).filter((id) => !htmlIds.has(id) && !dynamicSafe.has(id));
   assert.deepEqual(missing, [], `Missing DOM IDs referenced in JS: ${missing.join(', ')}`);
   assert.ok(jsIds.size >= 30, `Expected >= 30 DOM IDs verified, got ${jsIds.size}`);
 
-  // Parse inline scripts with Node's JS parser to guarantee valid JS output
-  const scriptBlocks = Array.from(html.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g), (m) => String(m[1]));
-  assert.equal(scriptBlocks.length, 2, 'Expected 2 inline scripts in standalone index.html');
-  for (const code of scriptBlocks) {
-    new vm.Script(code);
-  }
+  // Parse emitted JS modules with Node's JS parser to guarantee valid JS output
+  new vm.Script(boardsJs);
+  new vm.Script(appJs);
 
   for (const required of [
     'startMenuOverlay',
@@ -69,7 +73,7 @@ function testStandaloneHtmlBuild(rootDir: string): void {
     'LITHO_WAVES',
     'LITHO_COMPONENTS',
   ]) {
-    assert.ok(html.includes(required), `Expected '${required}' in generated index.html`);
+    assert.ok(bundleText.includes(required), `Expected '${required}' in generated modular build`);
   }
 
   for (const forbidden of [
@@ -80,11 +84,11 @@ function testStandaloneHtmlBuild(rootDir: string): void {
     'layerComponentsBtn',
     'Auto3D',
   ]) {
-    assert.ok(!html.includes(forbidden), `Unexpected legacy string '${forbidden}' in index.html`);
+    assert.ok(!bundleText.includes(forbidden), `Unexpected legacy string '${forbidden}' in generated build`);
   }
 
   assert.ok(page404.includes('Back to Board Map'), '404.html missing return link');
-  console.log(`[PASS] Standalone TypeScript HTML + 404 build verified (${html.length} bytes, ${jsIds.size} DOM IDs).`);
+  console.log(`[PASS] Modular HTML + Vite/TS assets + 404 build verified (${bundleText.length} bytes, ${jsIds.size} DOM IDs).`);
 }
 
 function testBoardCatalogIntegrity(): HardwareBoard[] {
