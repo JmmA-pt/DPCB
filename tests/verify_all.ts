@@ -93,7 +93,7 @@ function testStandaloneHtmlBuild(rootDir: string): void {
 
 function testBoardCatalogIntegrity(): HardwareBoard[] {
   const boards = getBoardsCatalog();
-  assert.equal(boards.length, 70, `Expected 70 boards/modules, found ${boards.length}`);
+  assert.equal(boards.length, 63, `Expected 63 2018-present boards/modules, found ${boards.length}`);
 
   const expectedTypes: BoardType[] = ['motherboard', 'gpu', 'cpu', 'ram', 'nvme'];
   const expectedPlatforms: Platform[] = ['pc', 'mobile'];
@@ -106,24 +106,23 @@ function testBoardCatalogIntegrity(): HardwareBoard[] {
   }
 
   const ramNames = boards.filter((b) => b.boardType === 'ram').map((b) => b.name);
-  assert.ok(ramNames.some((n) => n.includes('DDR3')), 'Expected DDR3 RAM module');
   assert.ok(ramNames.some((n) => n.includes('DDR4')), 'Expected DDR4 RAM module');
   assert.ok(ramNames.some((n) => n.includes('DDR5')), 'Expected DDR5 RAM module');
+  for (const pre2018Id of ['z97_ddr3_atx', 'i7_4790k_cpu', 'ddr3_udimm', 'ddr3l_sodimm', 'gtx_1080_ti_pcb', 'core_i7_6700k_cpu', 'ryzen7_1800x_cpu']) {
+    assert.ok(!boards.some((b) => b.id === pre2018Id), `Unexpected pre-2018 hardware '${pre2018Id}'`);
+  }
 
   const boardMap = new Map(boards.map((b) => [b.id, b]));
   for (const expectedId of [
     'dgx_spark_pcb',
     'grace_gb10_soc',
     'z390_ddr4_atx',
-    'gtx_1080_ti_pcb',
     'rtx_2080_ti_pcb',
     'rtx_3090_pcb',
     'rx_6800_xt_pcb',
     'arc_b580_pcb',
     'rtx_5060_ti_pcb',
-    'core_i7_6700k_cpu',
     'core_i9_9900k_cpu',
-    'ryzen7_1800x_cpu',
     'ryzen9_5950x_cpu',
     'core_i9_13900k_cpu',
     'ryzen5_9600x_cpu',
@@ -245,12 +244,12 @@ async function testHttpServer(rootDir: string): Promise<void> {
     assert.equal(health.ok, true);
     assert.equal(health.app, 'Board Map');
     assert.equal(health.runtime, 'TypeScript');
-    assert.equal(health.boards, 70);
+    assert.equal(health.boards, 63);
 
     const listRes = await httpGet(`${base}/api/boards`);
     assert.equal(listRes.status, 200);
     const listPayload = JSON.parse(listRes.body) as { boards: HardwareBoard[] };
-    assert.equal(listPayload.boards.length, 70);
+    assert.equal(listPayload.boards.length, 63);
 
     const boardRes = await httpGet(`${base}/api/boards/epyc_2p_eatx`);
     assert.equal(boardRes.status, 200);

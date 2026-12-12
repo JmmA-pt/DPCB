@@ -8,20 +8,19 @@ function cloneZ390FromB550(baseBoards: HardwareBoard[]): HardwareBoard {
   }
   const cloned = JSON.parse(JSON.stringify(template)) as HardwareBoard;
   cloned.id = 'z390_ddr4_atx';
-  cloned.name = 'Z390-PRO DDR4 ATX (2015–2019 Era)';
-  cloned.subtitle = 'Intel LGA 1151 Skylake–Coffee Lake ATX + Dual-Ch DDR4';
+  cloned.name = 'Z390-PRO DDR4 ATX (2018 Coffee Lake)';
+  cloned.subtitle = 'Intel LGA 1151v2 Coffee Lake ATX + Dual-Ch DDR4';
   cloned.essentialSummary =
-    '2015–2019 mainstream Intel ATX architecture pairing LGA 1151 CPUs (Core i7-6700K to i9-9900K) with 12-phase VRM, dual-channel DDR4, PCIe 3.0 x16 graphics, and M.2 NVMe via Z390 PCH.';
+    '2018–2019 mainstream Intel ATX architecture pairing LGA 1151v2 CPUs (Core i9-9900K) with 12-phase VRM, dual-channel DDR4, PCIe 3.0 x16 graphics, and M.2 NVMe via Z390 PCH.';
   cloned.tdpPower = '165W Peak CPU / 300W EPS';
   cloned.peakBandwidth = '32 GB/s PCIe 3 + 42.6 GB/s DDR4';
-  cloned.socket = 'LGA 1151 (6th–9th Gen)';
+  cloned.socket = 'LGA 1151v2 (8th/9th Gen)';
   cloned.layers = '6-Layer FR-4 ATX';
   cloned.chipset = 'Intel Z390 PCH';
   cloned.tdpWatts = 40;
   cloned.compat = {
-    cpus: ['core_i9_9900k_cpu', 'core_i7_6700k_cpu'],
+    cpus: ['core_i9_9900k_cpu'],
     gpus: [
-      'gtx_1080_ti_pcb',
       'rtx_2080_ti_pcb',
       'rtx_3090_pcb',
       'rx_6800_xt_pcb',
@@ -31,7 +30,7 @@ function cloneZ390FromB550(baseBoards: HardwareBoard[]): HardwareBoard {
     ],
     rams: ['ddr4_udimm', 'ddr4_32g_udimm'],
     nvmes: ['pcie4_nvme_2280', 'pcie3_nvme_2280'],
-    socketLabel: 'LGA 1151 (6th–9th Gen)',
+    socketLabel: 'LGA 1151v2 (8th/9th Gen)',
     gpuSlotLabel: 'PCIe 3.0 x16',
     ramSlotLabel: '288-Pin DDR4 UDIMM',
     nvmeSlotLabel: 'M.2 PCIe 3.0 x4',
@@ -57,28 +56,6 @@ export function buildEra2015To2026Boards(baseBoards: HardwareBoard[]): HardwareB
   const z390Board = cloneZ390FromB550(baseBoards);
 
   const gpuBoards: HardwareBoard[] = [
-    createGpuPcbBoard({
-      id: 'gtx_1080_ti_pcb',
-      name: 'NVIDIA GeForce GTX 1080 Ti (2017 Pascal)',
-      subtitle: '16nm GP102 • 352-Bit 11GB GDDR5X Flagship PCB',
-      essentialSummary:
-        'Iconic 2017 Pascal flagship packing 3,584 CUDA cores on 16nm FinFET, 11× Micron GDDR5X PAM4 chips across a 352-bit bus, and a 7-phase dualFET VRM fed by 8+6-pin +12V.',
-      tdpPower: '250W TDP (8+6-Pin +12V)',
-      tdpWatts: 250,
-      peakBandwidth: '484 GB/s GDDR5X + PCIe 3.0 x16',
-      voltageRails: '+12V / 1.05V NVVDD / 1.35V GDDR5X',
-      formFactor: 'Dual-Slot Full-Height (267 mm)',
-      socket: 'PCIe 3.0 x16',
-      layers: '10-Layer Pascal Reference PCB',
-      chipset: 'Pascal GP102 (16nm TSMC)',
-      gpuDesignator: 'GP102',
-      gpuDieName: 'GP102-350 Pascal Die (3,584 CUDA Cores)',
-      gpuSummary: '471 mm² 16nm TSMC FinFET die delivering 11.3 TFLOPS FP32 rasterization.',
-      vramChipsTop: 6,
-      vramChipsSide: 5,
-      vramSpec: '11GB GDDR5X (11 Gbps)',
-      vrmPhases: 7,
-    }),
     createGpuPcbBoard({
       id: 'rtx_2080_ti_pcb',
       name: 'NVIDIA GeForce RTX 2080 Ti (2018 Turing)',
@@ -193,28 +170,6 @@ export function buildEra2015To2026Boards(baseBoards: HardwareBoard[]): HardwareB
 
   const cpuBoards: HardwareBoard[] = [
     createDesktopCpuBoard({
-      id: 'core_i7_6700k_cpu',
-      name: 'Core i7-6700K (2015 Skylake LGA 1151)',
-      subtitle: '14nm Monolithic Quad-Core 4.2GHz • DDR4 Transition Era',
-      essentialSummary:
-        '2015 Intel Skylake mainstream flagship built on 14nm lithography, introducing dual-channel DDR4-2133+ support, 16× PCIe 3.0 lanes, and Gen9 integrated GT2 graphics.',
-      tdpPower: '91W TDP (LGA 1151)',
-      tdpWatts: 91,
-      peakBandwidth: '34.1 GB/s DDR4 + 16× PCIe 3.0',
-      voltageRails: '1.25V VCore / 1.05V VCCSA/IO',
-      formFactor: '37.5 × 37.5 mm LGA 1151 Package',
-      socket: 'LGA 1151',
-      layers: '8-Layer Green Organic Substrate',
-      chipset: '14nm Skylake-S (4C / 8T)',
-      dieALabel: 'IA_CORES',
-      dieAName: '4× Skylake Out-of-Order Cores + 8MB Ring L3',
-      dieASummary: 'Monolithic 14nm quad-core ring bus that anchored Intel desktop IPC from 2015 onward.',
-      dieBLabel: 'GT2_IMC',
-      dieBName: 'HD 530 iGPU + Dual DDR3L/DDR4 IMC + 16× PCIe 3.0',
-      dieBSummary: 'Dual-memory-standard controller transitioning desktop PCs from DDR3 to DDR4.',
-      padRightLabel: 'LGA1151 PCIe 3.0 + DMI 3.0 Pads',
-    }),
-    createDesktopCpuBoard({
       id: 'core_i9_9900k_cpu',
       name: 'Core i9-9900K (2018 Coffee Lake Refresh)',
       subtitle: '14nm++ 8-Core 5.0 GHz Boost • Soldered IHS LGA 1151',
@@ -235,28 +190,6 @@ export function buildEra2015To2026Boards(baseBoards: HardwareBoard[]): HardwareB
       dieBName: 'UHD 630 iGPU + Dual-Ch DDR4 + DMI 3.0 x4',
       dieBSummary: 'Low-latency dual-channel DDR4 IMC and 16 CPU PCIe 3.0 lanes.',
       padRightLabel: 'LGA1151 PCIe 3.0 + Z390 DMI Pads',
-    }),
-    createDesktopCpuBoard({
-      id: 'ryzen7_1800x_cpu',
-      name: 'AMD Ryzen 7 1800X (2017 Zen 1 AM4 Origin)',
-      subtitle: '14nm GlobalFoundries • 8C/16T Dual-CCX AM4 Launch Chip',
-      essentialSummary:
-        'Historic 2017 processor that launched the AM4 socket and Zen architecture, pairing two 4-core CCXs over Infinity Fabric to bring 8-core SMT performance to mainstream desktops.',
-      tdpPower: '95W TDP (AM4 PGA)',
-      tdpWatts: 95,
-      peakBandwidth: '42.6 GB/s DDR4-2667 + 24× PCIe 3.0',
-      voltageRails: '1.35V VCore / 1.1V SoC',
-      formFactor: '40 × 40 mm PGA 1331 AM4 Package',
-      socket: 'AM4 (PGA 1331)',
-      layers: '8-Layer Organic AM4 Substrate',
-      chipset: '14nm Zen 1 Summit Ridge (8C / 16T)',
-      dieALabel: 'CCX_0_1',
-      dieAName: '2× 4C Zen 1 CCX Complexes (16MB L3)',
-      dieASummary: 'Dual 4-core complexes linked by AMD first-gen Infinity Fabric across a monolithic 14nm Zeppelin die.',
-      dieBLabel: 'ZEP_IO',
-      dieBName: 'Dual-Ch DDR4 IMC + 24× PCIe 3.0 + USB/SATA SoC',
-      dieBSummary: 'Self-contained SoC integrating PCIe 3.0 storage/GPU lanes and DDR4 memory directly on-die.',
-      padRightLabel: 'AM4 PCIe 3.0 + FCH Pin Grid',
     }),
     createDesktopCpuBoard({
       id: 'ryzen9_5950x_cpu',
@@ -330,10 +263,10 @@ export function buildEra2015To2026Boards(baseBoards: HardwareBoard[]): HardwareB
     createRamModuleBoard({
       id: 'ddr4_sodimm_mobile',
       platform: 'mobile',
-      name: 'DDR4-3200 SO-DIMM 16GB (2016–2022 Laptop)',
+      name: 'DDR4-3200 SO-DIMM 16GB (2018–2022 Laptop)',
       subtitle: '1.2V 260-Pin Compact Mobile Memory Module (69.6 mm)',
       essentialSummary:
-        'Workhorse 2016–2022 laptop memory standard operating at 1.2V with 8× FBGA DDR4 ICs and motherboard-supplied VDDQ/VTT regulation.',
+        'Mainstream 2018–2022 laptop memory standard operating at 1.2V with 8× FBGA DDR4 ICs and motherboard-supplied VDDQ/VTT regulation.',
       tdpPower: '3.5W Module Peak',
       tdpWatts: 4,
       ramCapacityGb: 16,

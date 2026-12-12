@@ -59,7 +59,14 @@ const BOARD_METRICS: Record<string, BoardMetricPatch> = {
   ufs4_bga_mobile: { tdpWatts: 2, storageCapacityGb: 512 },
 };
 
-const ERA_2015_2026_GPUS = [
+const PRE_2018_IDS = new Set([
+  'z97_ddr3_atx',
+  'i7_4790k_cpu',
+  'ddr3_udimm',
+  'ddr3l_sodimm',
+]);
+
+const ERA_2018_2026_GPUS = [
   'rtx_5080_blackwell',
   'rtx_5070_ti_pcb',
   'rtx_5060_ti_pcb',
@@ -68,7 +75,6 @@ const ERA_2015_2026_GPUS = [
   'rtx_3090_pcb',
   'rx_6800_xt_pcb',
   'rtx_2080_ti_pcb',
-  'gtx_1080_ti_pcb',
 ];
 
 const MOBO_COMPAT_PATCHES: Record<
@@ -83,43 +89,38 @@ const MOBO_COMPAT_PATCHES: Record<
 > = {
   x870e_atx: {
     extraCpus: ['ryzen9_9950x3d_cpu', 'ryzen7_9800x3d_cpu', 'ryzen7_7800x3d_cpu', 'ryzen5_9600x_cpu'],
-    extraGpus: [...ERA_2015_2026_GPUS, 'rtx_pro_6000_blackwell'],
+    extraGpus: [...ERA_2018_2026_GPUS, 'rtx_pro_6000_blackwell'],
     extraRams: ['ddr5_64g_udimm'],
     nvmes: ['pcie5_nvme_4tb_2280', 'pcie5_nvme_2280', 'pcie4_nvme_4tb_2280', 'pcie4_nvme_2280', 'pcie3_nvme_2280'],
     nvmeSlotLabel: 'M.2 PCIe 5.0 / 4.0 x4',
   },
   b760m_matx: {
     extraCpus: ['core_i9_14900ks_cpu', 'core_i9_13900k_cpu'],
-    extraGpus: ERA_2015_2026_GPUS,
+    extraGpus: ERA_2018_2026_GPUS,
     extraRams: ['ddr5_64g_udimm'],
     nvmes: ['pcie5_nvme_4tb_2280', 'pcie5_nvme_2280', 'pcie4_nvme_4tb_2280', 'pcie4_nvme_2280', 'pcie3_nvme_2280'],
     nvmeSlotLabel: 'M.2 PCIe 5.0 / 4.0 x4',
   },
   b650i_itx: {
     extraCpus: ['ryzen9_9950x3d_cpu', 'ryzen7_9800x3d_cpu', 'ryzen7_7800x3d_cpu', 'ryzen5_9600x_cpu'],
-    extraGpus: ERA_2015_2026_GPUS,
+    extraGpus: ERA_2018_2026_GPUS,
     extraRams: ['ddr5_64g_udimm'],
     nvmes: ['pcie5_nvme_4tb_2280', 'pcie5_nvme_2280', 'pcie4_nvme_4tb_2280', 'pcie4_nvme_2280', 'pcie3_nvme_2280'],
     nvmeSlotLabel: 'M.2 PCIe 5.0 x4',
   },
   b550_ddr4_atx: {
-    extraCpus: ['ryzen9_5950x_cpu', 'ryzen7_5700x3d_cpu', 'ryzen7_1800x_cpu'],
-    extraGpus: ERA_2015_2026_GPUS,
+    extraCpus: ['ryzen9_5950x_cpu', 'ryzen7_5700x3d_cpu'],
+    extraGpus: ERA_2018_2026_GPUS,
     extraRams: ['ddr4_32g_udimm'],
     nvmes: ['pcie4_nvme_4tb_2280', 'pcie4_nvme_2280', 'pcie3_nvme_2280'],
     nvmeSlotLabel: 'M.2 PCIe 4.0 / 3.0 x4',
   },
   z390_ddr4_atx: {
-    extraCpus: ['core_i9_9900k_cpu', 'core_i7_6700k_cpu'],
-    extraGpus: ['gtx_1080_ti_pcb', 'rtx_2080_ti_pcb', 'rtx_3090_pcb', 'rx_6800_xt_pcb', 'arc_b580_pcb', 'rtx_5060_ti_pcb'],
+    extraCpus: ['core_i9_9900k_cpu'],
+    extraGpus: ['rtx_2080_ti_pcb', 'rtx_3090_pcb', 'rx_6800_xt_pcb', 'arc_b580_pcb', 'rtx_5060_ti_pcb'],
     extraRams: ['ddr4_32g_udimm'],
     nvmes: ['pcie4_nvme_2280', 'pcie3_nvme_2280'],
     nvmeSlotLabel: 'M.2 PCIe 3.0 x4',
-  },
-  z97_ddr3_atx: {
-    extraGpus: ['gtx_1080_ti_pcb', 'rx_9070_xt_pcb'],
-    nvmes: ['pcie3_nvme_2280'],
-    nvmeSlotLabel: 'M.2 PCIe 2.0/3.0 x2',
   },
   epyc_2p_eatx: {
     extraCpus: ['epyc_9755_turin_cpu', 'epyc_9654_cpu'],
@@ -167,10 +168,10 @@ function enrichBoard(board: HardwareBoard): HardwareBoard {
   }
 
   const compat: CompatSpec = {
-    cpus: uniqueOrder([...(patch.extraCpus || []), ...enriched.compat.cpus]),
-    gpus: uniqueOrder([...enriched.compat.gpus, ...(patch.extraGpus || [])]),
-    rams: uniqueOrder([...enriched.compat.rams, ...(patch.extraRams || [])]),
-    nvmes: uniqueOrder(patch.nvmes),
+    cpus: uniqueOrder([...(patch.extraCpus || []), ...enriched.compat.cpus]).filter((id) => !PRE_2018_IDS.has(id)),
+    gpus: uniqueOrder([...enriched.compat.gpus, ...(patch.extraGpus || [])]).filter((id) => !PRE_2018_IDS.has(id)),
+    rams: uniqueOrder([...enriched.compat.rams, ...(patch.extraRams || [])]).filter((id) => !PRE_2018_IDS.has(id)),
+    nvmes: uniqueOrder(patch.nvmes).filter((id) => !PRE_2018_IDS.has(id)),
     socketLabel: enriched.compat.socketLabel,
     gpuSlotLabel: enriched.compat.gpuSlotLabel,
     ramSlotLabel: enriched.compat.ramSlotLabel,
@@ -182,6 +183,8 @@ function enrichBoard(board: HardwareBoard): HardwareBoard {
 
 export function getBoardsCatalog(): HardwareBoard[] {
   const eraBoards = buildEra2015To2026Boards(BASE_BOARDS);
-  const allRaw = [...BASE_BOARDS, ...EXTRA_BOARDS, ...CATALOG_2025_BOARDS, ...eraBoards];
+  const allRaw = [...BASE_BOARDS, ...EXTRA_BOARDS, ...CATALOG_2025_BOARDS, ...eraBoards].filter(
+    (b) => !PRE_2018_IDS.has(b.id),
+  );
   return allRaw.map(enrichBoard);
 }
