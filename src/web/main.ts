@@ -220,7 +220,7 @@ declare global {
     lpddr5x_pop_ram: { avgUsd: 78, msrpUsd: 72, trendPct: 8.3, driver: 'Mobile PoP DRAM Spot Rise' },
     lpddr5x_128g_unified: { avgUsd: 380, msrpUsd: 330, trendPct: 15.2, driver: 'Wide Co-Packaged LPDDR5X Surge' },
 
-    // NVMe / Storage
+    // Storage & 2015-Present Era Additions
     pcie5_nvme_4tb_2280: { avgUsd: 529, msrpUsd: 445, trendPct: 18.9, driver: '3D NAND & Gen5 Controller Surge' },
     pcie5_nvme_2280: { avgUsd: 269, msrpUsd: 240, trendPct: 12.1, driver: 'NAND Wafer Price Rebound' },
     pcie4_nvme_4tb_2280: { avgUsd: 299, msrpUsd: 264, trendPct: 13.3, driver: 'High-Capacity TLC NAND Climb' },
@@ -228,6 +228,22 @@ declare global {
     pcie3_nvme_2280: { avgUsd: 69, msrpUsd: 64, trendPct: 7.8, driver: 'Entry NAND Floor Rising' },
     nvme_2230_mobile: { avgUsd: 109, msrpUsd: 100, trendPct: 9.0, driver: 'Compact 2230 Handheld Demand' },
     ufs4_bga_mobile: { avgUsd: 74, msrpUsd: 69, trendPct: 7.2, driver: 'Mobile UFS 4.0 Contract Firming' },
+    z390_ddr4_atx: { avgUsd: 135, msrpUsd: 219, trendPct: -38.4, driver: '2018 LGA1151 Enthusiast Secondary' },
+    gtx_1080_ti_pcb: { avgUsd: 185, msrpUsd: 699, trendPct: -73.5, driver: '2017 Pascal Classic Used Market' },
+    rtx_2080_ti_pcb: { avgUsd: 295, msrpUsd: 999, trendPct: -70.5, driver: '2018 Turing Used Value' },
+    rtx_3090_pcb: { avgUsd: 780, msrpUsd: 1499, trendPct: -48.0, driver: '24GB Local AI / VRAM Resale Strength' },
+    rx_6800_xt_pcb: { avgUsd: 390, msrpUsd: 649, trendPct: -39.9, driver: '16GB RDNA 2 Midrange Resale' },
+    arc_b580_pcb: { avgUsd: 269, msrpUsd: 249, trendPct: 8.0, driver: 'Strong Battlemage 12GB Street Demand' },
+    rtx_5060_ti_pcb: { avgUsd: 449, msrpUsd: 429, trendPct: 4.7, driver: '16GB Mainstream Blackwell Demand' },
+    core_i7_6700k_cpu: { avgUsd: 72, msrpUsd: 350, trendPct: -79.4, driver: '2015 Skylake Legacy Market' },
+    core_i9_9900k_cpu: { avgUsd: 219, msrpUsd: 488, trendPct: -55.1, driver: 'LGA1151 Collector Drop-In Floor' },
+    ryzen7_1800x_cpu: { avgUsd: 65, msrpUsd: 499, trendPct: -87.0, driver: '2017 Zen 1 Legacy Resale' },
+    ryzen9_5950x_cpu: { avgUsd: 329, msrpUsd: 799, trendPct: -58.8, driver: 'AM4 16-Core Workstation Value' },
+    core_i9_13900k_cpu: { avgUsd: 429, msrpUsd: 589, trendPct: -27.2, driver: 'Raptor Lake Street Discounting' },
+    ryzen5_9600x_cpu: { avgUsd: 229, msrpUsd: 279, trendPct: -17.9, driver: 'Zen 5 Mainstream Promo Drop' },
+    ddr4_sodimm_mobile: { avgUsd: 34, msrpUsd: 69, trendPct: -50.7, driver: 'Laptop DDR4-3200 Upgrade Avg' },
+    ryzen_z1_extreme_apu: { avgUsd: 240, msrpUsd: 260, trendPct: -7.7, driver: 'Handheld 4nm APU Tray Estimate' },
+    apple_a14_soc: { avgUsd: 120, msrpUsd: 140, trendPct: -14.3, driver: '5nm Mobile Logic BOM Avg' },
   };
 
   let marketTrendMode: MarketTrendMode = 'spot';

@@ -93,7 +93,7 @@ function testStandaloneHtmlBuild(rootDir: string): void {
 
 function testBoardCatalogIntegrity(): HardwareBoard[] {
   const boards = getBoardsCatalog();
-  assert.equal(boards.length, 54, `Expected 54 boards/modules, found ${boards.length}`);
+  assert.equal(boards.length, 70, `Expected 70 boards/modules, found ${boards.length}`);
 
   const expectedTypes: BoardType[] = ['motherboard', 'gpu', 'cpu', 'ram', 'nvme'];
   const expectedPlatforms: Platform[] = ['pc', 'mobile'];
@@ -114,6 +114,22 @@ function testBoardCatalogIntegrity(): HardwareBoard[] {
   for (const expectedId of [
     'dgx_spark_pcb',
     'grace_gb10_soc',
+    'z390_ddr4_atx',
+    'gtx_1080_ti_pcb',
+    'rtx_2080_ti_pcb',
+    'rtx_3090_pcb',
+    'rx_6800_xt_pcb',
+    'arc_b580_pcb',
+    'rtx_5060_ti_pcb',
+    'core_i7_6700k_cpu',
+    'core_i9_9900k_cpu',
+    'ryzen7_1800x_cpu',
+    'ryzen9_5950x_cpu',
+    'core_i9_13900k_cpu',
+    'ryzen5_9600x_cpu',
+    'ddr4_sodimm_mobile',
+    'ryzen_z1_extreme_apu',
+    'apple_a14_soc',
     'blackwell_gb10_gpu',
     'rtx_pro_6000_blackwell',
     'rtx_5080_blackwell',
@@ -229,12 +245,12 @@ async function testHttpServer(rootDir: string): Promise<void> {
     assert.equal(health.ok, true);
     assert.equal(health.app, 'Board Map');
     assert.equal(health.runtime, 'TypeScript');
-    assert.equal(health.boards, 54);
+    assert.equal(health.boards, 70);
 
     const listRes = await httpGet(`${base}/api/boards`);
     assert.equal(listRes.status, 200);
     const listPayload = JSON.parse(listRes.body) as { boards: HardwareBoard[] };
-    assert.equal(listPayload.boards.length, 54);
+    assert.equal(listPayload.boards.length, 70);
 
     const boardRes = await httpGet(`${base}/api/boards/epyc_2p_eatx`);
     assert.equal(boardRes.status, 200);

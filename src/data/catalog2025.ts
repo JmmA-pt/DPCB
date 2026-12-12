@@ -1,8 +1,9 @@
 import type { HardwareBoard } from '../types';
 import { createNvme2280Board, makeComp, makeTrace } from './extraBoards';
 
-function createDesktopCpuBoard(cfg: {
+export function createDesktopCpuBoard(cfg: {
   id: string;
+  platform?: 'pc' | 'mobile';
   name: string;
   subtitle: string;
   essentialSummary: string;
@@ -24,7 +25,7 @@ function createDesktopCpuBoard(cfg: {
 }): HardwareBoard {
   return {
     id: cfg.id,
-    platform: 'pc',
+    platform: cfg.platform || 'pc',
     boardType: 'cpu',
     boardTypeLabel: 'CPU',
     name: cfg.name,
@@ -100,7 +101,7 @@ function createDesktopCpuBoard(cfg: {
   };
 }
 
-function createGpuPcbBoard(cfg: {
+export function createGpuPcbBoard(cfg: {
   id: string;
   name: string;
   subtitle: string;
@@ -247,8 +248,9 @@ function createGpuPcbBoard(cfg: {
   };
 }
 
-function createRamModuleBoard(cfg: {
+export function createRamModuleBoard(cfg: {
   id: string;
+  platform?: 'pc' | 'mobile';
   name: string;
   subtitle: string;
   essentialSummary: string;
@@ -265,7 +267,7 @@ function createRamModuleBoard(cfg: {
   const cId = cfg.id;
   return {
     id: cfg.id,
-    platform: 'pc',
+    platform: cfg.platform || 'pc',
     boardType: 'ram',
     boardTypeLabel: 'RAM',
     name: cfg.name,

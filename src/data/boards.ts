@@ -1,6 +1,7 @@
 import type { CompatSpec, HardwareBoard } from '../types';
 import { BASE_BOARDS } from './baseBoards';
 import { CATALOG_2025_BOARDS } from './catalog2025';
+import { buildEra2015To2026Boards } from './era2015To2026';
 import { EXTRA_BOARDS } from './extraBoards';
 
 interface BoardMetricPatch {
@@ -58,6 +59,18 @@ const BOARD_METRICS: Record<string, BoardMetricPatch> = {
   ufs4_bga_mobile: { tdpWatts: 2, storageCapacityGb: 512 },
 };
 
+const ERA_2015_2026_GPUS = [
+  'rtx_5080_blackwell',
+  'rtx_5070_ti_pcb',
+  'rtx_5060_ti_pcb',
+  'rx_9070_xt_pcb',
+  'arc_b580_pcb',
+  'rtx_3090_pcb',
+  'rx_6800_xt_pcb',
+  'rtx_2080_ti_pcb',
+  'gtx_1080_ti_pcb',
+];
+
 const MOBO_COMPAT_PATCHES: Record<
   string,
   {
@@ -69,53 +82,63 @@ const MOBO_COMPAT_PATCHES: Record<
   }
 > = {
   x870e_atx: {
-    extraCpus: ['ryzen9_9950x3d_cpu', 'ryzen7_9800x3d_cpu', 'ryzen7_7800x3d_cpu'],
-    extraGpus: ['rtx_5080_blackwell', 'rtx_5070_ti_pcb', 'rx_9070_xt_pcb', 'rtx_pro_6000_blackwell'],
+    extraCpus: ['ryzen9_9950x3d_cpu', 'ryzen7_9800x3d_cpu', 'ryzen7_7800x3d_cpu', 'ryzen5_9600x_cpu'],
+    extraGpus: [...ERA_2015_2026_GPUS, 'rtx_pro_6000_blackwell'],
     extraRams: ['ddr5_64g_udimm'],
     nvmes: ['pcie5_nvme_4tb_2280', 'pcie5_nvme_2280', 'pcie4_nvme_4tb_2280', 'pcie4_nvme_2280', 'pcie3_nvme_2280'],
     nvmeSlotLabel: 'M.2 PCIe 5.0 / 4.0 x4',
   },
   b760m_matx: {
-    extraCpus: ['core_i9_14900ks_cpu'],
-    extraGpus: ['rtx_5080_blackwell', 'rtx_5070_ti_pcb', 'rx_9070_xt_pcb'],
+    extraCpus: ['core_i9_14900ks_cpu', 'core_i9_13900k_cpu'],
+    extraGpus: ERA_2015_2026_GPUS,
     extraRams: ['ddr5_64g_udimm'],
     nvmes: ['pcie5_nvme_4tb_2280', 'pcie5_nvme_2280', 'pcie4_nvme_4tb_2280', 'pcie4_nvme_2280', 'pcie3_nvme_2280'],
     nvmeSlotLabel: 'M.2 PCIe 5.0 / 4.0 x4',
   },
   b650i_itx: {
-    extraCpus: ['ryzen9_9950x3d_cpu', 'ryzen7_9800x3d_cpu', 'ryzen7_7800x3d_cpu'],
-    extraGpus: ['rtx_5080_blackwell', 'rtx_5070_ti_pcb', 'rx_9070_xt_pcb'],
+    extraCpus: ['ryzen9_9950x3d_cpu', 'ryzen7_9800x3d_cpu', 'ryzen7_7800x3d_cpu', 'ryzen5_9600x_cpu'],
+    extraGpus: ERA_2015_2026_GPUS,
     extraRams: ['ddr5_64g_udimm'],
     nvmes: ['pcie5_nvme_4tb_2280', 'pcie5_nvme_2280', 'pcie4_nvme_4tb_2280', 'pcie4_nvme_2280', 'pcie3_nvme_2280'],
     nvmeSlotLabel: 'M.2 PCIe 5.0 x4',
   },
   b550_ddr4_atx: {
-    extraCpus: ['ryzen7_5700x3d_cpu'],
-    extraGpus: ['rx_9070_xt_pcb', 'rtx_5070_ti_pcb', 'rtx_5080_blackwell'],
+    extraCpus: ['ryzen9_5950x_cpu', 'ryzen7_5700x3d_cpu', 'ryzen7_1800x_cpu'],
+    extraGpus: ERA_2015_2026_GPUS,
     extraRams: ['ddr4_32g_udimm'],
     nvmes: ['pcie4_nvme_4tb_2280', 'pcie4_nvme_2280', 'pcie3_nvme_2280'],
     nvmeSlotLabel: 'M.2 PCIe 4.0 / 3.0 x4',
   },
+  z390_ddr4_atx: {
+    extraCpus: ['core_i9_9900k_cpu', 'core_i7_6700k_cpu'],
+    extraGpus: ['gtx_1080_ti_pcb', 'rtx_2080_ti_pcb', 'rtx_3090_pcb', 'rx_6800_xt_pcb', 'arc_b580_pcb', 'rtx_5060_ti_pcb'],
+    extraRams: ['ddr4_32g_udimm'],
+    nvmes: ['pcie4_nvme_2280', 'pcie3_nvme_2280'],
+    nvmeSlotLabel: 'M.2 PCIe 3.0 x4',
+  },
   z97_ddr3_atx: {
-    extraGpus: ['rx_9070_xt_pcb'],
+    extraGpus: ['gtx_1080_ti_pcb', 'rx_9070_xt_pcb'],
     nvmes: ['pcie3_nvme_2280'],
     nvmeSlotLabel: 'M.2 PCIe 2.0/3.0 x2',
   },
   epyc_2p_eatx: {
     extraCpus: ['epyc_9755_turin_cpu', 'epyc_9654_cpu'],
-    extraGpus: ['rtx_pro_6000_blackwell', 'rtx_5080_blackwell', 'rx_9070_xt_pcb'],
+    extraGpus: ['rtx_pro_6000_blackwell', 'rtx_5080_blackwell', 'rx_9070_xt_pcb', 'rtx_3090_pcb'],
     nvmes: ['pcie5_nvme_4tb_2280', 'pcie5_nvme_2280', 'pcie4_nvme_4tb_2280', 'pcie4_nvme_2280', 'pcie3_nvme_2280'],
     nvmeSlotLabel: 'M.2 NVMe Boot Mirror',
   },
   zenbook_mobile_pcb: {
+    extraRams: ['ddr4_sodimm_mobile'],
     nvmes: ['pcie4_nvme_4tb_2280', 'pcie4_nvme_2280', 'pcie3_nvme_2280', 'nvme_2230_mobile'],
     nvmeSlotLabel: 'M.2 2280 NVMe PCIe 4.0',
   },
   handheld_tablet_pcb: {
+    extraCpus: ['ryzen_z1_extreme_apu'],
     nvmes: ['nvme_2230_mobile'],
     nvmeSlotLabel: 'M.2 2230 NVMe PCIe 4.0',
   },
   smartphone_mainboard: {
+    extraCpus: ['apple_a14_soc'],
     nvmes: ['ufs4_bga_mobile'],
     nvmeSlotLabel: 'UFS 4.0 BGA NVMe-Class',
   },
@@ -158,6 +181,7 @@ function enrichBoard(board: HardwareBoard): HardwareBoard {
 }
 
 export function getBoardsCatalog(): HardwareBoard[] {
-  const allRaw = [...BASE_BOARDS, ...EXTRA_BOARDS, ...CATALOG_2025_BOARDS];
+  const eraBoards = buildEra2015To2026Boards(BASE_BOARDS);
+  const allRaw = [...BASE_BOARDS, ...EXTRA_BOARDS, ...CATALOG_2025_BOARDS, ...eraBoards];
   return allRaw.map(enrichBoard);
 }
